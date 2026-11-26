@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vit_ap_student_app/core/models/attendance.dart';
+import 'package:vit_ap_student_app/core/providers/current_user.dart';
 import 'package:vit_ap_student_app/core/utils/format_to_12_hour.dart';
+import 'package:vit_ap_student_app/features/attendance/view/widgets/attendance_bottom_sheet.dart';
+import 'package:vit_ap_student_app/features/home/utils/class_attendance_match.dart';
 import 'package:vit_ap_student_app/features/home/view/widgets/upcoming_classes/class_occurrence.dart';
 
 /// The full record for a single class.
@@ -21,17 +26,29 @@ void showClassDetailBottomSheet(
   );
 }
 
-class _ClassDetailSheet extends StatelessWidget {
+class _ClassDetailSheet extends ConsumerWidget {
   const _ClassDetailSheet({required this.occurrence});
 
   final ClassOccurrence occurrence;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ColorScheme cs = Theme.of(context).colorScheme;
     final TextTheme tt = Theme.of(context).textTheme;
     final DateTime now = DateTime.now();
     final ClassPhase phase = occurrence.phaseAt(now);
+    final List<Attendance> records =
+        ref.watch(currentUserProvider)?.attendance.toList() ??
+        const <Attendance>[];
+
+    // Timetable rows do not carry VTOP's class number, so this normally matches
+    // on course code plus type, with slot as the fallback for slot-based codes.
+    final Attendance? attendance = findAttendanceForClass(
+      attendances: records,
+      courseCode: occurrence.info.courseCode,
+      courseType: occurrence.info.courseType,
+      slot: occurrence.info.slot,
+    );
 
     return SingleChildScrollView(
       child: Padding(
@@ -60,6 +77,11 @@ class _ClassDetailSheet extends StatelessWidget {
                   _Chip(label: 'Slot ${occurrence.info.slot}'),
               ],
             ),
+            const SizedBox(height: 20),
+            if (attendance != null)
+              _AttendanceBlock(attendance: attendance)
+            else
+              const _NoAttendanceHint(),
             const SizedBox(height: 24),
             _DetailRow(
               icon: Icons.schedule_rounded,
@@ -132,6 +154,167 @@ class _Chip extends StatelessWidget {
           color: cs.onSecondaryContainer,
           fontWeight: FontWeight.w500,
         ),
+      ),
+    );
+  }
+}
+
+class _AttendanceBlock extends StatelessWidget {
+  const _AttendanceBlock({required this.attendance});
+
+  final Attendance attendance;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme cs = Theme.of(context).colorScheme;
+    final TextTheme tt = Theme.of(context).textTheme;
+    final double percentage =
+        double.tryParse(attendance.attendancePercentage) ?? 0.0;
+    final AttendanceStanding standing = attendanceStandingFor(percentage);
+
+    final (
+      Color accent,
+      Color fill,
+      Color onFill,
+      String label,
+      IconData icon,
+    ) = switch (standing) {
+      AttendanceStanding.safe => (
+        cs.primary,
+        cs.primaryContainer,
+        cs.onPrimaryContainer,
+        'Safe',
+        Icons.check_circle_outline_rounded,
+      ),
+      AttendanceStanding.nearThreshold => (
+        cs.tertiary,
+        cs.tertiaryContainer,
+        cs.onTertiaryContainer,
+        'Close to 75%',
+        Icons.warning_amber_rounded,
+      ),
+      AttendanceStanding.belowThreshold => (
+        cs.error,
+        cs.errorContainer,
+        cs.onErrorContainer,
+        'Below 75%',
+        Icons.error_outline_rounded,
+      ),
+    };
+
+    return Material(
+      color: fill,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => showAttendanceBottomSheet(context, attendance),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Icon(icon, size: 18, color: accent),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Attendance',
+                    style: tt.labelLarge?.copyWith(
+                      color: accent,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    label,
+                    style: tt.labelMedium?.copyWith(
+                      color: accent,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, size: 18, color: accent),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: <Widget>[
+                  Text(
+                    '${percentage.toStringAsFixed(0)}%',
+                    style: tt.headlineMedium?.copyWith(
+                      color: accent,
+                      fontWeight: FontWeight.w700,
+                      height: 1,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      '${attendance.attendedClasses} / '
+                      '${attendance.totalClasses} classes attended',
+                      style: tt.bodyMedium?.copyWith(
+                        color: onFill.withValues(alpha: 0.8),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  value: (percentage / 100).clamp(0.0, 1.0),
+                  minHeight: 6,
+                  backgroundColor: onFill.withValues(alpha: 0.16),
+                  valueColor: AlwaysStoppedAnimation<Color>(accent),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown when no stored attendance row answers this class.
+///
+/// Deliberately a quiet note rather than an error: attendance is fetched on an
+/// explicit tap on its own page, so a missing row only means it has not been
+/// refreshed yet, not that anything failed.
+class _NoAttendanceHint extends StatelessWidget {
+  const _NoAttendanceHint();
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme cs = Theme.of(context).colorScheme;
+    final TextTheme tt = Theme.of(context).textTheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(
+            Icons.info_outline_rounded,
+            size: 18,
+            color: cs.onSurfaceVariant,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Attendance appears after you refresh it on the Attendance page.',
+              style: tt.bodySmall?.copyWith(
+                color: cs.onSurfaceVariant,
+                height: 1.3,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
