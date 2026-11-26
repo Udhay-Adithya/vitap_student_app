@@ -1,7 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:objectbox/objectbox.dart';
 import 'package:vit_ap_student_app/core/error/failure.dart';
+import 'package:vit_ap_student_app/core/models/attendance.dart';
+import 'package:vit_ap_student_app/core/models/capstone_attendance.dart';
+import 'package:vit_ap_student_app/core/models/exam_schedule.dart';
+import 'package:vit_ap_student_app/core/models/mark.dart';
+import 'package:vit_ap_student_app/core/models/profile.dart';
+import 'package:vit_ap_student_app/core/models/timetable.dart';
+import 'package:vit_ap_student_app/core/models/user.dart';
+import 'package:vit_ap_student_app/core/providers/current_user.dart';
+import 'package:vit_ap_student_app/features/account/repository/account_remote_repository.dart';
+import 'package:vit_ap_student_app/features/auth/model/semester_switch.dart';
 import 'package:vit_ap_student_app/features/auth/repository/auth_local_repository.dart';
 import 'package:vit_ap_student_app/features/auth/repository/auth_remote_repository.dart';
 import 'package:vit_ap_student_app/features/auth/viewmodel/semester_viewmodel.dart';
@@ -25,20 +36,70 @@ class _FakeAuthRepository extends Fake implements AuthRemoteRepository {
   }
 }
 
+class _FakeAccountRepository extends Fake implements AccountRemoteRepository {
+  int syncCalls = 0;
+  String? lastSemSubId;
+  Either<Failure, User> Function(String semSubId)? respond;
+
+  @override
+  Future<Either<Failure, User>> syncUser({
+    required String registrationNumber,
+    required String password,
+    required String semSubId,
+  }) async {
+    syncCalls++;
+    lastSemSubId = semSubId;
+    return respond?.call(semSubId) ?? Right(newUser());
+  }
+}
+
+Attendance _attendance(String courseCode) => Attendance(
+  classNumber: '1',
+  faculty: 'Someone',
+  courseId: 'AM_$courseCode',
+  courseCode: courseCode,
+  courseName: 'A course',
+  courseType: 'Theory Only',
+  courseTypeCode: 'TH',
+  courseSlot: 'A1',
+  attendedClasses: '10',
+  totalClasses: '10',
+  attendancePercentage: '100',
+  betweenAttendancePercentage: '100',
+  debarStatus: '',
+);
+
+User _userWith(String courseCode) => User(
+  profile: ToOne<Profile>(),
+  attendance: ToMany<Attendance>(items: [_attendance(courseCode)]),
+  timetable: ToOne<Timetable>(),
+  examSchedule: ToMany<ExamSchedule>(items: []),
+  marks: ToMany<Mark>(items: []),
+  capstoneAttendance: ToOne<CapstoneAttendance>(),
+);
+
+const SemesterInfo _newSemester = SemesterInfo(
+  id: 'NEW',
+  name: 'Winter Semester 2026-27',
+);
+
 void main() {
   group(
     'SemesterViewModel switching',
     () {
       late TestDependencies deps;
       late _FakeAuthRepository remote;
+      late _FakeAccountRepository account;
 
       ProviderContainer harness() {
         deps = testDependencies(credentials: testCredentials(semSubId: 'OLD'));
         remote = _FakeAuthRepository();
+        account = _FakeAccountRepository();
         final container = ProviderContainer(
           overrides: [
             ...deps.overrides,
             authRemoteRepositoryProvider.overrideWithValue(remote),
+            accountRemoteRepositoryProvider.overrideWithValue(account),
           ],
         );
         addTearDown(container.dispose);
@@ -49,24 +110,101 @@ void main() {
         return container;
       }
 
-      /// The switch has to write the saved credentials, because that is where
-      /// every page's refresh reads the semester from. Writing only the local
-      /// semester cache would leave the rest of the app on the old semester.
-      test(
-        'selecting a semester stores its id in the saved credentials',
-        () async {
-          final ref = harness();
+      Future<void> seedOldSemester(ProviderContainer ref, User user) async {
+        await ref
+            .read(currentUserProvider.notifier)
+            .loginUser(user, testCredentials(semSubId: 'OLD'));
 
-          await ref
-              .read(semesterViewModelProvider.notifier)
-              .selectForSwitch(
-                const SemesterInfo(id: 'NEW', name: 'Fall Semester 2026-27'),
-              );
+        final local = ref.read(authLocalRepositoryProvider);
+        await local.saveSemesters(const [
+          SemesterInfo(id: 'OLD', name: 'Fall Semester 2026-27'),
+          _newSemester,
+        ]);
+        await local.setSelectedSemester('OLD');
+      }
 
-          expect(deps.secureStorage.saved?.semSubId, 'NEW');
-          expect(deps.secureStorage.saved?.registrationNumber, '23BCE0001');
-        },
-      );
+      /// The bug this locks down: the switch moved the stored semester but
+      /// only the page that opened the sheet refreshed, so home, attendance,
+      /// timetable and marks kept the old semester's graph. One fetch of the
+      /// new semester must replace the stored graph and both semester stores.
+      test('a successful switch replaces the whole stored graph', () async {
+        final ref = harness();
+        await seedOldSemester(ref, _userWith('OLD'));
+        account.respond = (_) => Right(_userWith('NEW'));
+
+        final outcome = await ref
+            .read(semesterViewModelProvider.notifier)
+            .selectForSwitch(_newSemester);
+
+        expect(outcome, isA<SemesterSwitchSucceeded>());
+        expect(account.syncCalls, 1);
+        expect(account.lastSemSubId, 'NEW');
+        expect(deps.secureStorage.saved?.semSubId, 'NEW');
+        expect(
+          ref
+              .read(currentUserProvider)
+              ?.attendance
+              .map((attendance) => attendance.courseCode),
+          ['NEW'],
+        );
+
+        final selected = await ref
+            .read(authLocalRepositoryProvider)
+            .getSelectedSemester();
+        expect(selected.fold((_) => null, (semester) => semester?.id), 'NEW');
+
+        // The old attendance row was replaced, not appended to or orphaned.
+        expect(deps.store.count<Attendance>(), 1);
+      });
+
+      /// The bug this locks down: a failed fetch or a dismissed OTP used to
+      /// leave semSubId at the new semester while the stored graph still came
+      /// from the old one. Nothing may be written when the fetch fails.
+      test('a failed switch keeps the old id and old graph', () async {
+        final ref = harness();
+        await seedOldSemester(ref, _userWith('OLD'));
+        account.respond = (_) => Left(Failure('VTOP refused'));
+
+        final outcome = await ref
+            .read(semesterViewModelProvider.notifier)
+            .selectForSwitch(_newSemester);
+
+        expect(outcome, isA<SemesterSwitchFailed>());
+        expect(deps.secureStorage.saved?.semSubId, 'OLD');
+        expect(
+          ref
+              .read(currentUserProvider)
+              ?.attendance
+              .map((attendance) => attendance.courseCode),
+          ['OLD'],
+        );
+
+        final selected = await ref
+            .read(authLocalRepositoryProvider)
+            .getSelectedSemester();
+        expect(selected.fold((_) => null, (semester) => semester?.id), 'OLD');
+
+        expect(deps.store.count<Attendance>(), 1);
+      });
+
+      /// Tapping the semester already in use must not fetch (which can demand
+      /// an OTP), rewrite credentials or replace the graph.
+      test('selecting the current semester does nothing', () async {
+        final ref = harness();
+        await seedOldSemester(ref, _userWith('OLD'));
+        final before = ref.read(currentUserProvider);
+
+        final outcome = await ref
+            .read(semesterViewModelProvider.notifier)
+            .selectForSwitch(
+              const SemesterInfo(id: 'OLD', name: 'Fall Semester 2026-27'),
+            );
+
+        expect(outcome, isA<SemesterSwitchUnchanged>());
+        expect(account.syncCalls, 0);
+        expect(deps.secureStorage.saved?.semSubId, 'OLD');
+        expect(ref.read(currentUserProvider), same(before));
+      });
 
       /// Opening the sheet must not reach VTOP when the list is already stored:
       /// a fetch can demand an OTP, and this one is only a picker.
