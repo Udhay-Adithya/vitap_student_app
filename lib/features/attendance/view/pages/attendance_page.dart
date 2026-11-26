@@ -130,9 +130,7 @@ class AttendancePageState extends ConsumerState<AttendancePage> {
             ],
           ),
           actions: [
-            SemesterSwitchButton(
-              onSemesterChanged: () => refreshAttendanceData(),
-            ),
+            const SemesterSwitchButton(),
             IconButton(
               icon: Icon(
                 Iconsax.refresh_copy,

@@ -121,7 +121,7 @@ class _DigitalAssignmentPageState extends ConsumerState<DigitalAssignmentPage>
           ],
         ),
         actions: [
-          SemesterSwitchButton(onSemesterChanged: () => _refreshData()),
+          const SemesterSwitchButton(),
           IconButton(
             icon: Icon(
               Iconsax.refresh_copy,

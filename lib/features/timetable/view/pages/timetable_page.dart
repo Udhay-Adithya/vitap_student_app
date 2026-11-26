@@ -114,7 +114,7 @@ class _TimetablePageState extends ConsumerState<TimetablePage>
                       expandedHeight: 75,
                       centerTitle: false,
                       actions: [
-                        SemesterSwitchButton(onSemesterChanged: refresh),
+                        const SemesterSwitchButton(),
                         IconButton(
                           icon: Icon(
                             Iconsax.refresh_copy,

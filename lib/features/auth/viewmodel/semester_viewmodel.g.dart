@@ -44,7 +44,7 @@ final class SemesterViewModelProvider
   }
 }
 
-String _$semesterViewModelHash() => r'd151d970e5166401f567954af457af926db31f76';
+String _$semesterViewModelHash() => r'93cfd7478f709316caed9e4d3e34329f0014cce7';
 
 abstract class _$SemesterViewModel
     extends $Notifier<AsyncValue<List<SemesterInfo>>?> {

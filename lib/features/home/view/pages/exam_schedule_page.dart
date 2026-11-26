@@ -144,7 +144,7 @@ class _MyExamScheduleState extends ConsumerState<ExamSchedulePage>
         ),
         bottom: ExamScheduleTabBar(tabController: _tabController),
         actions: [
-          SemesterSwitchButton(onSemesterChanged: refreshExamSchedule),
+          const SemesterSwitchButton(),
           IconButton(
             icon: Icon(
               Iconsax.refresh_copy,

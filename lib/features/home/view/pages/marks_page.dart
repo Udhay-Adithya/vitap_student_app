@@ -135,7 +135,7 @@ class _MarksPageState extends ConsumerState<MarksPage>
           ],
         ),
         actions: [
-          SemesterSwitchButton(onSemesterChanged: refreshMarksData),
+          const SemesterSwitchButton(),
           IconButton(
             icon: Icon(
               Iconsax.refresh_copy,

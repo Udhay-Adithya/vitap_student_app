@@ -90,7 +90,7 @@ class _MyExamScheduleState extends ConsumerState<PaymentsPage>
             },
             icon: const Icon(Iconsax.receipt_copy),
           ),
-          SemesterSwitchButton(onSemesterChanged: refreshPendingPayments),
+          const SemesterSwitchButton(),
           IconButton(
             icon: Icon(
               Iconsax.refresh_copy,

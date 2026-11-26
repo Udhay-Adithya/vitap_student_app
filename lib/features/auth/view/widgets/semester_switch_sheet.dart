@@ -4,7 +4,6 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vit_ap_student_app/core/common/widget/loader.dart';
 import 'package:vit_ap_student_app/core/common/widget/styled_sheet.dart';
 import 'package:vit_ap_student_app/core/utils/semester_season.dart';
-import 'package:vit_ap_student_app/core/utils/show_snackbar.dart';
 import 'package:vit_ap_student_app/features/auth/viewmodel/semester_viewmodel.dart';
 import 'package:vit_ap_student_app/src/rust/api/vtop/types/semester.dart';
 
@@ -44,22 +43,10 @@ class _SemesterSwitchSheetState extends ConsumerState<SemesterSwitchSheet> {
     setState(() => _currentSemesterId = currentId);
   }
 
-  Future<void> _select(SemesterInfo semester) async {
-    if (semester.id == _currentSemesterId) {
-      Navigator.of(context).pop();
-      return;
-    }
-
-    try {
-      await ref
-          .read(semesterViewModelProvider.notifier)
-          .selectForSwitch(semester);
-      if (!mounted) return;
-      Navigator.of(context).pop(semester);
-    } catch (e) {
-      if (!mounted) return;
-      showSnackBar(context, e.toString(), SnackBarType.error);
-    }
+  void _select(SemesterInfo semester) {
+    Navigator.of(
+      context,
+    ).pop(semester.id == _currentSemesterId ? null : semester);
   }
 
   @override
@@ -70,7 +57,9 @@ class _SemesterSwitchSheetState extends ConsumerState<SemesterSwitchSheet> {
     return StyledSheet(
       icon: Iconsax.arrow_swap_horizontal_copy,
       title: 'Switch semester',
-      message: 'Pick the semester to load. This page will refresh with it.',
+      message:
+          'Pick the semester to switch to. Your data will be fetched from '
+          'VTOP before anything changes.',
       content: _buildContent(semesterState, cs),
     );
   }

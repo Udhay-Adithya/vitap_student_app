@@ -1,6 +1,8 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vit_ap_student_app/core/providers/current_user.dart';
+import 'package:vit_ap_student_app/features/account/repository/account_remote_repository.dart';
+import 'package:vit_ap_student_app/features/auth/model/semester_switch.dart';
 import 'package:vit_ap_student_app/features/auth/repository/auth_local_repository.dart';
 import 'package:vit_ap_student_app/features/auth/repository/auth_remote_repository.dart';
 import 'package:vit_ap_student_app/src/rust/api/vtop/types/semester.dart';
@@ -11,11 +13,13 @@ part 'semester_viewmodel.g.dart';
 class SemesterViewModel extends _$SemesterViewModel {
   late AuthRemoteRepository _authRemoteRepository;
   late AuthLocalRepository _authLocalRepository;
+  late AccountRemoteRepository _accountRemoteRepository;
 
   @override
   AsyncValue<List<SemesterInfo>>? build() {
     _authRemoteRepository = ref.watch(authRemoteRepositoryProvider);
     _authLocalRepository = ref.watch(authLocalRepositoryProvider);
+    _accountRemoteRepository = ref.watch(accountRemoteRepositoryProvider);
     return null;
   }
 
@@ -110,22 +114,63 @@ class SemesterViewModel extends _$SemesterViewModel {
     return credentials.semSubId;
   }
 
-  /// Persists [semester] as the student's semester for every page.
+  /// Switches the whole stored user graph to [semester].
   ///
-  /// The credentials are the single source of truth that each page reads
-  /// before fetching, so writing them here is enough for the next refresh
-  /// anywhere in the app to use the new semester.
-  Future<void> selectForSwitch(SemesterInfo semester) async {
-    final notifier = ref.read(currentUserProvider.notifier);
-    final credentials = await notifier.getSavedCredentials();
-    if (credentials == null) {
-      throw StateError('No saved credentials to update.');
-    }
+  /// The fetch covers every relation the app keeps for a semester, so the new
+  /// graph is saved in one commit and each page picks it up from
+  /// [currentUserProvider]. Nothing is written when the fetch fails or its OTP
+  /// is dismissed. The notifier is pinned for the duration so closing the
+  /// sheet (or the button) cannot tear it down mid-switch.
+  Future<SemesterSwitchOutcome> selectForSwitch(SemesterInfo semester) async {
+    final link = ref.keepAlive();
+    final userNotifier = ref.read(currentUserProvider.notifier);
+    final accountRepository = _accountRemoteRepository;
+    final localRepository = _authLocalRepository;
 
-    await notifier.updateSavedCredentials(
-      newCredentials: credentials.copyWith(semSubId: semester.id),
-    );
-    await setSelectedSemester(semester.id);
+    try {
+      final credentials = await userNotifier.getSavedCredentials();
+      if (credentials == null) {
+        return const SemesterSwitchFailed(
+          'User not found. Please Logout and Login.',
+        );
+      }
+
+      return await switchSemester(
+        semester: semester,
+        credentials: credentials,
+        fetch: (semSubId) => accountRepository.syncUser(
+          registrationNumber: credentials.registrationNumber,
+          password: credentials.password,
+          semSubId: semSubId,
+        ),
+        commit: (newCredentials, user) async {
+          await userNotifier.updateSavedCredentials(
+            newCredentials: newCredentials,
+          );
+
+          final selected = await localRepository.setSelectedSemester(
+            newCredentials.semSubId,
+          );
+          if (selected case Left(value: final failure)) {
+            throw StateError(failure.message);
+          }
+
+          await userNotifier.updateUser(user);
+        },
+        rollback: (previous) async {
+          await userNotifier.updateSavedCredentials(newCredentials: previous);
+
+          final restored = await localRepository.setSelectedSemester(
+            previous.semSubId,
+          );
+          if (restored case Left(value: final failure)) {
+            throw StateError(failure.message);
+          }
+        },
+      );
+    } finally {
+      link.close();
+    }
   }
 
   /// Fetch semesters for login - only validates credentials and returns data
