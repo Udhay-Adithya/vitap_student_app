@@ -11,6 +11,7 @@ import 'package:vit_ap_student_app/core/providers/current_user.dart';
 import 'package:vit_ap_student_app/core/providers/user_preferences_notifier.dart';
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
 import 'package:vit_ap_student_app/core/utils/show_snackbar.dart';
+import 'package:vit_ap_student_app/features/auth/view/widgets/semester_switch_button.dart';
 import 'package:vit_ap_student_app/features/home/view/pages/mark_detail_page.dart';
 import 'package:vit_ap_student_app/features/home/view/widgets/marks/dynamic_course_type_tab_bar.dart';
 import 'package:vit_ap_student_app/features/home/viewmodel/marks_viewmodel.dart';
@@ -134,6 +135,7 @@ class _MarksPageState extends ConsumerState<MarksPage>
           ],
         ),
         actions: [
+          SemesterSwitchButton(onSemesterChanged: refreshMarksData),
           IconButton(
             icon: Icon(
               Iconsax.refresh_copy,

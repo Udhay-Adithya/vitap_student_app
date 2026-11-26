@@ -11,6 +11,7 @@ import 'package:vit_ap_student_app/core/services/analytics_service.dart';
 import 'package:vit_ap_student_app/features/academic_calendar/model/calendar_grouping.dart';
 import 'package:vit_ap_student_app/features/academic_calendar/view/widgets/calendar_day_tile.dart';
 import 'package:vit_ap_student_app/features/academic_calendar/viewmodel/academic_calendar_viewmodel.dart';
+import 'package:vit_ap_student_app/features/auth/view/widgets/semester_switch_button.dart';
 
 class AcademicCalendarPage extends ConsumerStatefulWidget {
   const AcademicCalendarPage({super.key});
@@ -78,6 +79,7 @@ class _AcademicCalendarPageState extends ConsumerState<AcademicCalendarPage> {
           ],
         ),
         actions: [
+          SemesterSwitchButton(onSemesterChanged: _refresh),
           IconButton(
             icon: Icon(
               Iconsax.refresh_copy,

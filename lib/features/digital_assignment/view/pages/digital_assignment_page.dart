@@ -6,6 +6,7 @@ import 'package:vit_ap_student_app/core/common/widget/empty_content_view.dart';
 import 'package:vit_ap_student_app/core/common/widget/loader.dart';
 import 'package:vit_ap_student_app/core/constants/analytics_constants.dart';
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
+import 'package:vit_ap_student_app/features/auth/view/widgets/semester_switch_button.dart';
 import 'package:vit_ap_student_app/features/digital_assignment/model/digital_assignment_model.dart';
 import 'package:vit_ap_student_app/features/digital_assignment/view/widgets/assignment_course_card.dart';
 import 'package:vit_ap_student_app/features/digital_assignment/viewmodel/digital_assignment_viewmodel.dart';
@@ -120,6 +121,7 @@ class _DigitalAssignmentPageState extends ConsumerState<DigitalAssignmentPage>
           ],
         ),
         actions: [
+          SemesterSwitchButton(onSemesterChanged: () => _refreshData()),
           IconButton(
             icon: Icon(
               Iconsax.refresh_copy,

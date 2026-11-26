@@ -13,16 +13,22 @@ class StyledSheet extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.message,
-    required this.confirmLabel,
+    this.message,
+    this.confirmLabel,
     this.destructive = false,
+    this.content,
   });
 
   final IconData icon;
   final String title;
-  final String message;
-  final String confirmLabel;
+  final String? message;
+  final String? confirmLabel;
   final bool destructive;
+
+  /// Optional body for pickers and other sheets that act on a row rather than
+  /// on a confirm button. When [confirmLabel] is null no action buttons are
+  /// shown, and the sheet closes when the caller pops it.
+  final Widget? content;
 
   static Future<bool> show(
     BuildContext context, {
@@ -105,37 +111,44 @@ class StyledSheet extends StatelessWidget {
                     letterSpacing: -0.5,
                   ),
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: tt.bodyMedium?.copyWith(
-                    height: 1.4,
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  height: 56,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      textStyle: tt.titleMedium,
-                      backgroundColor: destructive ? cs.error : null,
-                      foregroundColor: destructive ? cs.onError : null,
+                if (message != null) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    message!,
+                    textAlign: TextAlign.center,
+                    style: tt.bodyMedium?.copyWith(
+                      height: 1.4,
+                      color: cs.onSurfaceVariant,
                     ),
-                    onPressed: () => Navigator.of(context).pop(true),
-                    child: Text(confirmLabel),
                   ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 56,
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(textStyle: tt.titleMedium),
-                    onPressed: () => Navigator.of(context).pop(false),
-                    child: const Text('Cancel'),
+                ],
+                if (content != null) ...[const SizedBox(height: 16), content!],
+                if (confirmLabel != null) ...[
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    height: 56,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        textStyle: tt.titleMedium,
+                        backgroundColor: destructive ? cs.error : null,
+                        foregroundColor: destructive ? cs.onError : null,
+                      ),
+                      onPressed: () => Navigator.of(context).pop(true),
+                      child: Text(confirmLabel!),
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 56,
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        textStyle: tt.titleMedium,
+                      ),
+                      onPressed: () => Navigator.of(context).pop(false),
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

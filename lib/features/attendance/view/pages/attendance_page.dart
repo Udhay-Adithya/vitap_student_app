@@ -16,6 +16,7 @@ import 'package:vit_ap_student_app/core/utils/show_snackbar.dart';
 import 'package:vit_ap_student_app/features/attendance/view/widgets/attendance_course_card.dart';
 import 'package:vit_ap_student_app/features/attendance/view/widgets/capstone_attendance_card.dart';
 import 'package:vit_ap_student_app/features/attendance/viewmodel/attendance_viewmodel.dart';
+import 'package:vit_ap_student_app/features/auth/view/widgets/semester_switch_button.dart';
 
 /// The tabs the attendance page shows.
 ///
@@ -129,6 +130,9 @@ class AttendancePageState extends ConsumerState<AttendancePage> {
             ],
           ),
           actions: [
+            SemesterSwitchButton(
+              onSemesterChanged: () => refreshAttendanceData(),
+            ),
             IconButton(
               icon: Icon(
                 Iconsax.refresh_copy,

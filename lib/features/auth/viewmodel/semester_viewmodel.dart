@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vit_ap_student_app/core/providers/current_user.dart';
 import 'package:vit_ap_student_app/features/auth/repository/auth_local_repository.dart';
 import 'package:vit_ap_student_app/features/auth/repository/auth_remote_repository.dart';
 import 'package:vit_ap_student_app/src/rust/api/vtop/types/semester.dart';
@@ -84,6 +85,47 @@ class SemesterViewModel extends _$SemesterViewModel {
   /// Set selected semester in cache
   Future<void> setSelectedSemester(String semesterId) async {
     await _authLocalRepository.setSelectedSemester(semesterId);
+  }
+
+  /// Loads the list for the app bar picker and returns the saved semester id.
+  ///
+  /// Stored semesters are used as they are. VTOP is contacted only when none
+  /// are stored, and this runs from an explicit tap on the switch button.
+  Future<String?> loadForSwitch() async {
+    final credentials = await ref
+        .read(currentUserProvider.notifier)
+        .getSavedCredentials();
+    if (credentials == null) {
+      state = AsyncValue.error(
+        'User not found. Please Logout and Login.',
+        StackTrace.current,
+      );
+      return null;
+    }
+
+    await fetchSemesters(
+      registrationNumber: credentials.registrationNumber,
+      password: credentials.password,
+    );
+    return credentials.semSubId;
+  }
+
+  /// Persists [semester] as the student's semester for every page.
+  ///
+  /// The credentials are the single source of truth that each page reads
+  /// before fetching, so writing them here is enough for the next refresh
+  /// anywhere in the app to use the new semester.
+  Future<void> selectForSwitch(SemesterInfo semester) async {
+    final notifier = ref.read(currentUserProvider.notifier);
+    final credentials = await notifier.getSavedCredentials();
+    if (credentials == null) {
+      throw StateError('No saved credentials to update.');
+    }
+
+    await notifier.updateSavedCredentials(
+      newCredentials: credentials.copyWith(semSubId: semester.id),
+    );
+    await setSelectedSemester(semester.id);
   }
 
   /// Fetch semesters for login - only validates credentials and returns data

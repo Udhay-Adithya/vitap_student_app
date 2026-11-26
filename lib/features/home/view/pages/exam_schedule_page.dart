@@ -11,6 +11,7 @@ import 'package:vit_ap_student_app/core/providers/user_preferences_notifier.dart
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
 import 'package:vit_ap_student_app/core/utils/exam_schedule/exam_schedule_utils.dart';
 import 'package:vit_ap_student_app/core/utils/show_snackbar.dart';
+import 'package:vit_ap_student_app/features/auth/view/widgets/semester_switch_button.dart';
 import 'package:vit_ap_student_app/features/home/view/widgets/exam_schedule/exam_schedule_tab_bar.dart';
 import 'package:vit_ap_student_app/features/home/view/widgets/exam_schedule/exam_schedule_tab_view.dart';
 import 'package:vit_ap_student_app/features/home/viewmodel/exam_schedule_viewmodel.dart';
@@ -143,6 +144,7 @@ class _MyExamScheduleState extends ConsumerState<ExamSchedulePage>
         ),
         bottom: ExamScheduleTabBar(tabController: _tabController),
         actions: [
+          SemesterSwitchButton(onSemesterChanged: refreshExamSchedule),
           IconButton(
             icon: Icon(
               Iconsax.refresh_copy,

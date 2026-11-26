@@ -6,6 +6,7 @@ import 'package:vit_ap_student_app/core/common/widget/loader.dart';
 import 'package:vit_ap_student_app/core/constants/analytics_constants.dart';
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
 import 'package:vit_ap_student_app/core/utils/show_snackbar.dart';
+import 'package:vit_ap_student_app/features/auth/view/widgets/semester_switch_button.dart';
 import 'package:vit_ap_student_app/features/home/model/pending_payment.dart';
 import 'package:vit_ap_student_app/features/home/view/pages/payment_receipts_page.dart';
 import 'package:vit_ap_student_app/features/home/view/widgets/payments/pending_payments.dart';
@@ -89,6 +90,7 @@ class _MyExamScheduleState extends ConsumerState<PaymentsPage>
             },
             icon: const Icon(Iconsax.receipt_copy),
           ),
+          SemesterSwitchButton(onSemesterChanged: refreshPendingPayments),
           IconButton(
             icon: Icon(
               Iconsax.refresh_copy,
