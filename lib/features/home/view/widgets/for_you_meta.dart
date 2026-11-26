@@ -71,7 +71,7 @@ String forYouRequirementDescription(ForYouRequirement requirement) {
     case ForYouRequirement.campusWifi:
       return 'This only works while you are connected to the university Wi-Fi.';
     case ForYouRequirement.studentEmail:
-      return 'This requires a VIT-AP Stuedent Email.';
+      return 'This requires a VIT-AP Student Email.';
     case ForYouRequirement.vtopLogin:
       return 'You will need to sign in with your own VTOP credentials.';
   }
