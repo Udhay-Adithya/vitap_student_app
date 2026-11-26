@@ -64,8 +64,11 @@ CourseTypeFamily courseTypeFamily(String? raw) {
 /// rows currently do not, so the normal path is course code plus course type:
 /// the same course code can have separate theory and lab attendance rows, and
 /// answering one with the other is worse than showing no attendance at all.
-/// Slot tokens are the fallback for rows whose course code is itself a slot
-/// code (for example `L23+L24`), and disambiguate a code shared by both parts.
+/// Slot tokens are the fallback for rows with no course code, or whose course
+/// code is itself a slot code (for example `L23+L24`), and disambiguate a code
+/// shared by both parts. An explicit code missing from attendance is a mismatch:
+/// refreshing the timetable keeps the old attendance row in the same slot, and
+/// borrowing that row would report a replaced course's percentage.
 Attendance? findAttendanceForClass({
   required List<Attendance> attendances,
   String? classNumber,
@@ -107,8 +110,27 @@ Attendance? findAttendanceForClass({
     return byCodeAndSlot.length == 1 ? byCodeAndSlot.single : null;
   }
 
+  if (_normalizedCourseCode(courseCode).isNotEmpty &&
+      !_isSlotBasedCourseCode(courseCode)) {
+    return null;
+  }
+
   final List<Attendance> bySlot = _narrowBySlot(attendances, slot, courseType);
   return bySlot.length == 1 ? bySlot.single : null;
+}
+
+/// Whether a course-code cell holds a slot code instead of a course code.
+///
+/// VTOP uses slot codes such as `A1`, `L23+L24` or `C1+TCC1` in that cell when
+/// there is no course code for the row. Course codes carry a four-digit number,
+/// so a one to three letter prefix with at most two digits is a slot code.
+bool _isSlotBasedCourseCode(String? courseCode) {
+  final Iterable<String> parts = (courseCode ?? '')
+      .toUpperCase()
+      .split(RegExp('[^A-Z0-9]+'))
+      .where((String part) => part.isNotEmpty);
+  return parts.isNotEmpty &&
+      parts.every(RegExp(r'^[A-Z]{1,3}[0-9]{1,2}$').hasMatch);
 }
 
 String _normalizedClassNumber(String? value) =>

@@ -137,6 +137,26 @@ void main() {
       );
     });
 
+    // A course replacement followed by a timetable-only refresh keeps the old
+    // course in the same slot. An explicit code that is absent from attendance
+    // is a mismatch, so the sheet must not show the replaced course's mark.
+    test('does not borrow a different course from the same slot', () {
+      final Attendance previous = attendance(
+        courseCode: 'CSE3009',
+        courseSlot: 'A1',
+      );
+
+      expect(
+        findAttendanceForClass(
+          attendances: <Attendance>[previous],
+          courseCode: 'CSE4007',
+          courseType: 'ETH',
+          slot: 'A1',
+        ),
+        isNull,
+      );
+    });
+
     // Some timetable rows put a slot in the course-code position instead of a
     // code. The slot is unique per course for the semester, so it is the key
     // that still finds the right attendance row.
@@ -156,6 +176,43 @@ void main() {
           slot: 'L23+L24 -',
         ),
         same(lab),
+      );
+    });
+
+    // Restricting the fallback must not break rows with no code at all, or
+    // rows whose course-code cell holds a single slot token.
+    test('keeps the slot fallback when no course code is stored', () {
+      final Attendance lab = attendance(
+        courseCode: 'CSE4007',
+        courseType: 'Embedded Lab',
+        courseTypeCode: 'ELA',
+        courseSlot: 'L23+L24',
+      );
+
+      expect(
+        findAttendanceForClass(
+          attendances: <Attendance>[lab],
+          courseType: 'ELA',
+          slot: 'L23+L24 -',
+        ),
+        same(lab),
+      );
+    });
+
+    test('keeps the slot fallback for a single-token slot course code', () {
+      final Attendance theory = attendance(
+        courseCode: 'CSE3011',
+        courseSlot: 'A1',
+      );
+
+      expect(
+        findAttendanceForClass(
+          attendances: <Attendance>[theory],
+          courseCode: 'A1',
+          courseType: 'ETH',
+          slot: 'A1',
+        ),
+        same(theory),
       );
     });
 
