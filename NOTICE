@@ -72,5 +72,10 @@ Components under other licenses
   rust/NOTICE.
 - rust_builder/cargokit/: its own license, in that directory.
 - assets/fonts/: SIL Open Font License 1.1. See assets/fonts/OFL.txt.
+- lib/features/mess_menu/: mess menu spreadsheet reader and parser ported from
+  vitap-mate (https://github.com/itsAster0/vitap-mate), MIT License. See
+  assets/licenses/vitapmate.txt.
+- lib/features/mess_menu/view/widgets/: utensils and switch icons from Lucide
+  (https://lucide.dev), ISC License. See assets/licenses/lucide.txt.
 - Third-party Dart and Rust packages: their own licenses, as listed in
   pubspec.lock and rust/Cargo.lock.

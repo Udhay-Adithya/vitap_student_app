@@ -11,13 +11,14 @@ import 'package:flutter/material.dart';
 class QuickAccessIcon extends StatelessWidget {
   const QuickAccessIcon({
     super.key,
-    required this.icon,
+    this.icon,
+    this.iconBuilder,
     required this.text,
     required this.onPressed,
     required this.width,
     this.emphasized = false,
     this.iconTurns = 0,
-  });
+  }) : assert(icon != null || iconBuilder != null);
 
   /// Size of the pill button. Kept generous rather than shrunk to fit more
   /// columns — M3 Expressive warns that smaller shapes read as less important,
@@ -25,7 +26,8 @@ class QuickAccessIcon extends StatelessWidget {
   static const double pillWidth = 72;
   static const double pillHeight = 56;
 
-  final IconData icon;
+  final IconData? icon;
+  final Widget Function(Color foreground)? iconBuilder;
   final String text;
   final VoidCallback onPressed;
 
@@ -74,7 +76,9 @@ class QuickAccessIcon extends StatelessWidget {
               turns: iconTurns,
               duration: const Duration(milliseconds: 400),
               curve: Curves.easeInOutCubicEmphasized,
-              child: Icon(icon, size: 22, color: foreground),
+              child: iconBuilder != null
+                  ? iconBuilder!(foreground)
+                  : Icon(icon, size: 22, color: foreground),
             ),
           ),
           const SizedBox(height: 6),
