@@ -63,6 +63,26 @@ void main() {
     expect(textOf(entries.single), contains('mortarboard_3845897'));
   });
 
+  test('credits vitap-mate with its MIT license', () async {
+    registerAppLicenses();
+
+    final entries = await entriesFor(messMenuLicensePackage);
+
+    expect(entries, hasLength(1));
+    expect(textOf(entries.single), contains('vitapmate contributors'));
+    expect(textOf(entries.single), contains('MIT License'));
+  });
+
+  test('credits Lucide icons with its ISC license', () async {
+    registerAppLicenses();
+
+    final entries = await entriesFor(lucideLicensePackage);
+
+    expect(entries, hasLength(1));
+    expect(textOf(entries.single), contains('Lucide Icons and Contributors'));
+    expect(textOf(entries.single), contains('ISC License'));
+  });
+
   test('the legalese carries the attribution NOTICE requires', () {
     expect(appLegalese, contains('Based on VITAP Student'));
     expect(

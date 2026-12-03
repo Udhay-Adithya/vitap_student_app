@@ -13,6 +13,12 @@ const String weatherIconsLicensePackage = 'Meteocons';
 /// Artwork the app icon is built on, used under Flaticon's license.
 const String appIconLicensePackage = 'Mortarboard icon (Flaticon)';
 
+/// Mess menu spreadsheet decoder and parser ported from vitap-mate, MIT licensed.
+const String messMenuLicensePackage = 'vitap-mate (Mess Menu Parser)';
+
+/// Utensils and switch icons from Lucide, ISC licensed.
+const String lucideLicensePackage = 'Lucide Icons';
+
 /// Shown at the top of the licenses page. This is the attribution that
 /// NOTICE requires every distributed version to keep.
 const String appLegalese =
@@ -55,5 +61,11 @@ void registerAppLicenses({AssetBundle? bundle}) {
     yield LicenseEntryWithLineBreaks(const [
       appIconLicensePackage,
     ], await assets.loadString('assets/licenses/mortarboard.txt'));
+    yield LicenseEntryWithLineBreaks(const [
+      messMenuLicensePackage,
+    ], await assets.loadString('assets/licenses/vitapmate.txt'));
+    yield LicenseEntryWithLineBreaks(const [
+      lucideLicensePackage,
+    ], await assets.loadString('assets/licenses/lucide.txt'));
   });
 }
