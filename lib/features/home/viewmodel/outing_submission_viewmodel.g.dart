@@ -8,7 +8,7 @@ part of 'outing_submission_viewmodel.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Applies for, or withdraws, a general outing or a vacation.
+/// Applies for a general outing or a vacation.
 ///
 /// One provider per [LeaveKind], so the General and Vacation tabs each only
 /// hear about their own requests.
@@ -16,13 +16,13 @@ part of 'outing_submission_viewmodel.dart';
 @ProviderFor(LeaveSubmission)
 final leaveSubmissionProvider = LeaveSubmissionFamily._();
 
-/// Applies for, or withdraws, a general outing or a vacation.
+/// Applies for a general outing or a vacation.
 ///
 /// One provider per [LeaveKind], so the General and Vacation tabs each only
 /// hear about their own requests.
 final class LeaveSubmissionProvider
     extends $NotifierProvider<LeaveSubmission, AsyncValue<String>?> {
-  /// Applies for, or withdraws, a general outing or a vacation.
+  /// Applies for a general outing or a vacation.
   ///
   /// One provider per [LeaveKind], so the General and Vacation tabs each only
   /// hear about their own requests.
@@ -70,9 +70,9 @@ final class LeaveSubmissionProvider
   }
 }
 
-String _$leaveSubmissionHash() => r'4fa0a4a757dfd5f5cc994ac3db2a66c01d418745';
+String _$leaveSubmissionHash() => r'e8359f182dd3b7c972d1d37769e9c7febdb180cd';
 
-/// Applies for, or withdraws, a general outing or a vacation.
+/// Applies for a general outing or a vacation.
 ///
 /// One provider per [LeaveKind], so the General and Vacation tabs each only
 /// hear about their own requests.
@@ -95,7 +95,7 @@ final class LeaveSubmissionFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Applies for, or withdraws, a general outing or a vacation.
+  /// Applies for a general outing or a vacation.
   ///
   /// One provider per [LeaveKind], so the General and Vacation tabs each only
   /// hear about their own requests.
@@ -107,12 +107,143 @@ final class LeaveSubmissionFamily extends $Family
   String toString() => r'leaveSubmissionProvider';
 }
 
-/// Applies for, or withdraws, a general outing or a vacation.
+/// Applies for a general outing or a vacation.
 ///
 /// One provider per [LeaveKind], so the General and Vacation tabs each only
 /// hear about their own requests.
 
 abstract class _$LeaveSubmission extends $Notifier<AsyncValue<String>?> {
+  late final _$args = ref.$arg as LeaveKind;
+  LeaveKind get kind => _$args;
+
+  AsyncValue<String>? build(LeaveKind kind);
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<String>?, AsyncValue<String>?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<String>?, AsyncValue<String>?>,
+              AsyncValue<String>?,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, () => build(_$args));
+  }
+}
+
+/// Withdraws a general outing or vacation request VTOP still lets go of.
+///
+/// Kept apart from [LeaveSubmission] on purpose: the request tabs stay mounted
+/// under the history page and treat any result there as a request just
+/// applied, with a success snackbar and a review prompt.
+
+@ProviderFor(LeaveDeletion)
+final leaveDeletionProvider = LeaveDeletionFamily._();
+
+/// Withdraws a general outing or vacation request VTOP still lets go of.
+///
+/// Kept apart from [LeaveSubmission] on purpose: the request tabs stay mounted
+/// under the history page and treat any result there as a request just
+/// applied, with a success snackbar and a review prompt.
+final class LeaveDeletionProvider
+    extends $NotifierProvider<LeaveDeletion, AsyncValue<String>?> {
+  /// Withdraws a general outing or vacation request VTOP still lets go of.
+  ///
+  /// Kept apart from [LeaveSubmission] on purpose: the request tabs stay mounted
+  /// under the history page and treat any result there as a request just
+  /// applied, with a success snackbar and a review prompt.
+  LeaveDeletionProvider._({
+    required LeaveDeletionFamily super.from,
+    required LeaveKind super.argument,
+  }) : super(
+         retry: null,
+         name: r'leaveDeletionProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$leaveDeletionHash();
+
+  @override
+  String toString() {
+    return r'leaveDeletionProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  LeaveDeletion create() => LeaveDeletion();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<String>? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<String>?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LeaveDeletionProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$leaveDeletionHash() => r'da99706e8a0b86f119a07036c4f56ecd7a3d9a1b';
+
+/// Withdraws a general outing or vacation request VTOP still lets go of.
+///
+/// Kept apart from [LeaveSubmission] on purpose: the request tabs stay mounted
+/// under the history page and treat any result there as a request just
+/// applied, with a success snackbar and a review prompt.
+
+final class LeaveDeletionFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          LeaveDeletion,
+          AsyncValue<String>?,
+          AsyncValue<String>?,
+          AsyncValue<String>?,
+          LeaveKind
+        > {
+  LeaveDeletionFamily._()
+    : super(
+        retry: null,
+        name: r'leaveDeletionProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Withdraws a general outing or vacation request VTOP still lets go of.
+  ///
+  /// Kept apart from [LeaveSubmission] on purpose: the request tabs stay mounted
+  /// under the history page and treat any result there as a request just
+  /// applied, with a success snackbar and a review prompt.
+
+  LeaveDeletionProvider call(LeaveKind kind) =>
+      LeaveDeletionProvider._(argument: kind, from: this);
+
+  @override
+  String toString() => r'leaveDeletionProvider';
+}
+
+/// Withdraws a general outing or vacation request VTOP still lets go of.
+///
+/// Kept apart from [LeaveSubmission] on purpose: the request tabs stay mounted
+/// under the history page and treat any result there as a request just
+/// applied, with a success snackbar and a review prompt.
+
+abstract class _$LeaveDeletion extends $Notifier<AsyncValue<String>?> {
   late final _$args = ref.$arg as LeaveKind;
   LeaveKind get kind => _$args;
 

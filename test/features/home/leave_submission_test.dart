@@ -54,6 +54,38 @@ class _RecordingOutingRepository extends Fake
     calls.add('vacation reports');
     return Left(Failure('No internet connection'));
   }
+
+  @override
+  Future<Either<Failure, List<GeneralOutingReport>>> fetchGeneralOutingReports({
+    required String registrationNumber,
+    required String password,
+  }) async {
+    calls.add('general reports');
+    return const Right([]);
+  }
+
+  /// What the next delete answers with.
+  Either<Failure, String> deleteResult = const Right('deleted');
+
+  @override
+  Future<Either<Failure, String>> deleteGeneralOuting({
+    required String registrationNumber,
+    required String password,
+    required String leaveId,
+  }) async {
+    calls.add('delete general $leaveId');
+    return deleteResult;
+  }
+
+  @override
+  Future<Either<Failure, String>> deleteVacation({
+    required String registrationNumber,
+    required String password,
+    required String leaveId,
+  }) async {
+    calls.add('delete vacation $leaveId');
+    return deleteResult;
+  }
 }
 
 void main() {
@@ -135,4 +167,90 @@ void main() {
       );
     });
   }, skip: objectBoxAvailable ? false : objectBoxMissingReason);
+
+  group(
+    'withdrawing a leave request',
+    () {
+      late _RecordingOutingRepository repository;
+
+      ProviderContainer harness() {
+        repository = _RecordingOutingRepository();
+        final deps = testDependencies(credentials: testCredentials());
+        final container = ProviderContainer(
+          overrides: [
+            ...deps.overrides,
+            outingRemoteRepositoryProvider.overrideWithValue(repository),
+          ],
+        );
+        addTearDown(container.dispose);
+        return container;
+      }
+
+      test('a vacation is withdrawn at the vacation endpoint', () async {
+        final ref = harness();
+        ref.listen(leaveDeletionProvider(LeaveKind.vacation), (_, _) {});
+        ref.listen(vacationReportsViewModelProvider, (_, _) {});
+
+        final deleted = await ref
+            .read(leaveDeletionProvider(LeaveKind.vacation).notifier)
+            .delete(leaveId: 'L26105761074');
+
+        expect(deleted, isTrue);
+        expect(repository.calls, [
+          'delete vacation L26105761074',
+          'vacation reports',
+        ]);
+      });
+
+      test('a general outing is withdrawn and its history refetched', () async {
+        final ref = harness();
+        ref.listen(leaveDeletionProvider(LeaveKind.general), (_, _) {});
+        ref.listen(generalOutingReportsViewModelProvider, (_, _) {});
+
+        await ref
+            .read(leaveDeletionProvider(LeaveKind.general).notifier)
+            .delete(leaveId: 'L1');
+
+        expect(repository.calls, ['delete general L1', 'general reports']);
+      });
+
+      // The request tab treats anything on its own provider as a request just
+      // applied: a success snackbar and a review prompt after a delete.
+      test('the request tab does not hear about a delete', () async {
+        final ref = harness();
+        ref.listen(leaveSubmissionProvider(LeaveKind.general), (_, _) {});
+        ref.listen(leaveDeletionProvider(LeaveKind.general), (_, _) {});
+        ref.listen(generalOutingReportsViewModelProvider, (_, _) {});
+
+        await ref
+            .read(leaveDeletionProvider(LeaveKind.general).notifier)
+            .delete(leaveId: 'L1');
+
+        expect(ref.read(leaveSubmissionProvider(LeaveKind.general)), isNull);
+      });
+
+      test(
+        'a refused delete reports why and leaves the history alone',
+        () async {
+          final ref = harness();
+          ref.listen(leaveDeletionProvider(LeaveKind.vacation), (_, _) {});
+          repository.deleteResult = Left(
+            Failure('VTOP did not accept the request.'),
+          );
+
+          final deleted = await ref
+              .read(leaveDeletionProvider(LeaveKind.vacation).notifier)
+              .delete(leaveId: 'L1');
+
+          expect(deleted, isFalse);
+          expect(repository.calls, ['delete vacation L1']);
+          expect(
+            ref.read(leaveDeletionProvider(LeaveKind.vacation))?.error,
+            'VTOP did not accept the request.',
+          );
+        },
+      );
+    },
+    skip: objectBoxAvailable ? false : objectBoxMissingReason,
+  );
 }

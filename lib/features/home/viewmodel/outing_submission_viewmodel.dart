@@ -3,10 +3,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vit_ap_student_app/core/providers/current_user.dart';
 import 'package:vit_ap_student_app/features/home/model/leave_kind.dart';
 import 'package:vit_ap_student_app/features/home/repository/outing_remote_repository.dart';
+import 'package:vit_ap_student_app/features/home/viewmodel/outing_reports_viewmodel.dart';
 
 part 'outing_submission_viewmodel.g.dart';
 
-/// Applies for, or withdraws, a general outing or a vacation.
+/// Applies for a general outing or a vacation.
 ///
 /// One provider per [LeaveKind], so the General and Vacation tabs each only
 /// hear about their own requests.
@@ -74,8 +75,26 @@ class LeaveSubmission extends _$LeaveSubmission {
       Right(value: final response) => AsyncValue.data(response),
     };
   }
+}
 
-  Future<void> delete({required String leaveId}) async {
+/// Withdraws a general outing or vacation request VTOP still lets go of.
+///
+/// Kept apart from [LeaveSubmission] on purpose: the request tabs stay mounted
+/// under the history page and treat any result there as a request just
+/// applied, with a success snackbar and a review prompt.
+@riverpod
+class LeaveDeletion extends _$LeaveDeletion {
+  late OutingRemoteRepository _outingRemoteRepository;
+
+  @override
+  AsyncValue<String>? build(LeaveKind kind) {
+    _outingRemoteRepository = ref.watch(outingRemoteRepositoryProvider);
+    return null;
+  }
+
+  /// Returns `true` once VTOP has let go of the request, after asking the
+  /// history to refetch so the row disappears.
+  Future<bool> delete({required String leaveId}) async {
     state = const AsyncValue.loading();
 
     final credentials = await ref
@@ -87,7 +106,7 @@ class LeaveSubmission extends _$LeaveSubmission {
         'User credentials not found. Please login again.',
         StackTrace.current,
       );
-      return;
+      return false;
     }
 
     final res = switch (kind) {
@@ -103,13 +122,24 @@ class LeaveSubmission extends _$LeaveSubmission {
       ),
     };
 
-    state = switch (res) {
-      Left(value: final failure) => AsyncValue.error(
-        failure.message,
-        StackTrace.current,
-      ),
-      Right(value: final response) => AsyncValue.data(response),
-    };
+    switch (res) {
+      case Left(value: final failure):
+        state = AsyncValue.error(failure.message, StackTrace.current);
+        return false;
+      case Right(value: final response):
+        state = AsyncValue.data(response);
+        await switch (kind) {
+          LeaveKind.general =>
+            ref
+                .read(generalOutingReportsViewModelProvider.notifier)
+                .fetchGeneralOutingReports(silentRefresh: true),
+          LeaveKind.vacation =>
+            ref
+                .read(vacationReportsViewModelProvider.notifier)
+                .fetchVacationReports(silentRefresh: true),
+        };
+        return true;
+    }
   }
 }
 
