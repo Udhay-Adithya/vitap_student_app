@@ -8,6 +8,7 @@ import 'package:vit_ap_student_app/core/services/analytics_service.dart';
 import 'package:vit_ap_student_app/features/home/model/general_outing_report.dart';
 import 'package:vit_ap_student_app/features/home/model/leave_kind.dart';
 import 'package:vit_ap_student_app/features/home/view/widgets/outing/general_outing_card.dart';
+import 'package:vit_ap_student_app/features/home/view/widgets/outing/outing_form_widgets.dart';
 import 'package:vit_ap_student_app/features/home/viewmodel/outing_reports_viewmodel.dart';
 
 /// Past general outing or vacation requests. Both use the same record.
@@ -161,6 +162,7 @@ class _LeaveHistoryPageState extends ConsumerState<LeaveHistoryPage> {
                         children: [
                           Expanded(
                             child: TextField(
+                              onTapOutside: dismissKeyboard,
                               controller: _searchController,
                               decoration: InputDecoration(
                                 hintText: 'Search outings...',

@@ -194,6 +194,7 @@ class _LeaveRequestTabState extends ConsumerState<LeaveRequestTab> {
               style: Theme.of(context).textTheme.bodyLarge,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
+              onTapOutside: dismissKeyboard,
               maxLength: _vtopFieldMaxLength,
               maxLengthEnforcement: MaxLengthEnforcement.enforced,
               validator: (String? value) => (value ?? '').trim().isEmpty
@@ -211,6 +212,7 @@ class _LeaveRequestTabState extends ConsumerState<LeaveRequestTab> {
               style: Theme.of(context).textTheme.bodyLarge,
               textCapitalization: TextCapitalization.sentences,
               textInputAction: TextInputAction.done,
+              onTapOutside: dismissKeyboard,
               maxLength: _vtopFieldMaxLength,
               maxLengthEnforcement: MaxLengthEnforcement.enforced,
               validator: (String? value) => (value ?? '').trim().isEmpty

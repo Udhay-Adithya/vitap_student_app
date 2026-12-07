@@ -2,6 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vit_ap_student_app/core/services/demo_service.dart';
 
+/// Closes the keyboard when a tap lands outside the focused field.
+///
+/// Flutter leaves a touch-screen field focused, keyboard up and cursor
+/// blinking, after a tap elsewhere on the form, so the outing forms wire this
+/// into every text field's `onTapOutside`.
+void dismissKeyboard(PointerDownEvent _) =>
+    FocusManager.instance.primaryFocus?.unfocus();
+
 /// Heading for a group of choices.
 ///
 /// Quiet on purpose. Every label on these forms used to be
