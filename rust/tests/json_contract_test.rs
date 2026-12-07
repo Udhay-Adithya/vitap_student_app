@@ -108,6 +108,7 @@ fn general_outing() -> Vec<GeneralOutingRecord> {
         status: "Leave Request Accepted".into(),
         can_download: true,
         leave_id: "L2000001".into(),
+        can_delete: false,
     }]
 }
 

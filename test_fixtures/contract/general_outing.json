@@ -1,5 +1,6 @@
 [
   {
+    "can_delete": false,
     "can_download": true,
     "from_date": "2026-01-12 00:00:00.0",
     "from_time": "12:00 PM",
