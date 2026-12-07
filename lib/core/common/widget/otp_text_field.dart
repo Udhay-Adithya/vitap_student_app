@@ -65,13 +65,11 @@ class OtpTextField extends StatelessWidget {
       decoration:
           appInputDecoration(
             context,
-            labelText: 'OTP',
             hintText: 'Paste or type the code from your email',
-            prefixIcon: const Icon(Icons.password_rounded),
           ).copyWith(
             // The hint would otherwise inherit the code's large monospace
             // face and overflow the field.
-            hintStyle: textTheme.bodyMedium?.copyWith(
+            hintStyle: textTheme.bodyLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             errorText: errorText,
