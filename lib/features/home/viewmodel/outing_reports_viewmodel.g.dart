@@ -77,31 +77,19 @@ abstract class _$GeneralOutingReportsViewModel
   }
 }
 
-/// Vacation requests, straight from VTOP.
-///
-/// Not cached on the device: the general outing cache is an ObjectBox box, and
-/// a second one is a schema change that this list, fetched only when its
-/// history page is opened, has not needed yet.
+/// Vacation requests, cached on the device like the general outing list.
 
 @ProviderFor(VacationReportsViewModel)
 final vacationReportsViewModelProvider = VacationReportsViewModelProvider._();
 
-/// Vacation requests, straight from VTOP.
-///
-/// Not cached on the device: the general outing cache is an ObjectBox box, and
-/// a second one is a schema change that this list, fetched only when its
-/// history page is opened, has not needed yet.
+/// Vacation requests, cached on the device like the general outing list.
 final class VacationReportsViewModelProvider
     extends
         $NotifierProvider<
           VacationReportsViewModel,
           AsyncValue<List<GeneralOutingReport>>?
         > {
-  /// Vacation requests, straight from VTOP.
-  ///
-  /// Not cached on the device: the general outing cache is an ObjectBox box, and
-  /// a second one is a schema change that this list, fetched only when its
-  /// history page is opened, has not needed yet.
+  /// Vacation requests, cached on the device like the general outing list.
   VacationReportsViewModelProvider._()
     : super(
         from: null,
@@ -131,13 +119,9 @@ final class VacationReportsViewModelProvider
 }
 
 String _$vacationReportsViewModelHash() =>
-    r'631ffd4508ad09d435dbfa7952bb33c7fc12c03f';
+    r'e3d83d424bc7c71c7c58cd0265c0e163fe09ffd9';
 
-/// Vacation requests, straight from VTOP.
-///
-/// Not cached on the device: the general outing cache is an ObjectBox box, and
-/// a second one is a schema change that this list, fetched only when its
-/// history page is opened, has not needed yet.
+/// Vacation requests, cached on the device like the general outing list.
 
 abstract class _$VacationReportsViewModel
     extends $Notifier<AsyncValue<List<GeneralOutingReport>>?> {

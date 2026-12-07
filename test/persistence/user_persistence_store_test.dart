@@ -12,6 +12,9 @@ import 'package:vit_ap_student_app/core/models/semester_cache.dart';
 import 'package:vit_ap_student_app/core/models/timetable.dart';
 import 'package:vit_ap_student_app/core/models/user.dart';
 import 'package:vit_ap_student_app/core/providers/user_persistence.dart';
+import 'package:vit_ap_student_app/features/home/model/general_outing_report.dart';
+import 'package:vit_ap_student_app/features/home/model/vacation_report.dart';
+import 'package:vit_ap_student_app/features/home/model/weekend_outing_report.dart';
 
 import '../helpers/object_box_test_store.dart';
 import 'user_fixtures.dart';
@@ -207,6 +210,36 @@ void main() {
         ),
       );
 
+      final leave = GeneralOutingReport(
+        serial: '1',
+        registrationNumber: '23BCE0001',
+        placeOfVisit: 'Guntur',
+        purposeOfVisit: 'Home',
+        fromDate: '2027-01-16 00:00:00.0',
+        fromTime: '10:00 AM',
+        toDate: '2027-01-18 00:00:00.0',
+        toTime: '06:00 PM',
+        status: "Waiting for Mentor's Approval",
+        canDownload: false,
+        leaveId: 'L1',
+      );
+      t.box<GeneralOutingReport>().put(leave);
+      t.box<VacationReport>().put(VacationReport.fromRecord(leave));
+      t.box<WeekendOutingReport>().put(
+        WeekendOutingReport(
+          serial: '1',
+          registrationNumber: '23BCE0001',
+          hostelBlock: 'MH-1',
+          roomNumber: '101',
+          placeOfVisit: 'Vijayawada',
+          purposeOfVisit: 'Shopping',
+          time: '10:30 AM- 4:30PM',
+          date: DateTime(2026, 7, 26),
+          status: 'Outing Request Accepted',
+          canDownload: true,
+        ),
+      );
+
       removeAllUserData(t.store);
 
       for (final count in [
@@ -226,6 +259,9 @@ void main() {
         t.count<CapstonePunch>(),
         t.count<SemesterCache>(),
         t.count<AcademicCalendar>(),
+        t.count<GeneralOutingReport>(),
+        t.count<VacationReport>(),
+        t.count<WeekendOutingReport>(),
       ]) {
         expect(count, 0);
       }
