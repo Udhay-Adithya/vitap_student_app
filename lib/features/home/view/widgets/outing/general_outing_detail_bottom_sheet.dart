@@ -348,6 +348,7 @@ class _DeleteRequestButton extends ConsumerWidget {
           foregroundColor: cs.error,
           side: BorderSide(color: cs.error, width: 1.5),
           shape: const StadiumBorder(),
+          textStyle: Theme.of(context).textTheme.titleMedium,
         ),
         onPressed: isDeleting ? null : () => _delete(context, ref),
         icon: isDeleting
