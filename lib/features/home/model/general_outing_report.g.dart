@@ -20,6 +20,7 @@ GeneralOutingReport _$GeneralOutingReportFromJson(Map<String, dynamic> json) =>
       status: json['status'] as String,
       canDownload: json['can_download'] as bool,
       leaveId: json['leave_id'] as String,
+      canDelete: json['can_delete'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$GeneralOutingReportToJson(
@@ -37,4 +38,5 @@ Map<String, dynamic> _$GeneralOutingReportToJson(
   'status': instance.status,
   'can_download': instance.canDownload,
   'leave_id': instance.leaveId,
+  'can_delete': instance.canDelete,
 };
