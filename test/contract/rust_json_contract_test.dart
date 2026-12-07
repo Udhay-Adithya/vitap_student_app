@@ -163,10 +163,9 @@ void main() {
     // A cache written before the field existed, or by an older Rust build,
     // has no `can_delete`; that must read as "cannot delete", not throw.
     test('reads a general outing without can_delete as not deletable', () {
-      final json = fixtureText('general_outing.json').replaceAll(
-        '"can_delete": false,',
-        '',
-      );
+      final json = fixtureText(
+        'general_outing.json',
+      ).replaceAll('"can_delete": false,', '');
 
       expect(generalOutingReportFromJson(json).single.canDelete, isFalse);
     });
