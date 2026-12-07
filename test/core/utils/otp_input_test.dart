@@ -79,7 +79,7 @@ void main() {
       expect(field.textAlign, TextAlign.center);
       expect(
         field.decoration?.hintStyle?.fontSize,
-        Theme.of(context).textTheme.bodyMedium?.fontSize,
+        Theme.of(context).textTheme.bodyLarge?.fontSize,
       );
     });
 
