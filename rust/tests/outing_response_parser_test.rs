@@ -171,9 +171,18 @@ mod leave_rejection {
 
     #[test]
     fn a_confirmed_request_is_not_a_refusal() {
-        assert_eq!(leave_rejection(&reply("Leave Applied Successfully", "")), None);
-        assert_eq!(leave_rejection(&reply("Vacation Request Submitted Successfully", "")), None);
-        assert_eq!(leave_rejection(&reply("General Outing Deleted Successfully", "")), None);
+        assert_eq!(
+            leave_rejection(&reply("Leave Applied Successfully", "")),
+            None
+        );
+        assert_eq!(
+            leave_rejection(&reply("Vacation Request Submitted Successfully", "")),
+            None
+        );
+        assert_eq!(
+            leave_rejection(&reply("General Outing Deleted Successfully", "")),
+            None
+        );
     }
 
     /// The vacation delete confirms with both inputs empty.
@@ -186,6 +195,9 @@ mod leave_rejection {
 
     #[test]
     fn a_reply_without_the_input_is_not_a_refusal() {
-        assert_eq!(leave_rejection("<html><body>nothing here</body></html>"), None);
+        assert_eq!(
+            leave_rejection("<html><body>nothing here</body></html>"),
+            None
+        );
     }
 }
