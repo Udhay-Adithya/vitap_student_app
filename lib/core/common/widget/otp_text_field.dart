@@ -58,14 +58,25 @@ class OtpTextField extends StatelessWidget {
         fontFamilyFallback: const ['Menlo', 'Courier'],
         letterSpacing: 1.5,
       ),
+      // Centred, so a short code and a long one both sit where the eye is.
+      textAlign: TextAlign.center,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
-      decoration: appInputDecoration(
-        context,
-        labelText: 'OTP',
-        hintText: 'Paste or type the code from your email',
-        prefixIcon: const Icon(Icons.password_rounded),
-      ).copyWith(errorText: errorText, errorMaxLines: 3),
+      decoration:
+          appInputDecoration(
+            context,
+            labelText: 'OTP',
+            hintText: 'Paste or type the code from your email',
+            prefixIcon: const Icon(Icons.password_rounded),
+          ).copyWith(
+            // The hint would otherwise inherit the code's large monospace
+            // face and overflow the field.
+            hintStyle: textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            errorText: errorText,
+            errorMaxLines: 3,
+          ),
     );
   }
 }

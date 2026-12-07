@@ -70,6 +70,19 @@ void main() {
       expect(controller.text, 'DCNp7H=t');
     });
 
+    testWidgets('centres the code and keeps the hint at body size', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester);
+      final TextField field = tester.widget(find.byType(TextField));
+      final BuildContext context = tester.element(find.byType(TextField));
+      expect(field.textAlign, TextAlign.center);
+      expect(
+        field.decoration?.hintStyle?.fontSize,
+        Theme.of(context).textTheme.bodyMedium?.fontSize,
+      );
+    });
+
     testWidgets('turns off every keyboard rewrite', (
       WidgetTester tester,
     ) async {
