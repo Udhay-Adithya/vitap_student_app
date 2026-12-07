@@ -94,7 +94,7 @@ async fn login(client: &mut api::vtop::vtop_client::VtopClient) -> bool {
         }
         Err(VtopError::LoginOtpRequired) => {
             println!("\x1b[33m🔑 OTP required. Check your registered email.\x1b[0m");
-            let otp = get_user_input("Enter 6-digit OTP: ");
+            let otp = get_user_input("Enter the OTP from your email: ");
             match api::vtop_get_client::handle_login_otp(client, otp).await {
                 Ok(_) => {
                     println!("\x1b[32m✅ OTP accepted. Login successful!\x1b[0m");
