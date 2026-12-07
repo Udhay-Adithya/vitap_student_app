@@ -71,6 +71,13 @@ pub enum VtopError {
     ///
     /// Carries the limit in days, as the vacation page states it at the time.
     LeaveTooLong(u32),
+    /// VTOP refused a leave request or its withdrawal.
+    ///
+    /// The save and delete endpoints answer with the reloaded page either way;
+    /// a refusal shows up only as a notice in the page's hidden `jsonBom`
+    /// input, such as a new request while the last one still waits for the
+    /// mentor. Carries that notice.
+    LeaveRequestRejected(String),
 }
 
 impl VtopError {
@@ -134,6 +141,7 @@ impl VtopError {
             VtopError::LeaveTooLong(days) => {
                 format!("VTOP allows a vacation of at most {} days.", days)
             }
+            VtopError::LeaveRequestRejected(notice) => notice.clone(),
             VtopError::InvalidResponse => "Received unexpected response from server. Please try again.".to_string(),
             VtopError::ResponseReadError => "Failed to read server response. Please try again.".to_string(),
         }
@@ -160,6 +168,7 @@ impl VtopError {
             VtopError::MenuUnavailable => "MenuUnavailable".to_string(),
             VtopError::OutingFormUnavailable(_) => "OutingFormUnavailable".to_string(),
             VtopError::LeaveTooLong(_) => "LeaveTooLong".to_string(),
+            VtopError::LeaveRequestRejected(_) => "LeaveRequestRejected".to_string(),
             VtopError::InvalidResponse => "InvalidResponse".to_string(),
             VtopError::ResponseReadError => "ResponseReadError".to_string(),
             VtopError::DigitalAssignmentFileNotFound => "FileNotFound".to_string(),
@@ -208,6 +217,9 @@ impl std::fmt::Display for VtopError {
             }
             VtopError::LeaveTooLong(days) => {
                 write!(f, "Leave longer than the {} days VTOP allows", days)
+            }
+            VtopError::LeaveRequestRejected(notice) => {
+                write!(f, "Leave request rejected: {}", notice)
             }
             VtopError::InvalidResponse => write!(f, "Invalid response from server"),
             VtopError::ResponseReadError => write!(f, "Failed to read response body"),

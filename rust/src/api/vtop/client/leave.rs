@@ -188,6 +188,9 @@ impl VtopClient {
             .map_err(map_reqwest_error)?;
         self.handle_session_check(&submit_res).await?;
         let response_text = read_body(submit_res).await?;
+        if let Some(notice) = parser::outing_response_parser::leave_rejection(&response_text) {
+            return Err(VtopError::LeaveRequestRejected(notice));
+        }
 
         Ok(parser::outing_response_parser::parse_outing_response(
             response_text,
@@ -229,6 +232,9 @@ impl VtopClient {
             .map_err(map_reqwest_error)?;
         self.handle_session_check(&res).await?;
         let response_text = read_body(res).await?;
+        if let Some(notice) = parser::outing_response_parser::leave_rejection(&response_text) {
+            return Err(VtopError::LeaveRequestRejected(notice));
+        }
 
         Ok(parser::outing_response_parser::parse_outing_response(
             response_text,
@@ -249,6 +255,8 @@ impl VtopClient {
     ///
     /// Besides the general outing errors, [`VtopError::LeaveTooLong`] when the
     /// request is longer than the limit the vacation page currently states.
+    /// [`VtopError::LeaveRequestRejected`] when VTOP turns it down, as it does
+    /// while an earlier request still waits for the mentor.
     pub async fn submit_vacation_form(
         &mut self,
         out_place: String,

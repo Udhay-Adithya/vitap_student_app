@@ -10,6 +10,21 @@ fn is_positive_outcome(text: &str) -> bool {
     lower.contains("successfully") || lower.contains("waiting for") || lower.contains("accepted")
 }
 
+/// VTOP's refusal of a leave request or withdrawal, if the reply carries one.
+///
+/// The general outing and vacation endpoints answer with the reloaded page
+/// whether they took the request or not. A refusal is carried only by the
+/// hidden `jsonBom` input (its counterpart `success` carries the
+/// confirmation), so a reply that is otherwise a normal page has to be read
+/// for it before it can be taken as success.
+pub fn leave_rejection(html: &str) -> Option<String> {
+    let document = Html::parse_document(html);
+    let selector = Selector::parse("input#jsonBom").ok()?;
+    let value = document.select(&selector).next()?.value().attr("value")?;
+    let notice = value.split_whitespace().collect::<Vec<_>>().join(" ");
+    (!notice.is_empty() && notice != "null").then_some(notice)
+}
+
 /// Parses the HTML response from VTOP's outing submit and delete endpoints.
 ///
 /// VTOP no longer returns a distinct confirmation for these actions — the
