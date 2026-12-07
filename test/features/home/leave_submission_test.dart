@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -67,6 +69,10 @@ class _RecordingOutingRepository extends Fake
   /// What the next delete answers with.
   Either<Failure, String> deleteResult = const Right('deleted');
 
+  /// When set, a delete waits for it before answering, the way a slow VTOP
+  /// keeps one in flight.
+  Completer<void>? deleteGate;
+
   @override
   Future<Either<Failure, String>> deleteGeneralOuting({
     required String registrationNumber,
@@ -84,6 +90,7 @@ class _RecordingOutingRepository extends Fake
     required String leaveId,
   }) async {
     calls.add('delete vacation $leaveId');
+    await deleteGate?.future;
     return deleteResult;
   }
 }
@@ -227,6 +234,30 @@ void main() {
             .delete(leaveId: 'L1');
 
         expect(ref.read(leaveSubmissionProvider(LeaveKind.general)), isNull);
+      });
+
+      // Closing the detail sheet mid-delete dropped the only listener, so the
+      // provider was disposed before VTOP answered: setting its state threw
+      // and the history never refetched, though the request was withdrawn.
+      test('a delete outlives the sheet that started it', () async {
+        final ref = harness();
+        ref.listen(vacationReportsViewModelProvider, (_, _) {});
+        repository.deleteGate = Completer<void>();
+        final sheet = ref.listen(
+          leaveDeletionProvider(LeaveKind.vacation),
+          (_, _) {},
+        );
+
+        final deleting = ref
+            .read(leaveDeletionProvider(LeaveKind.vacation).notifier)
+            .delete(leaveId: 'L1');
+        await Future<void>.delayed(Duration.zero);
+        sheet.close();
+        await Future<void>.delayed(Duration.zero);
+        repository.deleteGate!.complete();
+
+        expect(await deleting, isTrue);
+        expect(repository.calls, ['delete vacation L1', 'vacation reports']);
       });
 
       test(

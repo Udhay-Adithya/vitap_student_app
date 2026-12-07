@@ -94,7 +94,21 @@ class LeaveDeletion extends _$LeaveDeletion {
 
   /// Returns `true` once VTOP has let go of the request, after asking the
   /// history to refetch so the row disappears.
+  ///
+  /// Holds the provider alive until it is done. The detail sheet is its only
+  /// listener, and a student who closes the sheet mid-delete would otherwise
+  /// dispose it before VTOP answers, losing the refetch of a request that was
+  /// already withdrawn.
   Future<bool> delete({required String leaveId}) async {
+    final keepAlive = ref.keepAlive();
+    try {
+      return await _delete(leaveId);
+    } finally {
+      keepAlive.close();
+    }
+  }
+
+  Future<bool> _delete(String leaveId) async {
     state = const AsyncValue.loading();
 
     final credentials = await ref
