@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:vit_ap_student_app/core/common/widget/empty_content_view.dart';
 import 'package:vit_ap_student_app/core/common/widget/loader.dart';
+import 'package:vit_ap_student_app/core/common/widget/pull_to_refresh_fill.dart';
 import 'package:vit_ap_student_app/core/constants/analytics_constants.dart';
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
 import 'package:vit_ap_student_app/features/home/model/general_outing_report.dart';
@@ -136,7 +137,7 @@ class _LeaveHistoryPageState extends ConsumerState<LeaveHistoryPage> {
             state?.when(
               data: (reports) {
                 if (reports.isEmpty) {
-                  return Center(
+                  return PullToRefreshFill(
                     child: EmptyContentView(
                       primaryText: switch (widget.kind) {
                         LeaveKind.general =>
@@ -239,7 +240,7 @@ class _LeaveHistoryPageState extends ConsumerState<LeaveHistoryPage> {
                     // List
                     Expanded(
                       child: filteredReports.isEmpty
-                          ? Center(
+                          ? PullToRefreshFill(
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -293,14 +294,14 @@ class _LeaveHistoryPageState extends ConsumerState<LeaveHistoryPage> {
                 );
               },
               loading: () => const Loader(),
-              error: (error, stack) => Center(
+              error: (error, stack) => PullToRefreshFill(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.error_outline,
                       size: 48,
-                      color: Colors.red,
+                      color: Theme.of(context).colorScheme.error,
                     ),
                     const SizedBox(height: 16),
                     Text('Error: $error', textAlign: TextAlign.center),
