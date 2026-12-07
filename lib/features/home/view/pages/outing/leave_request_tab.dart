@@ -60,18 +60,11 @@ class _LeaveRequestTabState extends ConsumerState<LeaveRequestTab> {
           TimeOfDay(hour: parsed.hour, minute: parsed.minute),
           latest: latest,
         )) {
-          return 'Must be between ${_clock(outingWindowStart)} '
-              'and ${_clock(latest)}';
+          return 'Must be between ${formatOutingClock(outingWindowStart)} '
+              'and ${formatOutingClock(latest)}';
         }
         return null;
       };
-
-  /// Builds the window bounds from the rule itself, so the message can't drift
-  /// out of step with what the rule actually allows.
-  String _clock(TimeOfDay time) => formatTo12Hour(
-    '${time.hour.toString().padLeft(2, '0')}:'
-    '${time.minute.toString().padLeft(2, '0')}',
-  );
 
   Future<void> _submitForm() async {
     if (!_formKey.currentState!.validate()) return;
@@ -247,7 +240,10 @@ class _LeaveRequestTabState extends ConsumerState<LeaveRequestTab> {
               ),
               time: CommonTimePicker(
                 label: 'Time',
+                sheetTitle: 'Leaving at',
                 selectedTime: _fromTime,
+                earliest: outingWindowStart,
+                latest: outingWindowEnd,
                 onTimeSelected: (String time) =>
                     setState(() => _fromTime = time),
                 validator: _timeValidator(outingWindowEnd),
@@ -268,7 +264,10 @@ class _LeaveRequestTabState extends ConsumerState<LeaveRequestTab> {
               ),
               time: CommonTimePicker(
                 label: 'Time',
+                sheetTitle: 'Returning at',
                 selectedTime: _toTime,
+                earliest: outingWindowStart,
+                latest: outingReturnWindowEnd,
                 onTimeSelected: (String time) => setState(() => _toTime = time),
                 validator: _timeValidator(outingReturnWindowEnd),
               ),

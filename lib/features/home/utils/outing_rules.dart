@@ -6,6 +6,7 @@
 library;
 
 import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:vit_ap_student_app/core/utils/format_to_12_hour.dart';
 import 'package:vit_ap_student_app/core/utils/parse_class_time.dart';
 import 'package:vit_ap_student_app/features/home/model/leave_kind.dart';
 
@@ -29,6 +30,12 @@ bool isOutingTimeAllowed(TimeOfDay time, {TimeOfDay latest = outingWindowEnd}) {
   return minutes >= outingWindowStart.hour * 60 + outingWindowStart.minute &&
       minutes <= latest.hour * 60 + latest.minute;
 }
+
+/// [time] as the form shows it, `6:00 AM`.
+String formatOutingClock(TimeOfDay time) => formatTo12Hour(
+  '${time.hour.toString().padLeft(2, '0')}:'
+  '${time.minute.toString().padLeft(2, '0')}',
+);
 
 /// Weekend outings run on Sundays and Mondays only.
 bool isWeekendOutingDay(DateTime date) =>
