@@ -99,6 +99,9 @@ String vtopErrorMessage(VtopError error) => switch (error) {
   ),
   VtopError_LeaveTooLong(:final field0) =>
     'VTOP allows a vacation of at most $field0 days.',
+  VtopError_LeaveRequestRejected(:final field0) => _leaveRequestRejected(
+    field0,
+  ),
   VtopError_DigitalAssignmentFileNotFound() =>
     'Selected file is inaccessible or does not exist.',
   VtopError_DigitalAssignmentFileTypeNotSupported() =>
@@ -116,6 +119,14 @@ String vtopErrorMessage(VtopError error) => switch (error) {
 /// [vtopNotice] is VTOP's own statement of when the form is open. It is passed
 /// on when present: this happens precisely when the app believed the form was
 /// open, so VTOP's word is the one to trust.
+/// VTOP's own reason for turning a leave request down, made to read as a
+/// sentence: it shouts with `!!!` mid-message and leaves off the full stop.
+String _leaveRequestRejected(String vtopNotice) {
+  final notice = vtopNotice.replaceAll(RegExp(r'\s*!+\s*'), '. ').trim();
+  if (notice.isEmpty) return 'VTOP did not accept the request.';
+  return notice.endsWith('.') ? notice : '$notice.';
+}
+
 String _outingFormUnavailable(String vtopNotice) {
   const lead = 'VTOP is not accepting outing applications right now.';
   final notice = vtopNotice.trim();
