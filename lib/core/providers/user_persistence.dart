@@ -11,8 +11,8 @@ import 'package:vit_ap_student_app/core/models/semester_cache.dart';
 import 'package:vit_ap_student_app/core/models/timetable.dart';
 import 'package:vit_ap_student_app/core/models/user.dart';
 import 'package:vit_ap_student_app/features/home/model/general_outing_report.dart';
-import 'package:vit_ap_student_app/features/home/model/weekend_outing_report.dart';
 import 'package:vit_ap_student_app/features/home/model/vacation_report.dart';
+import 'package:vit_ap_student_app/features/home/model/weekend_outing_report.dart';
 
 /// Keeping the stored user row in step with freshly fetched data.
 ///
