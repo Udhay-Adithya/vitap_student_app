@@ -77,6 +77,95 @@ abstract class _$GeneralOutingReportsViewModel
   }
 }
 
+/// Vacation requests, straight from VTOP.
+///
+/// Not cached on the device: the general outing cache is an ObjectBox box, and
+/// a second one is a schema change that this list, fetched only when its
+/// history page is opened, has not needed yet.
+
+@ProviderFor(VacationReportsViewModel)
+final vacationReportsViewModelProvider = VacationReportsViewModelProvider._();
+
+/// Vacation requests, straight from VTOP.
+///
+/// Not cached on the device: the general outing cache is an ObjectBox box, and
+/// a second one is a schema change that this list, fetched only when its
+/// history page is opened, has not needed yet.
+final class VacationReportsViewModelProvider
+    extends
+        $NotifierProvider<
+          VacationReportsViewModel,
+          AsyncValue<List<GeneralOutingReport>>?
+        > {
+  /// Vacation requests, straight from VTOP.
+  ///
+  /// Not cached on the device: the general outing cache is an ObjectBox box, and
+  /// a second one is a schema change that this list, fetched only when its
+  /// history page is opened, has not needed yet.
+  VacationReportsViewModelProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'vacationReportsViewModelProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$vacationReportsViewModelHash();
+
+  @$internal
+  @override
+  VacationReportsViewModel create() => VacationReportsViewModel();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<List<GeneralOutingReport>>? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride:
+          $SyncValueProvider<AsyncValue<List<GeneralOutingReport>>?>(value),
+    );
+  }
+}
+
+String _$vacationReportsViewModelHash() =>
+    r'631ffd4508ad09d435dbfa7952bb33c7fc12c03f';
+
+/// Vacation requests, straight from VTOP.
+///
+/// Not cached on the device: the general outing cache is an ObjectBox box, and
+/// a second one is a schema change that this list, fetched only when its
+/// history page is opened, has not needed yet.
+
+abstract class _$VacationReportsViewModel
+    extends $Notifier<AsyncValue<List<GeneralOutingReport>>?> {
+  AsyncValue<List<GeneralOutingReport>>? build();
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<List<GeneralOutingReport>>?,
+              AsyncValue<List<GeneralOutingReport>>?
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<List<GeneralOutingReport>>?,
+                AsyncValue<List<GeneralOutingReport>>?
+              >,
+              AsyncValue<List<GeneralOutingReport>>?,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(WeekendOutingReportsViewModel)
 final weekendOutingReportsViewModelProvider =
     WeekendOutingReportsViewModelProvider._();

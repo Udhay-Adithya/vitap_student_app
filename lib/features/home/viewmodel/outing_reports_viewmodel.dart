@@ -73,6 +73,57 @@ class GeneralOutingReportsViewModel extends _$GeneralOutingReportsViewModel {
   }
 }
 
+/// Vacation requests, straight from VTOP.
+///
+/// Not cached on the device: the general outing cache is an ObjectBox box, and
+/// a second one is a schema change that this list, fetched only when its
+/// history page is opened, has not needed yet.
+@riverpod
+class VacationReportsViewModel extends _$VacationReportsViewModel {
+  late OutingRemoteRepository _outingRemoteRepository;
+
+  @override
+  AsyncValue<List<GeneralOutingReport>>? build() {
+    _outingRemoteRepository = ref.watch(outingRemoteRepositoryProvider);
+    return null;
+  }
+
+  /// Returns `true` when a fresh copy was fetched.
+  Future<bool> fetchVacationReports({bool silentRefresh = false}) async {
+    if (!silentRefresh || state?.value == null) {
+      state = const AsyncValue.loading();
+    }
+
+    final credentials = await ref
+        .read(currentUserProvider.notifier)
+        .getSavedCredentials();
+    if (credentials == null) {
+      state = AsyncValue.error(
+        'User credentials not found. Please login again.',
+        StackTrace.current,
+      );
+      return false;
+    }
+
+    final res = await _outingRemoteRepository.fetchVacationReports(
+      registrationNumber: credentials.registrationNumber,
+      password: credentials.password,
+    );
+
+    switch (res) {
+      case Left(value: final failure):
+        // Keep a list already on screen; there is no cache to fall back to.
+        if (state?.value == null) {
+          state = AsyncValue.error(failure.message, StackTrace.current);
+        }
+        return false;
+      case Right(value: final reports):
+        state = AsyncValue.data(reports);
+        return true;
+    }
+  }
+}
+
 @riverpod
 class WeekendOutingReportsViewModel extends _$WeekendOutingReportsViewModel {
   late OutingRemoteRepository _outingRemoteRepository;

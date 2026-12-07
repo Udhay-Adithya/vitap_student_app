@@ -1,21 +1,26 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vit_ap_student_app/core/providers/current_user.dart';
+import 'package:vit_ap_student_app/features/home/model/leave_kind.dart';
 import 'package:vit_ap_student_app/features/home/repository/outing_remote_repository.dart';
 
 part 'outing_submission_viewmodel.g.dart';
 
+/// Applies for, or withdraws, a general outing or a vacation.
+///
+/// One provider per [LeaveKind], so the General and Vacation tabs each only
+/// hear about their own requests.
 @riverpod
-class GeneralOutingSubmission extends _$GeneralOutingSubmission {
+class LeaveSubmission extends _$LeaveSubmission {
   late OutingRemoteRepository _outingRemoteRepository;
 
   @override
-  AsyncValue<String>? build() {
+  AsyncValue<String>? build(LeaveKind kind) {
     _outingRemoteRepository = ref.watch(outingRemoteRepositoryProvider);
     return null;
   }
 
-  Future<void> submitGeneralOuting({
+  Future<void> submit({
     required String outPlace,
     required String purposeOfVisit,
     required String outingDate,
@@ -37,16 +42,29 @@ class GeneralOutingSubmission extends _$GeneralOutingSubmission {
       return;
     }
 
-    final res = await _outingRemoteRepository.submitGeneralOutingForm(
-      registrationNumber: credentials.registrationNumber,
-      password: credentials.password,
-      outPlace: outPlace,
-      purposeOfVisit: purposeOfVisit,
-      outingDate: outingDate,
-      outTime: outTime,
-      inDate: inDate,
-      inTime: inTime,
-    );
+    final res = switch (kind) {
+      LeaveKind.general =>
+        await _outingRemoteRepository.submitGeneralOutingForm(
+          registrationNumber: credentials.registrationNumber,
+          password: credentials.password,
+          outPlace: outPlace,
+          purposeOfVisit: purposeOfVisit,
+          outingDate: outingDate,
+          outTime: outTime,
+          inDate: inDate,
+          inTime: inTime,
+        ),
+      LeaveKind.vacation => await _outingRemoteRepository.submitVacationForm(
+        registrationNumber: credentials.registrationNumber,
+        password: credentials.password,
+        outPlace: outPlace,
+        purposeOfVisit: purposeOfVisit,
+        outingDate: outingDate,
+        outTime: outTime,
+        inDate: inDate,
+        inTime: inTime,
+      ),
+    };
 
     state = switch (res) {
       Left(value: final failure) => AsyncValue.error(
@@ -57,7 +75,7 @@ class GeneralOutingSubmission extends _$GeneralOutingSubmission {
     };
   }
 
-  Future<void> deleteGeneralOuting({required String leaveId}) async {
+  Future<void> delete({required String leaveId}) async {
     state = const AsyncValue.loading();
 
     final credentials = await ref
@@ -72,11 +90,18 @@ class GeneralOutingSubmission extends _$GeneralOutingSubmission {
       return;
     }
 
-    final res = await _outingRemoteRepository.deleteGeneralOuting(
-      registrationNumber: credentials.registrationNumber,
-      password: credentials.password,
-      leaveId: leaveId,
-    );
+    final res = switch (kind) {
+      LeaveKind.general => await _outingRemoteRepository.deleteGeneralOuting(
+        registrationNumber: credentials.registrationNumber,
+        password: credentials.password,
+        leaveId: leaveId,
+      ),
+      LeaveKind.vacation => await _outingRemoteRepository.deleteVacation(
+        registrationNumber: credentials.registrationNumber,
+        password: credentials.password,
+        leaveId: leaveId,
+      ),
+    };
 
     state = switch (res) {
       Left(value: final failure) => AsyncValue.error(

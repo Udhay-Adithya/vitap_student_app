@@ -8,29 +8,48 @@ part of 'outing_submission_viewmodel.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Applies for, or withdraws, a general outing or a vacation.
+///
+/// One provider per [LeaveKind], so the General and Vacation tabs each only
+/// hear about their own requests.
 
-@ProviderFor(GeneralOutingSubmission)
-final generalOutingSubmissionProvider = GeneralOutingSubmissionProvider._();
+@ProviderFor(LeaveSubmission)
+final leaveSubmissionProvider = LeaveSubmissionFamily._();
 
-final class GeneralOutingSubmissionProvider
-    extends $NotifierProvider<GeneralOutingSubmission, AsyncValue<String>?> {
-  GeneralOutingSubmissionProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'generalOutingSubmissionProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
+/// Applies for, or withdraws, a general outing or a vacation.
+///
+/// One provider per [LeaveKind], so the General and Vacation tabs each only
+/// hear about their own requests.
+final class LeaveSubmissionProvider
+    extends $NotifierProvider<LeaveSubmission, AsyncValue<String>?> {
+  /// Applies for, or withdraws, a general outing or a vacation.
+  ///
+  /// One provider per [LeaveKind], so the General and Vacation tabs each only
+  /// hear about their own requests.
+  LeaveSubmissionProvider._({
+    required LeaveSubmissionFamily super.from,
+    required LeaveKind super.argument,
+  }) : super(
+         retry: null,
+         name: r'leaveSubmissionProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
-  String debugGetCreateSourceHash() => _$generalOutingSubmissionHash();
+  String debugGetCreateSourceHash() => _$leaveSubmissionHash();
+
+  @override
+  String toString() {
+    return r'leaveSubmissionProvider'
+        ''
+        '($argument)';
+  }
 
   @$internal
   @override
-  GeneralOutingSubmission create() => GeneralOutingSubmission();
+  LeaveSubmission create() => LeaveSubmission();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(AsyncValue<String>? value) {
@@ -39,14 +58,65 @@ final class GeneralOutingSubmissionProvider
       providerOverride: $SyncValueProvider<AsyncValue<String>?>(value),
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LeaveSubmissionProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
 }
 
-String _$generalOutingSubmissionHash() =>
-    r'bd91bd695916bb91b3b92aa98bf09938bf5a80c3';
+String _$leaveSubmissionHash() => r'4fa0a4a757dfd5f5cc994ac3db2a66c01d418745';
 
-abstract class _$GeneralOutingSubmission
-    extends $Notifier<AsyncValue<String>?> {
-  AsyncValue<String>? build();
+/// Applies for, or withdraws, a general outing or a vacation.
+///
+/// One provider per [LeaveKind], so the General and Vacation tabs each only
+/// hear about their own requests.
+
+final class LeaveSubmissionFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          LeaveSubmission,
+          AsyncValue<String>?,
+          AsyncValue<String>?,
+          AsyncValue<String>?,
+          LeaveKind
+        > {
+  LeaveSubmissionFamily._()
+    : super(
+        retry: null,
+        name: r'leaveSubmissionProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Applies for, or withdraws, a general outing or a vacation.
+  ///
+  /// One provider per [LeaveKind], so the General and Vacation tabs each only
+  /// hear about their own requests.
+
+  LeaveSubmissionProvider call(LeaveKind kind) =>
+      LeaveSubmissionProvider._(argument: kind, from: this);
+
+  @override
+  String toString() => r'leaveSubmissionProvider';
+}
+
+/// Applies for, or withdraws, a general outing or a vacation.
+///
+/// One provider per [LeaveKind], so the General and Vacation tabs each only
+/// hear about their own requests.
+
+abstract class _$LeaveSubmission extends $Notifier<AsyncValue<String>?> {
+  late final _$args = ref.$arg as LeaveKind;
+  LeaveKind get kind => _$args;
+
+  AsyncValue<String>? build(LeaveKind kind);
   @$mustCallSuper
   @override
   void runBuild() {
@@ -59,7 +129,7 @@ abstract class _$GeneralOutingSubmission
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    element.handleCreate(ref, () => build(_$args));
   }
 }
 

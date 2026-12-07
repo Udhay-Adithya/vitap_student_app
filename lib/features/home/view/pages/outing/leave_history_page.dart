@@ -6,19 +6,21 @@ import 'package:vit_ap_student_app/core/common/widget/loader.dart';
 import 'package:vit_ap_student_app/core/constants/analytics_constants.dart';
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
 import 'package:vit_ap_student_app/features/home/model/general_outing_report.dart';
+import 'package:vit_ap_student_app/features/home/model/leave_kind.dart';
 import 'package:vit_ap_student_app/features/home/view/widgets/outing/general_outing_card.dart';
 import 'package:vit_ap_student_app/features/home/viewmodel/outing_reports_viewmodel.dart';
 
-class GeneralOutingHistoryPage extends ConsumerStatefulWidget {
-  const GeneralOutingHistoryPage({super.key});
+/// Past general outing or vacation requests. Both use the same record.
+class LeaveHistoryPage extends ConsumerStatefulWidget {
+  const LeaveHistoryPage({super.key, required this.kind});
+
+  final LeaveKind kind;
 
   @override
-  ConsumerState<GeneralOutingHistoryPage> createState() =>
-      _GeneralOutingHistoryPageState();
+  ConsumerState<LeaveHistoryPage> createState() => _LeaveHistoryPageState();
 }
 
-class _GeneralOutingHistoryPageState
-    extends ConsumerState<GeneralOutingHistoryPage> {
+class _LeaveHistoryPageState extends ConsumerState<LeaveHistoryPage> {
   DateTime? lastSynced;
   String searchQuery = '';
   bool isRecentFirst = true; // true = recent on top, false = oldest on top
@@ -38,16 +40,21 @@ class _GeneralOutingHistoryPageState
     super.dispose();
   }
 
-  Future<bool> _fetchData() async {
-    return ref
-        .read(generalOutingReportsViewModelProvider.notifier)
-        .fetchGeneralOutingReports();
-  }
+  Future<bool> _fetchData() => switch (widget.kind) {
+    LeaveKind.general =>
+      ref
+          .read(generalOutingReportsViewModelProvider.notifier)
+          .fetchGeneralOutingReports(),
+    LeaveKind.vacation =>
+      ref
+          .read(vacationReportsViewModelProvider.notifier)
+          .fetchVacationReports(),
+  };
 
   Future<void> _refreshData() async {
     ref.read(analyticsServiceProvider).logEvent(
       AnalyticsEvents.refreshInitiated,
-      {AnalyticsParams.dataType: 'general_outing_history'},
+      {AnalyticsParams.dataType: '${widget.kind.key}_history'},
     );
     final didSync = await _fetchData();
     // Only stamp "last synced" when a fresh remote copy was actually fetched.
@@ -115,21 +122,27 @@ class _GeneralOutingHistoryPageState
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(generalOutingReportsViewModelProvider);
+    final AsyncValue<List<GeneralOutingReport>>? state = switch (widget.kind) {
+      LeaveKind.general => ref.watch(generalOutingReportsViewModelProvider),
+      LeaveKind.vacation => ref.watch(vacationReportsViewModelProvider),
+    };
 
     return Scaffold(
-      appBar: AppBar(title: const Text('General Outing History'), elevation: 0),
+      appBar: AppBar(title: Text(widget.kind.historyTitle), elevation: 0),
       body: RefreshIndicator(
         onRefresh: _refreshData,
         child:
             state?.when(
               data: (reports) {
                 if (reports.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: EmptyContentView(
-                      primaryText: 'No general outing applications found',
-                      secondaryText:
-                          'Your outing applications will appear here',
+                      primaryText: switch (widget.kind) {
+                        LeaveKind.general =>
+                          'No general outing applications found',
+                        LeaveKind.vacation => 'No vacation requests found',
+                      },
+                      secondaryText: 'Your requests will appear here',
                     ),
                   );
                 }
