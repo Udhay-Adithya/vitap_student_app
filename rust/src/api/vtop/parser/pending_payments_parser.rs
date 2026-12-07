@@ -103,9 +103,9 @@ pub fn parse_pending_payments(html: String) -> Vec<PendingPaymentReceipt> {
                     let fprefno = get_cell_text(fprefno_index);
                     let fees_heads = get_cell_text(fees_heads_index);
                     let end_date = get_cell_text(end_date_index);
-                    let amount = get_cell_text(amount_index);
-                    let fine = get_cell_text(fine_index);
-                    let total_amount = get_cell_text(total_amount_index);
+                    let amount = bare_amount(get_cell_text(amount_index));
+                    let fine = bare_amount(get_cell_text(fine_index));
+                    let total_amount = bare_amount(get_cell_text(total_amount_index));
 
                     // Payment status is always "Unpaid" for pending payments
                     results.push(PendingPaymentReceipt {
@@ -125,4 +125,14 @@ pub fn parse_pending_payments(html: String) -> Vec<PendingPaymentReceipt> {
     }
 
     results
+}
+
+/// Drops the rupee sign VTOP puts on some amounts.
+///
+/// VTOP renders Total Amount as `<span>₹70000.0</span>` but Amount and Fine
+/// bare, and the app adds its own sign to all three, so a kept sign showed
+/// up twice.
+fn bare_amount(text: String) -> String {
+    text.trim_start_matches(|c: char| c == '₹' || c.is_whitespace())
+        .to_string()
 }
