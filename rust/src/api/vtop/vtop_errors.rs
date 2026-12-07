@@ -67,6 +67,10 @@ pub enum VtopError {
     /// Carries VTOP's own notice of when the form is open, from the page's
     /// hidden `jsonBom` input, or an empty string when the page has none.
     OutingFormUnavailable(String),
+    /// A vacation request longer than VTOP allows.
+    ///
+    /// Carries the limit in days, as the vacation page states it at the time.
+    LeaveTooLong(u32),
 }
 
 impl VtopError {
@@ -127,6 +131,9 @@ impl VtopError {
                     format!("VTOP is not accepting outing applications right now. {}", notice)
                 }
             }
+            VtopError::LeaveTooLong(days) => {
+                format!("VTOP allows a vacation of at most {} days.", days)
+            }
             VtopError::InvalidResponse => "Received unexpected response from server. Please try again.".to_string(),
             VtopError::ResponseReadError => "Failed to read server response. Please try again.".to_string(),
         }
@@ -152,6 +159,7 @@ impl VtopError {
             VtopError::InvalidSemesterId => "InvalidSemesterId".to_string(),
             VtopError::MenuUnavailable => "MenuUnavailable".to_string(),
             VtopError::OutingFormUnavailable(_) => "OutingFormUnavailable".to_string(),
+            VtopError::LeaveTooLong(_) => "LeaveTooLong".to_string(),
             VtopError::InvalidResponse => "InvalidResponse".to_string(),
             VtopError::ResponseReadError => "ResponseReadError".to_string(),
             VtopError::DigitalAssignmentFileNotFound => "FileNotFound".to_string(),
@@ -197,6 +205,9 @@ impl std::fmt::Display for VtopError {
             VtopError::MenuUnavailable => write!(f, "VTOP refused the request"),
             VtopError::OutingFormUnavailable(notice) => {
                 write!(f, "Outing form served without student details: {}", notice)
+            }
+            VtopError::LeaveTooLong(days) => {
+                write!(f, "Leave longer than the {} days VTOP allows", days)
             }
             VtopError::InvalidResponse => write!(f, "Invalid response from server"),
             VtopError::ResponseReadError => write!(f, "Failed to read response body"),
