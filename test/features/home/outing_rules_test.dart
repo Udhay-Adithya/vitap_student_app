@@ -325,4 +325,35 @@ void main() {
       );
     });
   });
+
+  group('leaveRules', () {
+    // The note under the form repeats VTOP's own limits; a number typed into
+    // the text by hand would drift from the one the pickers enforce.
+    test('states the general outing limits the form enforces', () {
+      final String rules = leaveRules(LeaveKind.general).join(' ');
+      expect(rules, contains('24 hours'));
+      expect(rules, contains('$generalOutingMaxDaysAhead days ahead'));
+      expect(rules, contains('within $generalOutingMaxSpanDays days'));
+    });
+
+    test('states the vacation limit, counting both ends', () {
+      expect(
+        leaveRules(LeaveKind.vacation).first,
+        startsWith('Up to $vacationMaxDays days'),
+      );
+      expect(leaveRules(LeaveKind.vacation).join(' '), isNot(contains('24')));
+    });
+
+    test('gives the departure and return windows', () {
+      for (final LeaveKind kind in LeaveKind.values) {
+        expect(
+          leaveRules(kind),
+          contains(
+            'Leave between 6:00 AM and 10:00 PM, and return between '
+            '6:00 AM and 8:00 PM.',
+          ),
+        );
+      }
+    });
+  });
 }

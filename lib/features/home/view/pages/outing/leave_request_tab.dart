@@ -168,16 +168,15 @@ class _LeaveRequestTabState extends ConsumerState<LeaveRequestTab> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             // Said up front, so the picker stopping at day 15 is not a surprise.
+            // The full list sits under the buttons.
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Text(
                 switch (widget.kind) {
                   LeaveKind.general =>
                     'Up to $generalOutingMaxSpanDays days, applied for at '
-                        'least 24 hours ahead. Longer trips are vacations.',
-                  LeaveKind.vacation =>
-                    'Up to $vacationMaxDays days, counting the day you leave '
-                        'and the day you return.',
+                        'least 24 hours ahead.',
+                  LeaveKind.vacation => 'Up to $vacationMaxDays days.',
                 },
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -285,6 +284,8 @@ class _LeaveRequestTabState extends ConsumerState<LeaveRequestTab> {
                 ),
               ),
             ),
+            const SizedBox(height: 24),
+            OutingRulesNote(rules: leaveRules(widget.kind)),
           ],
         ),
       ),

@@ -37,6 +37,31 @@ String formatOutingClock(TimeOfDay time) => formatTo12Hour(
   '${time.minute.toString().padLeft(2, '0')}',
 );
 
+/// VTOP's rules for a general outing or a vacation, as the form lists them.
+///
+/// Every line is one VTOP itself enforces, on its page or when it refuses a
+/// request, and each is built from the same constant the form checks against,
+/// so the list cannot promise something the pickers do not do.
+List<String> leaveRules(LeaveKind kind) => <String>[
+  ...switch (kind) {
+    LeaveKind.general => <String>[
+      'Apply at least 24 hours before you leave, and up to '
+          '$generalOutingMaxDaysAhead days ahead.',
+      'Return within $generalOutingMaxSpanDays days of the day you leave.',
+    ],
+    LeaveKind.vacation => <String>[
+      'Up to $vacationMaxDays days, counting the day you leave and the day '
+          'you return.',
+    ],
+  },
+  'Leave between ${formatOutingClock(outingWindowStart)} and '
+      '${formatOutingClock(outingWindowEnd)}, and return between '
+      '${formatOutingClock(outingWindowStart)} and '
+      '${formatOutingClock(outingReturnWindowEnd)}.',
+  'VTOP turns down a new request while your last one still waits for your '
+      'mentor.',
+];
+
 /// Weekend outings run on Sundays and Mondays only.
 bool isWeekendOutingDay(DateTime date) =>
     date.weekday == DateTime.sunday || date.weekday == DateTime.monday;
