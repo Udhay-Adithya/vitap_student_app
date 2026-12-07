@@ -97,6 +97,8 @@ String vtopErrorMessage(VtopError error) => switch (error) {
   VtopError_OutingFormUnavailable(:final field0) => _outingFormUnavailable(
     field0,
   ),
+  VtopError_LeaveTooLong(:final field0) =>
+    'VTOP allows a vacation of at most $field0 days.',
   VtopError_DigitalAssignmentFileNotFound() =>
     'Selected file is inaccessible or does not exist.',
   VtopError_DigitalAssignmentFileTypeNotSupported() =>

@@ -96,6 +96,7 @@ void main() {
         VtopError.loginOtpExpired(),
         VtopError.outingFormUnavailable(''),
         VtopError.outingFormUnavailable('Open from Tuesday'),
+        VtopError.leaveTooLong(21),
       ];
 
       for (final error in variants) {
@@ -121,6 +122,13 @@ void main() {
       expect(
         vtopErrorMessage(const VtopError.outingFormUnavailable(notice)),
         'VTOP is not accepting outing applications right now. $notice.',
+      );
+    });
+
+    test('names the limit when a vacation is longer than VTOP allows', () {
+      expect(
+        vtopErrorMessage(const VtopError.leaveTooLong(21)),
+        'VTOP allows a vacation of at most 21 days.',
       );
     });
 
