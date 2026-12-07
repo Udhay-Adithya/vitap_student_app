@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vit_ap_student_app/features/home/model/leave_kind.dart';
 import 'package:vit_ap_student_app/features/home/utils/outing_rules.dart';
 
 /// 2026-08-09 is a Sunday, so 08-10 is the Monday after it and 08-07/08-08 are
@@ -147,6 +148,8 @@ void main() {
   });
 
   group('validateOutingSpan', () {
+    final DateTime aWeekBefore = sunday.subtract(const Duration(days: 7));
+
     test('accepts a return after the departure', () {
       expect(
         validateOutingSpan(
@@ -154,6 +157,7 @@ void main() {
           fromTime: '09:00',
           toDate: sunday,
           toTime: '18:00',
+          now: aWeekBefore,
         ),
         isNull,
       );
@@ -163,6 +167,7 @@ void main() {
           fromTime: '20:00',
           toDate: monday,
           toTime: '08:00',
+          now: aWeekBefore,
         ),
         isNull,
       );
@@ -177,6 +182,7 @@ void main() {
           fromTime: '09:00',
           toDate: sunday,
           toTime: '18:00',
+          now: aWeekBefore,
         ),
         isNotNull,
       );
@@ -189,6 +195,7 @@ void main() {
           fromTime: '09:00',
           toDate: sunday,
           toTime: '09:00',
+          now: aWeekBefore,
         ),
         isNotNull,
       );
@@ -203,6 +210,118 @@ void main() {
           toTime: null,
         ),
         isNull,
+      );
+    });
+
+    // VTOP's general outing page refuses a departure less than a day away.
+    test('rejects a general outing that starts within 24 hours', () {
+      final DateTime now = DateTime(2026, 12, 7, 10);
+      expect(
+        validateOutingSpan(
+          fromDate: DateTime(2026, 12, 8),
+          fromTime: '09:00',
+          toDate: DateTime(2026, 12, 8),
+          toTime: '18:00',
+          now: now,
+        ),
+        isNotNull,
+      );
+      expect(
+        validateOutingSpan(
+          fromDate: DateTime(2026, 12, 8),
+          fromTime: '10:00',
+          toDate: DateTime(2026, 12, 8),
+          toTime: '18:00',
+          now: now,
+        ),
+        isNull,
+      );
+    });
+
+    test('lets a vacation start sooner than 24 hours', () {
+      expect(
+        validateOutingSpan(
+          fromDate: DateTime(2026, 12, 7),
+          fromTime: '18:00',
+          toDate: DateTime(2026, 12, 10),
+          toTime: '18:00',
+          now: DateTime(2026, 12, 7, 10),
+          kind: LeaveKind.vacation,
+        ),
+        isNull,
+      );
+    });
+
+    // VTOP's date picker stops the return 15 days after the departure date.
+    test('holds a general outing to a return within 15 days', () {
+      final DateTime from = DateTime(2026, 12, 10);
+      String? span(int days) => validateOutingSpan(
+        fromDate: from,
+        fromTime: '09:00',
+        toDate: from.add(Duration(days: days)),
+        toTime: '18:00',
+        now: DateTime(2026, 12, 1),
+      );
+      expect(span(15), isNull);
+      expect(span(16), isNotNull);
+    });
+
+    // VTOP counts a vacation's days inclusively against its maxAllowed.
+    test('holds a vacation to 21 days counting both ends', () {
+      final DateTime from = DateTime(2026, 12, 20);
+      String? span(int extraDays) => validateOutingSpan(
+        fromDate: from,
+        fromTime: '09:00',
+        toDate: from.add(Duration(days: extraDays)),
+        toTime: '18:00',
+        now: DateTime(2026, 12, 1),
+        kind: LeaveKind.vacation,
+      );
+      expect(span(20), isNull, reason: '20 Dec to 9 Jan is 21 days');
+      expect(span(21), isNotNull, reason: '20 Dec to 10 Jan is 22 days');
+    });
+  });
+
+  group('lastReturnDate', () {
+    test('ends a general outing 15 days after departure', () {
+      expect(
+        lastReturnDate(LeaveKind.general, DateTime(2026, 12, 10, 14, 30)),
+        DateTime(2026, 12, 25),
+      );
+    });
+
+    test('ends a vacation on its 21st day', () {
+      expect(
+        lastReturnDate(LeaveKind.vacation, DateTime(2026, 12, 20)),
+        DateTime(2027, 1, 9),
+      );
+    });
+  });
+
+  // VTOP's return hour list stops at 20:00 while departures run to 22:00.
+  group('return window', () {
+    test('allows a return up to 20:00 only', () {
+      const TimeOfDay latest = outingReturnWindowEnd;
+      expect(
+        isOutingTimeAllowed(
+          const TimeOfDay(hour: 20, minute: 0),
+          latest: latest,
+        ),
+        isTrue,
+      );
+      expect(
+        isOutingTimeAllowed(
+          const TimeOfDay(hour: 20, minute: 1),
+          latest: latest,
+        ),
+        isFalse,
+      );
+      expect(
+        isOutingTimeAllowed(
+          const TimeOfDay(hour: 21, minute: 0),
+          latest: latest,
+        ),
+        isFalse,
       );
     });
   });
