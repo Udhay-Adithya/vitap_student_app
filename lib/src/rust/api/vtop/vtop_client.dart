@@ -1814,6 +1814,8 @@ abstract class VtopClient implements RustOpaqueInterface {
   ///
   /// Besides the general outing errors, [`VtopError::LeaveTooLong`] when the
   /// request is longer than the limit the vacation page currently states.
+  /// [`VtopError::LeaveRequestRejected`] when VTOP turns it down, as it does
+  /// while an earlier request still waits for the mentor.
   Future<VtopResultString> submitVacationForm({
     required String outPlace,
     required String purposeOfVisit,

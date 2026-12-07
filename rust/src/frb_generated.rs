@@ -51,7 +51,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.12.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1403144726;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1157801133;
 
 // Section: executor
 
@@ -6839,6 +6839,43 @@ fn wire__crate__api__vtop_get_client__init_course_page_impl(
         },
     )
 }
+fn wire__crate__api__vtop__parser__outing_response_parser__leave_rejection_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "leave_rejection",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_html = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Result::<_, ()>::Ok(
+                        crate::api::vtop::parser::outing_response_parser::leave_rejection(
+                            &api_html,
+                        ),
+                    )?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__vtop__parser__digital_assignment_parser__parse_all_assignments_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -9999,6 +10036,7 @@ impl SseDecode for crate::api::vtop::types::general_outing::GeneralOutingRecord 
         let mut var_status = <String>::sse_decode(deserializer);
         let mut var_canDownload = <bool>::sse_decode(deserializer);
         let mut var_leaveId = <String>::sse_decode(deserializer);
+        let mut var_canDelete = <bool>::sse_decode(deserializer);
         return crate::api::vtop::types::general_outing::GeneralOutingRecord {
             serial: var_serial,
             registration_number: var_registrationNumber,
@@ -10011,6 +10049,7 @@ impl SseDecode for crate::api::vtop::types::general_outing::GeneralOutingRecord 
             status: var_status,
             can_download: var_canDownload,
             leave_id: var_leaveId,
+            can_delete: var_canDelete,
         };
     }
 }
@@ -11168,6 +11207,10 @@ impl SseDecode for crate::api::vtop::vtop_errors::VtopError {
                 let mut var_field0 = <u32>::sse_decode(deserializer);
                 return crate::api::vtop::vtop_errors::VtopError::LeaveTooLong(var_field0);
             }
+            27 => {
+                let mut var_field0 = <String>::sse_decode(deserializer);
+                return crate::api::vtop::vtop_errors::VtopError::LeaveRequestRejected(var_field0);
+            }
             _ => {
                 unimplemented!("");
             }
@@ -11334,50 +11377,51 @@ fn pde_ffi_dispatcher_primary_impl(
 116 => wire__crate__api__vtop__parser__attendance_parser__has_capstone_attendance_impl(port, ptr, rust_vec_len, data_len),
 117 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
 118 => wire__crate__api__vtop_get_client__init_course_page_impl(port, ptr, rust_vec_len, data_len),
-119 => wire__crate__api__vtop__parser__digital_assignment_parser__parse_all_assignments_impl(port, ptr, rust_vec_len, data_len),
-120 => wire__crate__api__vtop__parser__faculty__parsesearch__parse_all_faculty_search_impl(port, ptr, rust_vec_len, data_len),
-121 => wire__crate__api__vtop__parser__attendance_parser__parse_attendance_impl(port, ptr, rust_vec_len, data_len),
-122 => wire__crate__api__vtop__parser__parse_biometric__parse_biometric_data_impl(port, ptr, rust_vec_len, data_len),
-123 => wire__crate__api__vtop__parser__calendar_parser__parse_calendar_month_impl(port, ptr, rust_vec_len, data_len),
-124 => wire__crate__api__vtop__parser__calendar_parser__parse_calendar_months_impl(port, ptr, rust_vec_len, data_len),
-125 => wire__crate__api__vtop__parser__capstone_attendance_parser__parse_capstone_attendance_impl(port, ptr, rust_vec_len, data_len),
-126 => wire__crate__api__vtop__parser__calendar_parser__parse_class_groups_impl(port, ptr, rust_vec_len, data_len),
-127 => wire__crate__api__vtop__parser__course_page_parser__parse_course_detail_page_impl(port, ptr, rust_vec_len, data_len),
-128 => wire__crate__api__vtop__parser__course_page_parser__parse_courses_for_course_page_impl(port, ptr, rust_vec_len, data_len),
-129 => wire__crate__api__vtop__parser__faculty__parseabout__parse_faculty_data_impl(port, ptr, rust_vec_len, data_len),
-130 => wire__crate__api__vtop__parser__faculty__parsesearch__parse_faculty_search_impl(port, ptr, rust_vec_len, data_len),
-131 => wire__crate__api__vtop__parser__attendance_parser__parse_full_attendance_impl(port, ptr, rust_vec_len, data_len),
-132 => wire__crate__api__vtop__parser__grade_history_parser__parse_grade_history_impl(port, ptr, rust_vec_len, data_len),
-133 => wire__crate__api__vtop__parser__grade_view_parser__parse_grade_view_impl(port, ptr, rust_vec_len, data_len),
-134 => wire__crate__api__vtop__parser__grade_view_parser__parse_grade_view_detail_impl(port, ptr, rust_vec_len, data_len),
-135 => wire__crate__api__vtop__parser__hostel__general_outing_parser__parse_hostel_leave_impl(port, ptr, rust_vec_len, data_len),
-136 => wire__crate__api__vtop__parser__marks_parser__parse_marks_impl(port, ptr, rust_vec_len, data_len),
-137 => wire__crate__api__vtop__parser__outing_form_parser__parse_max_leave_days_impl(port, ptr, rust_vec_len, data_len),
-138 => wire__crate__api__vtop__parser__outing_form_parser__parse_outing_form_impl(port, ptr, rust_vec_len, data_len),
-139 => wire__crate__api__vtop__parser__outing_response_parser__parse_outing_response_impl(port, ptr, rust_vec_len, data_len),
-140 => wire__crate__api__vtop__parser__payment_receipts_parser__parse_payment_receipts_impl(port, ptr, rust_vec_len, data_len),
-141 => wire__crate__api__vtop__parser__pending_payments_parser__parse_pending_payments_impl(port, ptr, rust_vec_len, data_len),
-142 => wire__crate__api__vtop__parser__digital_assignment_parser__parse_per_course_dassignments_impl(port, ptr, rust_vec_len, data_len),
-143 => wire__crate__api__vtop__parser__digital_assignment_parser__parse_process_upload_assignment_response_impl(port, ptr, rust_vec_len, data_len),
-144 => wire__crate__api__vtop__parser__exam_schedule_parser__parse_schedule_impl(port, ptr, rust_vec_len, data_len),
-145 => wire__crate__api__vtop__parser__semested_id_parser__parse_semid_from_timetable_impl(port, ptr, rust_vec_len, data_len),
-146 => wire__crate__api__vtop__parser__course_page_parser__parse_slots_for_course_page_impl(port, ptr, rust_vec_len, data_len),
-147 => wire__crate__api__vtop__parser__profile_parser__parse_student_profile_impl(port, ptr, rust_vec_len, data_len),
-148 => wire__crate__api__vtop__parser__timetable_parser__parse_timetable_impl(port, ptr, rust_vec_len, data_len),
-149 => wire__crate__api__vtop__parser__digital_assignment_parser__parse_upload_assignment_response_impl(port, ptr, rust_vec_len, data_len),
-150 => wire__crate__api__vtop__parser__hostel__weekend_outing_parser__parse_weekend_outing_impl(port, ptr, rust_vec_len, data_len),
-151 => wire__crate__api__vtop__captcha_solver__solve_captcha_impl(port, ptr, rust_vec_len, data_len),
-152 => wire__crate__api__vtop_get_client__student_payment_receipt_download_impl(port, ptr, rust_vec_len, data_len),
-153 => wire__crate__api__vtop_get_client__submit_general_outing_form_impl(port, ptr, rust_vec_len, data_len),
-154 => wire__crate__api__vtop_get_client__submit_vacation_form_impl(port, ptr, rust_vec_len, data_len),
-155 => wire__crate__api__vtop_get_client__submit_weekend_outing_form_impl(port, ptr, rust_vec_len, data_len),
-156 => wire__crate__api__vtop_get_client__upload_digital_assignment_impl(port, ptr, rust_vec_len, data_len),
-157 => wire__crate__api__vtop_get_client__upload_digital_assignment_with_otp_impl(port, ptr, rust_vec_len, data_len),
-158 => wire__crate__api__vtop_get_client__vtop_client_login_impl(port, ptr, rust_vec_len, data_len),
-159 => wire__crate__api__vtop__vtop_config__vtop_config_default_impl(port, ptr, rust_vec_len, data_len),
-160 => wire__crate__api__vtop__vtop_errors__vtop_error_debug_message_impl(port, ptr, rust_vec_len, data_len),
-161 => wire__crate__api__vtop__vtop_errors__vtop_error_error_type_impl(port, ptr, rust_vec_len, data_len),
-162 => wire__crate__api__vtop__vtop_errors__vtop_error_message_impl(port, ptr, rust_vec_len, data_len),
+119 => wire__crate__api__vtop__parser__outing_response_parser__leave_rejection_impl(port, ptr, rust_vec_len, data_len),
+120 => wire__crate__api__vtop__parser__digital_assignment_parser__parse_all_assignments_impl(port, ptr, rust_vec_len, data_len),
+121 => wire__crate__api__vtop__parser__faculty__parsesearch__parse_all_faculty_search_impl(port, ptr, rust_vec_len, data_len),
+122 => wire__crate__api__vtop__parser__attendance_parser__parse_attendance_impl(port, ptr, rust_vec_len, data_len),
+123 => wire__crate__api__vtop__parser__parse_biometric__parse_biometric_data_impl(port, ptr, rust_vec_len, data_len),
+124 => wire__crate__api__vtop__parser__calendar_parser__parse_calendar_month_impl(port, ptr, rust_vec_len, data_len),
+125 => wire__crate__api__vtop__parser__calendar_parser__parse_calendar_months_impl(port, ptr, rust_vec_len, data_len),
+126 => wire__crate__api__vtop__parser__capstone_attendance_parser__parse_capstone_attendance_impl(port, ptr, rust_vec_len, data_len),
+127 => wire__crate__api__vtop__parser__calendar_parser__parse_class_groups_impl(port, ptr, rust_vec_len, data_len),
+128 => wire__crate__api__vtop__parser__course_page_parser__parse_course_detail_page_impl(port, ptr, rust_vec_len, data_len),
+129 => wire__crate__api__vtop__parser__course_page_parser__parse_courses_for_course_page_impl(port, ptr, rust_vec_len, data_len),
+130 => wire__crate__api__vtop__parser__faculty__parseabout__parse_faculty_data_impl(port, ptr, rust_vec_len, data_len),
+131 => wire__crate__api__vtop__parser__faculty__parsesearch__parse_faculty_search_impl(port, ptr, rust_vec_len, data_len),
+132 => wire__crate__api__vtop__parser__attendance_parser__parse_full_attendance_impl(port, ptr, rust_vec_len, data_len),
+133 => wire__crate__api__vtop__parser__grade_history_parser__parse_grade_history_impl(port, ptr, rust_vec_len, data_len),
+134 => wire__crate__api__vtop__parser__grade_view_parser__parse_grade_view_impl(port, ptr, rust_vec_len, data_len),
+135 => wire__crate__api__vtop__parser__grade_view_parser__parse_grade_view_detail_impl(port, ptr, rust_vec_len, data_len),
+136 => wire__crate__api__vtop__parser__hostel__general_outing_parser__parse_hostel_leave_impl(port, ptr, rust_vec_len, data_len),
+137 => wire__crate__api__vtop__parser__marks_parser__parse_marks_impl(port, ptr, rust_vec_len, data_len),
+138 => wire__crate__api__vtop__parser__outing_form_parser__parse_max_leave_days_impl(port, ptr, rust_vec_len, data_len),
+139 => wire__crate__api__vtop__parser__outing_form_parser__parse_outing_form_impl(port, ptr, rust_vec_len, data_len),
+140 => wire__crate__api__vtop__parser__outing_response_parser__parse_outing_response_impl(port, ptr, rust_vec_len, data_len),
+141 => wire__crate__api__vtop__parser__payment_receipts_parser__parse_payment_receipts_impl(port, ptr, rust_vec_len, data_len),
+142 => wire__crate__api__vtop__parser__pending_payments_parser__parse_pending_payments_impl(port, ptr, rust_vec_len, data_len),
+143 => wire__crate__api__vtop__parser__digital_assignment_parser__parse_per_course_dassignments_impl(port, ptr, rust_vec_len, data_len),
+144 => wire__crate__api__vtop__parser__digital_assignment_parser__parse_process_upload_assignment_response_impl(port, ptr, rust_vec_len, data_len),
+145 => wire__crate__api__vtop__parser__exam_schedule_parser__parse_schedule_impl(port, ptr, rust_vec_len, data_len),
+146 => wire__crate__api__vtop__parser__semested_id_parser__parse_semid_from_timetable_impl(port, ptr, rust_vec_len, data_len),
+147 => wire__crate__api__vtop__parser__course_page_parser__parse_slots_for_course_page_impl(port, ptr, rust_vec_len, data_len),
+148 => wire__crate__api__vtop__parser__profile_parser__parse_student_profile_impl(port, ptr, rust_vec_len, data_len),
+149 => wire__crate__api__vtop__parser__timetable_parser__parse_timetable_impl(port, ptr, rust_vec_len, data_len),
+150 => wire__crate__api__vtop__parser__digital_assignment_parser__parse_upload_assignment_response_impl(port, ptr, rust_vec_len, data_len),
+151 => wire__crate__api__vtop__parser__hostel__weekend_outing_parser__parse_weekend_outing_impl(port, ptr, rust_vec_len, data_len),
+152 => wire__crate__api__vtop__captcha_solver__solve_captcha_impl(port, ptr, rust_vec_len, data_len),
+153 => wire__crate__api__vtop_get_client__student_payment_receipt_download_impl(port, ptr, rust_vec_len, data_len),
+154 => wire__crate__api__vtop_get_client__submit_general_outing_form_impl(port, ptr, rust_vec_len, data_len),
+155 => wire__crate__api__vtop_get_client__submit_vacation_form_impl(port, ptr, rust_vec_len, data_len),
+156 => wire__crate__api__vtop_get_client__submit_weekend_outing_form_impl(port, ptr, rust_vec_len, data_len),
+157 => wire__crate__api__vtop_get_client__upload_digital_assignment_impl(port, ptr, rust_vec_len, data_len),
+158 => wire__crate__api__vtop_get_client__upload_digital_assignment_with_otp_impl(port, ptr, rust_vec_len, data_len),
+159 => wire__crate__api__vtop_get_client__vtop_client_login_impl(port, ptr, rust_vec_len, data_len),
+160 => wire__crate__api__vtop__vtop_config__vtop_config_default_impl(port, ptr, rust_vec_len, data_len),
+161 => wire__crate__api__vtop__vtop_errors__vtop_error_debug_message_impl(port, ptr, rust_vec_len, data_len),
+162 => wire__crate__api__vtop__vtop_errors__vtop_error_error_type_impl(port, ptr, rust_vec_len, data_len),
+163 => wire__crate__api__vtop__vtop_errors__vtop_error_message_impl(port, ptr, rust_vec_len, data_len),
                         _ => unreachable!(),
                     }
 }
@@ -12677,6 +12721,7 @@ impl flutter_rust_bridge::IntoDart
             self.status.into_into_dart().into_dart(),
             self.can_download.into_into_dart().into_dart(),
             self.leave_id.into_into_dart().into_dart(),
+            self.can_delete.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -13412,6 +13457,9 @@ impl flutter_rust_bridge::IntoDart for crate::api::vtop::vtop_errors::VtopError 
             }
             crate::api::vtop::vtop_errors::VtopError::LeaveTooLong(field0) => {
                 [26.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::vtop::vtop_errors::VtopError::LeaveRequestRejected(field0) => {
+                [27.into_dart(), field0.into_into_dart().into_dart()].into_dart()
             }
             _ => {
                 unimplemented!("");
@@ -14711,6 +14759,7 @@ impl SseEncode for crate::api::vtop::types::general_outing::GeneralOutingRecord 
         <String>::sse_encode(self.status, serializer);
         <bool>::sse_encode(self.can_download, serializer);
         <String>::sse_encode(self.leave_id, serializer);
+        <bool>::sse_encode(self.can_delete, serializer);
     }
 }
 
@@ -15588,6 +15637,10 @@ impl SseEncode for crate::api::vtop::vtop_errors::VtopError {
             crate::api::vtop::vtop_errors::VtopError::LeaveTooLong(field0) => {
                 <i32>::sse_encode(26, serializer);
                 <u32>::sse_encode(field0, serializer);
+            }
+            crate::api::vtop::vtop_errors::VtopError::LeaveRequestRejected(field0) => {
+                <i32>::sse_encode(27, serializer);
+                <String>::sse_encode(field0, serializer);
             }
             _ => {
                 unimplemented!("");

@@ -117,6 +117,15 @@ sealed class VtopError with _$VtopError implements FrbException {
   /// Carries the limit in days, as the vacation page states it at the time.
   const factory VtopError.leaveTooLong(int field0) = VtopError_LeaveTooLong;
 
+  /// VTOP refused a leave request or its withdrawal.
+  ///
+  /// The save and delete endpoints answer with the reloaded page either way;
+  /// a refusal shows up only as a notice in the page's hidden `jsonBom`
+  /// input, such as a new request while the last one still waits for the
+  /// mentor. Carries that notice.
+  const factory VtopError.leaveRequestRejected(String field0) =
+      VtopError_LeaveRequestRejected;
+
   /// Get the raw error details for debugging (not for end users)
   Future<String> debugMessage() => RustLib.instance.api
       .crateApiVtopVtopErrorsVtopErrorDebugMessage(that: this);
