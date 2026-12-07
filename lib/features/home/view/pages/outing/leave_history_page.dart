@@ -282,6 +282,7 @@ class _LeaveHistoryPageState extends ConsumerState<LeaveHistoryPage> {
                               itemBuilder: (context, index) {
                                 return GeneralOutingCard(
                                   outing: filteredReports[index],
+                                  kind: widget.kind,
                                 );
                               },
                             ),

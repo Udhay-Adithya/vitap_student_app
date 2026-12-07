@@ -2,31 +2,41 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vit_ap_student_app/core/common/widget/loader.dart';
+import 'package:vit_ap_student_app/core/common/widget/styled_sheet.dart';
 import 'package:vit_ap_student_app/core/utils/show_snackbar.dart';
 import 'package:vit_ap_student_app/features/home/model/general_outing_report.dart';
+import 'package:vit_ap_student_app/features/home/model/leave_kind.dart';
+import 'package:vit_ap_student_app/features/home/viewmodel/outing_submission_viewmodel.dart';
 import 'package:vit_ap_student_app/features/home/viewmodel/pdf_download_viewmodel.dart';
 
 import 'utils.dart';
 
+/// Details of one general outing or vacation request, with its outpass once
+/// approved or a way to withdraw it while VTOP still allows that.
 void showGeneralOutingDetailBottomSheet(
   GeneralOutingReport outing,
-  BuildContext context,
-) {
+  BuildContext context, {
+  required LeaveKind kind,
+}) {
   showModalBottomSheet<void>(
     isScrollControlled: true,
     showDragHandle: true,
     useSafeArea: true,
     context: context,
     builder: (context) {
-      return _GeneralOutingDetailBottomSheetContent(outing: outing);
+      return _GeneralOutingDetailBottomSheetContent(outing: outing, kind: kind);
     },
   );
 }
 
 class _GeneralOutingDetailBottomSheetContent extends ConsumerWidget {
   final GeneralOutingReport outing;
+  final LeaveKind kind;
 
-  const _GeneralOutingDetailBottomSheetContent({required this.outing});
+  const _GeneralOutingDetailBottomSheetContent({
+    required this.outing,
+    required this.kind,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -92,7 +102,7 @@ class _GeneralOutingDetailBottomSheetContent extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'General Outing',
+                        kind.label,
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           color: Theme.of(
                             context,
@@ -213,8 +223,7 @@ class _GeneralOutingDetailBottomSheetContent extends ConsumerWidget {
                               .viewGeneralOutingPdf(
                                 leaveId: outing.leaveId,
                                 context: context,
-                                customFileName:
-                                    'general_outing_${outing.leaveId}',
+                                customFileName: '${kind.key}_${outing.leaveId}',
                               );
                         },
                   icon: isLoading
@@ -246,8 +255,7 @@ class _GeneralOutingDetailBottomSheetContent extends ConsumerWidget {
                               )
                               .downloadGeneralOutingPdf(
                                 leaveId: outing.leaveId,
-                                customFileName:
-                                    'general_outing_${outing.leaveId}',
+                                customFileName: '${kind.key}_${outing.leaveId}',
                               );
                         },
                   icon: Icon(
@@ -264,9 +272,88 @@ class _GeneralOutingDetailBottomSheetContent extends ConsumerWidget {
                 ),
               ),
             ],
+            if (outing.canDelete && outing.leaveId.isNotEmpty)
+              _DeleteRequestButton(outing: outing, kind: kind),
             const SizedBox(height: 16),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Withdraws a request VTOP still lets go of, after a confirmation.
+///
+/// VTOP offers this only until the mentor acts, and refuses a new request
+/// while an earlier one is still waiting for them, so this is also how a
+/// student gets unstuck after applying with the wrong dates.
+class _DeleteRequestButton extends ConsumerWidget {
+  const _DeleteRequestButton({required this.outing, required this.kind});
+
+  final GeneralOutingReport outing;
+  final LeaveKind kind;
+
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final String place = outing.placeOfVisit.isEmpty
+        ? ''
+        : ' to ${outing.placeOfVisit}';
+    final bool confirmed = await StyledSheet.show(
+      context,
+      icon: Iconsax.trash,
+      title: 'Delete this request?',
+      message:
+          '${kind.label}$place, ${formatOutingDate(outing.fromDate)} to '
+          '${formatOutingDate(outing.toDate)}, will be withdrawn on VTOP. '
+          'This cannot be undone.',
+      confirmLabel: 'Delete',
+      destructive: true,
+    );
+    if (!confirmed || !context.mounted) return;
+
+    final provider = leaveDeletionProvider(kind);
+    final bool deleted = await ref
+        .read(provider.notifier)
+        .delete(leaveId: outing.leaveId);
+    if (!context.mounted) return;
+
+    final AsyncValue<String>? result = ref.read(provider);
+    if (deleted) {
+      showSnackBar(
+        context,
+        result?.value ?? 'Request deleted.',
+        SnackBarType.success,
+      );
+      Navigator.of(context).pop();
+    } else {
+      showSnackBar(
+        context,
+        result?.error?.toString() ?? 'Could not delete the request.',
+        SnackBarType.error,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ColorScheme cs = Theme.of(context).colorScheme;
+    final bool isDeleting = ref.watch(
+      leaveDeletionProvider(kind).select((value) => value?.isLoading == true),
+    );
+
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.all(16),
+          foregroundColor: cs.error,
+          side: BorderSide(color: cs.error, width: 1.5),
+          shape: const StadiumBorder(),
+        ),
+        onPressed: isDeleting ? null : () => _delete(context, ref),
+        icon: isDeleting
+            ? const SizedBox.square(dimension: 18, child: Loader())
+            : const Icon(Iconsax.trash),
+        label: Text(isDeleting ? 'Deleting...' : 'Delete request'),
       ),
     );
   }
