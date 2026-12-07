@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pinput/pinput.dart';
 import 'package:vit_ap_student_app/core/common/widget/faq_link.dart';
 import 'package:vit_ap_student_app/core/common/widget/loader.dart';
+import 'package:vit_ap_student_app/core/common/widget/otp_text_field.dart';
 import 'package:vit_ap_student_app/core/services/vtop_service.dart';
+import 'package:vit_ap_student_app/core/utils/otp_input.dart';
 import 'package:vit_ap_student_app/features/account/model/faq_content.dart';
 import 'package:vit_ap_student_app/features/auth/viewmodel/login_otp_viewmodel.dart';
 
@@ -29,7 +30,7 @@ class _LoginOtpSheet extends ConsumerStatefulWidget {
 
 class _LoginOtpSheetState extends ConsumerState<_LoginOtpSheet>
     with WidgetsBindingObserver {
-  final _pinController = TextEditingController();
+  final _otpController = TextEditingController();
   final _focusNode = FocusNode();
   String? _errorMessage;
   bool _resendSuccess = false;
@@ -47,7 +48,7 @@ class _LoginOtpSheetState extends ConsumerState<_LoginOtpSheet>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _cooldownTimer?.cancel();
-    _pinController.dispose();
+    _otpController.dispose();
     _focusNode.dispose();
     super.dispose();
   }
@@ -71,13 +72,15 @@ class _LoginOtpSheetState extends ConsumerState<_LoginOtpSheet>
   }
 
   Future<void> _submit() async {
-    final pin = _pinController.text.trim();
-    if (pin.length != 6) {
-      setState(() => _errorMessage = 'Please enter a 6-digit OTP');
+    final String? inputError = otpInputError(_otpController.text);
+    if (inputError != null) {
+      setState(() => _errorMessage = inputError);
       return;
     }
     setState(() => _errorMessage = null);
-    await ref.read(loginOtpViewModelProvider.notifier).submitOtp(pin);
+    await ref
+        .read(loginOtpViewModelProvider.notifier)
+        .submitOtp(normalizeOtp(_otpController.text));
   }
 
   Future<void> _resend() async {
@@ -152,7 +155,12 @@ class _LoginOtpSheetState extends ConsumerState<_LoginOtpSheet>
         },
         error: (error, _) {
           if (mounted) {
-            _pinController.clear();
+            // Keep what was typed: a mixed-case code is long enough that
+            // fixing one character beats typing it all again.
+            _otpController.selection = TextSelection(
+              baseOffset: 0,
+              extentOffset: _otpController.text.length,
+            );
             setState(() {
               _errorMessage = error.toString();
               _resendSuccess = false;
@@ -162,12 +170,6 @@ class _LoginOtpSheetState extends ConsumerState<_LoginOtpSheet>
         },
       );
     });
-
-    final defaultPinTheme = const PinTheme(
-      width: 60,
-      height: 64,
-      textStyle: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-    );
 
     return PopScope(
       canPop: false,
@@ -243,70 +245,19 @@ class _LoginOtpSheetState extends ConsumerState<_LoginOtpSheet>
               ),
               const SizedBox(height: 12),
             ],
-            Center(
-              child: Container(
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Pinput(
-                  controller: _pinController,
-                  focusNode: _focusNode,
-                  length: 6,
-                  autofocus: true,
-                  enabled: !isLoading,
-                  forceErrorState: _errorMessage != null,
-                  errorText: _errorMessage,
-                  defaultPinTheme: defaultPinTheme,
-                  errorBuilder: (errorText, pin) {
-                    if (errorText == null || errorText.isEmpty) {
-                      return const SizedBox.shrink();
-                    }
-                    return Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.surfaceContainerLow,
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Text(
-                                errorText,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.error,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                  separatorBuilder: (index) => Container(
-                    height: 64,
-                    width: 1,
-                    color: theme.colorScheme.surface,
-                  ),
-                  focusedPinTheme: defaultPinTheme.copyWith(
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.secondaryContainer,
-                    ),
-                  ),
-                  errorPinTheme: defaultPinTheme.copyWith(
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainer,
-                    ),
-                  ),
-                  onChanged: (_) {
-                    if (_errorMessage != null) {
-                      setState(() => _errorMessage = null);
-                    }
-                  },
-                ),
-              ),
+            OtpTextField(
+              controller: _otpController,
+              focusNode: _focusNode,
+              enabled: !isLoading,
+              errorText: _errorMessage,
+              onChanged: (_) {
+                if (_errorMessage != null) {
+                  setState(() => _errorMessage = null);
+                }
+              },
+              onSubmitted: (_) {
+                if (!isLoading) _submit();
+              },
             ),
             const SizedBox(height: 24),
             Row(

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:vit_ap_student_app/core/common/widget/otp_text_field.dart';
+import 'package:vit_ap_student_app/core/utils/otp_input.dart';
 import 'package:vit_ap_student_app/features/digital_assignment/model/digital_assignment_model.dart';
 import 'package:vit_ap_student_app/features/digital_assignment/viewmodel/upload_assignment_viewmodel.dart';
 
@@ -30,15 +32,12 @@ class _OtpBottomSheetState extends ConsumerState<OtpBottomSheet> {
   }
 
   void _submit() {
-    final otp = _otpController.text.trim();
-    if (otp.isEmpty) {
-      setState(() => _errorMessage = 'Please enter the OTP');
+    final String? inputError = otpInputError(_otpController.text);
+    if (inputError != null) {
+      setState(() => _errorMessage = inputError);
       return;
     }
-    if (otp.length != 6 || int.tryParse(otp) == null) {
-      setState(() => _errorMessage = 'OTP must be a 6-digit number');
-      return;
-    }
+    final String otp = normalizeOtp(_otpController.text);
 
     setState(() {
       _errorMessage = null;
@@ -73,7 +72,11 @@ class _OtpBottomSheetState extends ConsumerState<OtpBottomSheet> {
               _errorMessage = msg;
               _isSubmitting = false;
             });
-            _otpController.clear();
+            // Keep what was typed so one wrong character can be fixed.
+            _otpController.selection = TextSelection(
+              baseOffset: 0,
+              extentOffset: _otpController.text.length,
+            );
           } else {
             // Non-OTP error – close sheet, parent will show snackbar.
             Navigator.pop(context);
@@ -126,7 +129,7 @@ class _OtpBottomSheetState extends ConsumerState<OtpBottomSheet> {
           // OTP instruction
           Text(
             'Any update to an existing document requires OTP authentication. '
-            'Enter the 6-digit OTP sent to your registered email.',
+            'Enter the OTP sent to your registered email.',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -166,26 +169,17 @@ class _OtpBottomSheetState extends ConsumerState<OtpBottomSheet> {
           ],
 
           // OTP input field
-          TextField(
+          OtpTextField(
             controller: _otpController,
-            keyboardType: TextInputType.number,
-            autofocus: true,
-            maxLength: 6,
             enabled: !_isSubmitting,
             onChanged: (_) {
               if (_errorMessage != null) {
                 setState(() => _errorMessage = null);
               }
             },
-            decoration: InputDecoration(
-              labelText: 'Enter OTP',
-              hintText: '6-digit OTP',
-              counterText: '',
-              prefixIcon: const Icon(Iconsax.lock),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
+            onSubmitted: (_) {
+              if (!_isSubmitting) _submit();
+            },
           ),
           const SizedBox(height: 16),
 

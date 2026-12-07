@@ -48,7 +48,6 @@ dependencies:
   package_info_plus: ^10.2.1
   path_provider: ^2.1.5
   permission_handler: ^12.0.3
-  pinput: ^6.0.2
   riverpod_annotation: ^4.0.2
   share_plus: ^13.2.1
   shared_preferences: ^2.5.3

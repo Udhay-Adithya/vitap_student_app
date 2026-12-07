@@ -131,10 +131,6 @@ async fn handle_login_otp(client: &mut api::vtop::vtop_client::VtopClient) -> bo
                     return false;
                 }
             }
-        } else if login_otp.trim().len() != 6 {
-            print_error("OTP must be 6 characters long. Please try again.");
-            otp_attempts -= 1;
-            continue;
         } else {
             match api::vtop_get_client::handle_login_otp(client, login_otp).await {
                 Ok(_) => {
