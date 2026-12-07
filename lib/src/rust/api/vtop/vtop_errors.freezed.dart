@@ -55,7 +55,7 @@ extension VtopErrorPatterns on VtopError {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( VtopError_NetworkError value)?  networkError,TResult Function( VtopError_TimeoutError value)?  timeoutError,TResult Function( VtopError_SslError value)?  sslError,TResult Function( VtopError_DnsError value)?  dnsError,TResult Function( VtopError_ConnectionRefused value)?  connectionRefused,TResult Function( VtopError_VtopServerError value)?  vtopServerError,TResult Function( VtopError_AuthenticationFailed value)?  authenticationFailed,TResult Function( VtopError_RegistrationParsingError value)?  registrationParsingError,TResult Function( VtopError_InvalidCredentials value)?  invalidCredentials,TResult Function( VtopError_SessionExpired value)?  sessionExpired,TResult Function( VtopError_ParseError value)?  parseError,TResult Function( VtopError_ConfigurationError value)?  configurationError,TResult Function( VtopError_CaptchaRequired value)?  captchaRequired,TResult Function( VtopError_InvalidResponse value)?  invalidResponse,TResult Function( VtopError_ResponseReadError value)?  responseReadError,TResult Function( VtopError_DigitalAssignmentFileNotFound value)?  digitalAssignmentFileNotFound,TResult Function( VtopError_DigitalAssignmentFileTypeNotSupported value)?  digitalAssignmentFileTypeNotSupported,TResult Function( VtopError_DigitalAssignmentFileSizeExceeded value)?  digitalAssignmentFileSizeExceeded,TResult Function( VtopError_DigitalAssignmentUploadOtpRequired value)?  digitalAssignmentUploadOtpRequired,TResult Function( VtopError_DigitalAssignmentUploadIncorrectOtp value)?  digitalAssignmentUploadIncorrectOtp,TResult Function( VtopError_InvalidSemesterId value)?  invalidSemesterId,TResult Function( VtopError_MenuUnavailable value)?  menuUnavailable,TResult Function( VtopError_LoginOtpRequired value)?  loginOtpRequired,TResult Function( VtopError_LoginOtpIncorrect value)?  loginOtpIncorrect,TResult Function( VtopError_LoginOtpExpired value)?  loginOtpExpired,TResult Function( VtopError_OutingFormUnavailable value)?  outingFormUnavailable,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( VtopError_NetworkError value)?  networkError,TResult Function( VtopError_TimeoutError value)?  timeoutError,TResult Function( VtopError_SslError value)?  sslError,TResult Function( VtopError_DnsError value)?  dnsError,TResult Function( VtopError_ConnectionRefused value)?  connectionRefused,TResult Function( VtopError_VtopServerError value)?  vtopServerError,TResult Function( VtopError_AuthenticationFailed value)?  authenticationFailed,TResult Function( VtopError_RegistrationParsingError value)?  registrationParsingError,TResult Function( VtopError_InvalidCredentials value)?  invalidCredentials,TResult Function( VtopError_SessionExpired value)?  sessionExpired,TResult Function( VtopError_ParseError value)?  parseError,TResult Function( VtopError_ConfigurationError value)?  configurationError,TResult Function( VtopError_CaptchaRequired value)?  captchaRequired,TResult Function( VtopError_InvalidResponse value)?  invalidResponse,TResult Function( VtopError_ResponseReadError value)?  responseReadError,TResult Function( VtopError_DigitalAssignmentFileNotFound value)?  digitalAssignmentFileNotFound,TResult Function( VtopError_DigitalAssignmentFileTypeNotSupported value)?  digitalAssignmentFileTypeNotSupported,TResult Function( VtopError_DigitalAssignmentFileSizeExceeded value)?  digitalAssignmentFileSizeExceeded,TResult Function( VtopError_DigitalAssignmentUploadOtpRequired value)?  digitalAssignmentUploadOtpRequired,TResult Function( VtopError_DigitalAssignmentUploadIncorrectOtp value)?  digitalAssignmentUploadIncorrectOtp,TResult Function( VtopError_InvalidSemesterId value)?  invalidSemesterId,TResult Function( VtopError_MenuUnavailable value)?  menuUnavailable,TResult Function( VtopError_LoginOtpRequired value)?  loginOtpRequired,TResult Function( VtopError_LoginOtpIncorrect value)?  loginOtpIncorrect,TResult Function( VtopError_LoginOtpExpired value)?  loginOtpExpired,TResult Function( VtopError_OutingFormUnavailable value)?  outingFormUnavailable,TResult Function( VtopError_LeaveTooLong value)?  leaveTooLong,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case VtopError_NetworkError() when networkError != null:
@@ -84,7 +84,8 @@ return menuUnavailable(_that);case VtopError_LoginOtpRequired() when loginOtpReq
 return loginOtpRequired(_that);case VtopError_LoginOtpIncorrect() when loginOtpIncorrect != null:
 return loginOtpIncorrect(_that);case VtopError_LoginOtpExpired() when loginOtpExpired != null:
 return loginOtpExpired(_that);case VtopError_OutingFormUnavailable() when outingFormUnavailable != null:
-return outingFormUnavailable(_that);case _:
+return outingFormUnavailable(_that);case VtopError_LeaveTooLong() when leaveTooLong != null:
+return leaveTooLong(_that);case _:
   return orElse();
 
 }
@@ -102,7 +103,7 @@ return outingFormUnavailable(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( VtopError_NetworkError value)  networkError,required TResult Function( VtopError_TimeoutError value)  timeoutError,required TResult Function( VtopError_SslError value)  sslError,required TResult Function( VtopError_DnsError value)  dnsError,required TResult Function( VtopError_ConnectionRefused value)  connectionRefused,required TResult Function( VtopError_VtopServerError value)  vtopServerError,required TResult Function( VtopError_AuthenticationFailed value)  authenticationFailed,required TResult Function( VtopError_RegistrationParsingError value)  registrationParsingError,required TResult Function( VtopError_InvalidCredentials value)  invalidCredentials,required TResult Function( VtopError_SessionExpired value)  sessionExpired,required TResult Function( VtopError_ParseError value)  parseError,required TResult Function( VtopError_ConfigurationError value)  configurationError,required TResult Function( VtopError_CaptchaRequired value)  captchaRequired,required TResult Function( VtopError_InvalidResponse value)  invalidResponse,required TResult Function( VtopError_ResponseReadError value)  responseReadError,required TResult Function( VtopError_DigitalAssignmentFileNotFound value)  digitalAssignmentFileNotFound,required TResult Function( VtopError_DigitalAssignmentFileTypeNotSupported value)  digitalAssignmentFileTypeNotSupported,required TResult Function( VtopError_DigitalAssignmentFileSizeExceeded value)  digitalAssignmentFileSizeExceeded,required TResult Function( VtopError_DigitalAssignmentUploadOtpRequired value)  digitalAssignmentUploadOtpRequired,required TResult Function( VtopError_DigitalAssignmentUploadIncorrectOtp value)  digitalAssignmentUploadIncorrectOtp,required TResult Function( VtopError_InvalidSemesterId value)  invalidSemesterId,required TResult Function( VtopError_MenuUnavailable value)  menuUnavailable,required TResult Function( VtopError_LoginOtpRequired value)  loginOtpRequired,required TResult Function( VtopError_LoginOtpIncorrect value)  loginOtpIncorrect,required TResult Function( VtopError_LoginOtpExpired value)  loginOtpExpired,required TResult Function( VtopError_OutingFormUnavailable value)  outingFormUnavailable,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( VtopError_NetworkError value)  networkError,required TResult Function( VtopError_TimeoutError value)  timeoutError,required TResult Function( VtopError_SslError value)  sslError,required TResult Function( VtopError_DnsError value)  dnsError,required TResult Function( VtopError_ConnectionRefused value)  connectionRefused,required TResult Function( VtopError_VtopServerError value)  vtopServerError,required TResult Function( VtopError_AuthenticationFailed value)  authenticationFailed,required TResult Function( VtopError_RegistrationParsingError value)  registrationParsingError,required TResult Function( VtopError_InvalidCredentials value)  invalidCredentials,required TResult Function( VtopError_SessionExpired value)  sessionExpired,required TResult Function( VtopError_ParseError value)  parseError,required TResult Function( VtopError_ConfigurationError value)  configurationError,required TResult Function( VtopError_CaptchaRequired value)  captchaRequired,required TResult Function( VtopError_InvalidResponse value)  invalidResponse,required TResult Function( VtopError_ResponseReadError value)  responseReadError,required TResult Function( VtopError_DigitalAssignmentFileNotFound value)  digitalAssignmentFileNotFound,required TResult Function( VtopError_DigitalAssignmentFileTypeNotSupported value)  digitalAssignmentFileTypeNotSupported,required TResult Function( VtopError_DigitalAssignmentFileSizeExceeded value)  digitalAssignmentFileSizeExceeded,required TResult Function( VtopError_DigitalAssignmentUploadOtpRequired value)  digitalAssignmentUploadOtpRequired,required TResult Function( VtopError_DigitalAssignmentUploadIncorrectOtp value)  digitalAssignmentUploadIncorrectOtp,required TResult Function( VtopError_InvalidSemesterId value)  invalidSemesterId,required TResult Function( VtopError_MenuUnavailable value)  menuUnavailable,required TResult Function( VtopError_LoginOtpRequired value)  loginOtpRequired,required TResult Function( VtopError_LoginOtpIncorrect value)  loginOtpIncorrect,required TResult Function( VtopError_LoginOtpExpired value)  loginOtpExpired,required TResult Function( VtopError_OutingFormUnavailable value)  outingFormUnavailable,required TResult Function( VtopError_LeaveTooLong value)  leaveTooLong,}){
 final _that = this;
 switch (_that) {
 case VtopError_NetworkError():
@@ -131,7 +132,8 @@ return menuUnavailable(_that);case VtopError_LoginOtpRequired():
 return loginOtpRequired(_that);case VtopError_LoginOtpIncorrect():
 return loginOtpIncorrect(_that);case VtopError_LoginOtpExpired():
 return loginOtpExpired(_that);case VtopError_OutingFormUnavailable():
-return outingFormUnavailable(_that);}
+return outingFormUnavailable(_that);case VtopError_LeaveTooLong():
+return leaveTooLong(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -145,7 +147,7 @@ return outingFormUnavailable(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( VtopError_NetworkError value)?  networkError,TResult? Function( VtopError_TimeoutError value)?  timeoutError,TResult? Function( VtopError_SslError value)?  sslError,TResult? Function( VtopError_DnsError value)?  dnsError,TResult? Function( VtopError_ConnectionRefused value)?  connectionRefused,TResult? Function( VtopError_VtopServerError value)?  vtopServerError,TResult? Function( VtopError_AuthenticationFailed value)?  authenticationFailed,TResult? Function( VtopError_RegistrationParsingError value)?  registrationParsingError,TResult? Function( VtopError_InvalidCredentials value)?  invalidCredentials,TResult? Function( VtopError_SessionExpired value)?  sessionExpired,TResult? Function( VtopError_ParseError value)?  parseError,TResult? Function( VtopError_ConfigurationError value)?  configurationError,TResult? Function( VtopError_CaptchaRequired value)?  captchaRequired,TResult? Function( VtopError_InvalidResponse value)?  invalidResponse,TResult? Function( VtopError_ResponseReadError value)?  responseReadError,TResult? Function( VtopError_DigitalAssignmentFileNotFound value)?  digitalAssignmentFileNotFound,TResult? Function( VtopError_DigitalAssignmentFileTypeNotSupported value)?  digitalAssignmentFileTypeNotSupported,TResult? Function( VtopError_DigitalAssignmentFileSizeExceeded value)?  digitalAssignmentFileSizeExceeded,TResult? Function( VtopError_DigitalAssignmentUploadOtpRequired value)?  digitalAssignmentUploadOtpRequired,TResult? Function( VtopError_DigitalAssignmentUploadIncorrectOtp value)?  digitalAssignmentUploadIncorrectOtp,TResult? Function( VtopError_InvalidSemesterId value)?  invalidSemesterId,TResult? Function( VtopError_MenuUnavailable value)?  menuUnavailable,TResult? Function( VtopError_LoginOtpRequired value)?  loginOtpRequired,TResult? Function( VtopError_LoginOtpIncorrect value)?  loginOtpIncorrect,TResult? Function( VtopError_LoginOtpExpired value)?  loginOtpExpired,TResult? Function( VtopError_OutingFormUnavailable value)?  outingFormUnavailable,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( VtopError_NetworkError value)?  networkError,TResult? Function( VtopError_TimeoutError value)?  timeoutError,TResult? Function( VtopError_SslError value)?  sslError,TResult? Function( VtopError_DnsError value)?  dnsError,TResult? Function( VtopError_ConnectionRefused value)?  connectionRefused,TResult? Function( VtopError_VtopServerError value)?  vtopServerError,TResult? Function( VtopError_AuthenticationFailed value)?  authenticationFailed,TResult? Function( VtopError_RegistrationParsingError value)?  registrationParsingError,TResult? Function( VtopError_InvalidCredentials value)?  invalidCredentials,TResult? Function( VtopError_SessionExpired value)?  sessionExpired,TResult? Function( VtopError_ParseError value)?  parseError,TResult? Function( VtopError_ConfigurationError value)?  configurationError,TResult? Function( VtopError_CaptchaRequired value)?  captchaRequired,TResult? Function( VtopError_InvalidResponse value)?  invalidResponse,TResult? Function( VtopError_ResponseReadError value)?  responseReadError,TResult? Function( VtopError_DigitalAssignmentFileNotFound value)?  digitalAssignmentFileNotFound,TResult? Function( VtopError_DigitalAssignmentFileTypeNotSupported value)?  digitalAssignmentFileTypeNotSupported,TResult? Function( VtopError_DigitalAssignmentFileSizeExceeded value)?  digitalAssignmentFileSizeExceeded,TResult? Function( VtopError_DigitalAssignmentUploadOtpRequired value)?  digitalAssignmentUploadOtpRequired,TResult? Function( VtopError_DigitalAssignmentUploadIncorrectOtp value)?  digitalAssignmentUploadIncorrectOtp,TResult? Function( VtopError_InvalidSemesterId value)?  invalidSemesterId,TResult? Function( VtopError_MenuUnavailable value)?  menuUnavailable,TResult? Function( VtopError_LoginOtpRequired value)?  loginOtpRequired,TResult? Function( VtopError_LoginOtpIncorrect value)?  loginOtpIncorrect,TResult? Function( VtopError_LoginOtpExpired value)?  loginOtpExpired,TResult? Function( VtopError_OutingFormUnavailable value)?  outingFormUnavailable,TResult? Function( VtopError_LeaveTooLong value)?  leaveTooLong,}){
 final _that = this;
 switch (_that) {
 case VtopError_NetworkError() when networkError != null:
@@ -174,7 +176,8 @@ return menuUnavailable(_that);case VtopError_LoginOtpRequired() when loginOtpReq
 return loginOtpRequired(_that);case VtopError_LoginOtpIncorrect() when loginOtpIncorrect != null:
 return loginOtpIncorrect(_that);case VtopError_LoginOtpExpired() when loginOtpExpired != null:
 return loginOtpExpired(_that);case VtopError_OutingFormUnavailable() when outingFormUnavailable != null:
-return outingFormUnavailable(_that);case _:
+return outingFormUnavailable(_that);case VtopError_LeaveTooLong() when leaveTooLong != null:
+return leaveTooLong(_that);case _:
   return null;
 
 }
@@ -191,7 +194,7 @@ return outingFormUnavailable(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  networkError,TResult Function()?  timeoutError,TResult Function()?  sslError,TResult Function()?  dnsError,TResult Function()?  connectionRefused,TResult Function()?  vtopServerError,TResult Function( String field0)?  authenticationFailed,TResult Function()?  registrationParsingError,TResult Function()?  invalidCredentials,TResult Function()?  sessionExpired,TResult Function( String field0)?  parseError,TResult Function( String field0)?  configurationError,TResult Function()?  captchaRequired,TResult Function()?  invalidResponse,TResult Function()?  responseReadError,TResult Function()?  digitalAssignmentFileNotFound,TResult Function()?  digitalAssignmentFileTypeNotSupported,TResult Function()?  digitalAssignmentFileSizeExceeded,TResult Function()?  digitalAssignmentUploadOtpRequired,TResult Function()?  digitalAssignmentUploadIncorrectOtp,TResult Function()?  invalidSemesterId,TResult Function()?  menuUnavailable,TResult Function()?  loginOtpRequired,TResult Function()?  loginOtpIncorrect,TResult Function()?  loginOtpExpired,TResult Function( String field0)?  outingFormUnavailable,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  networkError,TResult Function()?  timeoutError,TResult Function()?  sslError,TResult Function()?  dnsError,TResult Function()?  connectionRefused,TResult Function()?  vtopServerError,TResult Function( String field0)?  authenticationFailed,TResult Function()?  registrationParsingError,TResult Function()?  invalidCredentials,TResult Function()?  sessionExpired,TResult Function( String field0)?  parseError,TResult Function( String field0)?  configurationError,TResult Function()?  captchaRequired,TResult Function()?  invalidResponse,TResult Function()?  responseReadError,TResult Function()?  digitalAssignmentFileNotFound,TResult Function()?  digitalAssignmentFileTypeNotSupported,TResult Function()?  digitalAssignmentFileSizeExceeded,TResult Function()?  digitalAssignmentUploadOtpRequired,TResult Function()?  digitalAssignmentUploadIncorrectOtp,TResult Function()?  invalidSemesterId,TResult Function()?  menuUnavailable,TResult Function()?  loginOtpRequired,TResult Function()?  loginOtpIncorrect,TResult Function()?  loginOtpExpired,TResult Function( String field0)?  outingFormUnavailable,TResult Function( int field0)?  leaveTooLong,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case VtopError_NetworkError() when networkError != null:
 return networkError();case VtopError_TimeoutError() when timeoutError != null:
@@ -219,7 +222,8 @@ return menuUnavailable();case VtopError_LoginOtpRequired() when loginOtpRequired
 return loginOtpRequired();case VtopError_LoginOtpIncorrect() when loginOtpIncorrect != null:
 return loginOtpIncorrect();case VtopError_LoginOtpExpired() when loginOtpExpired != null:
 return loginOtpExpired();case VtopError_OutingFormUnavailable() when outingFormUnavailable != null:
-return outingFormUnavailable(_that.field0);case _:
+return outingFormUnavailable(_that.field0);case VtopError_LeaveTooLong() when leaveTooLong != null:
+return leaveTooLong(_that.field0);case _:
   return orElse();
 
 }
@@ -237,7 +241,7 @@ return outingFormUnavailable(_that.field0);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  networkError,required TResult Function()  timeoutError,required TResult Function()  sslError,required TResult Function()  dnsError,required TResult Function()  connectionRefused,required TResult Function()  vtopServerError,required TResult Function( String field0)  authenticationFailed,required TResult Function()  registrationParsingError,required TResult Function()  invalidCredentials,required TResult Function()  sessionExpired,required TResult Function( String field0)  parseError,required TResult Function( String field0)  configurationError,required TResult Function()  captchaRequired,required TResult Function()  invalidResponse,required TResult Function()  responseReadError,required TResult Function()  digitalAssignmentFileNotFound,required TResult Function()  digitalAssignmentFileTypeNotSupported,required TResult Function()  digitalAssignmentFileSizeExceeded,required TResult Function()  digitalAssignmentUploadOtpRequired,required TResult Function()  digitalAssignmentUploadIncorrectOtp,required TResult Function()  invalidSemesterId,required TResult Function()  menuUnavailable,required TResult Function()  loginOtpRequired,required TResult Function()  loginOtpIncorrect,required TResult Function()  loginOtpExpired,required TResult Function( String field0)  outingFormUnavailable,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  networkError,required TResult Function()  timeoutError,required TResult Function()  sslError,required TResult Function()  dnsError,required TResult Function()  connectionRefused,required TResult Function()  vtopServerError,required TResult Function( String field0)  authenticationFailed,required TResult Function()  registrationParsingError,required TResult Function()  invalidCredentials,required TResult Function()  sessionExpired,required TResult Function( String field0)  parseError,required TResult Function( String field0)  configurationError,required TResult Function()  captchaRequired,required TResult Function()  invalidResponse,required TResult Function()  responseReadError,required TResult Function()  digitalAssignmentFileNotFound,required TResult Function()  digitalAssignmentFileTypeNotSupported,required TResult Function()  digitalAssignmentFileSizeExceeded,required TResult Function()  digitalAssignmentUploadOtpRequired,required TResult Function()  digitalAssignmentUploadIncorrectOtp,required TResult Function()  invalidSemesterId,required TResult Function()  menuUnavailable,required TResult Function()  loginOtpRequired,required TResult Function()  loginOtpIncorrect,required TResult Function()  loginOtpExpired,required TResult Function( String field0)  outingFormUnavailable,required TResult Function( int field0)  leaveTooLong,}) {final _that = this;
 switch (_that) {
 case VtopError_NetworkError():
 return networkError();case VtopError_TimeoutError():
@@ -265,7 +269,8 @@ return menuUnavailable();case VtopError_LoginOtpRequired():
 return loginOtpRequired();case VtopError_LoginOtpIncorrect():
 return loginOtpIncorrect();case VtopError_LoginOtpExpired():
 return loginOtpExpired();case VtopError_OutingFormUnavailable():
-return outingFormUnavailable(_that.field0);}
+return outingFormUnavailable(_that.field0);case VtopError_LeaveTooLong():
+return leaveTooLong(_that.field0);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -279,7 +284,7 @@ return outingFormUnavailable(_that.field0);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  networkError,TResult? Function()?  timeoutError,TResult? Function()?  sslError,TResult? Function()?  dnsError,TResult? Function()?  connectionRefused,TResult? Function()?  vtopServerError,TResult? Function( String field0)?  authenticationFailed,TResult? Function()?  registrationParsingError,TResult? Function()?  invalidCredentials,TResult? Function()?  sessionExpired,TResult? Function( String field0)?  parseError,TResult? Function( String field0)?  configurationError,TResult? Function()?  captchaRequired,TResult? Function()?  invalidResponse,TResult? Function()?  responseReadError,TResult? Function()?  digitalAssignmentFileNotFound,TResult? Function()?  digitalAssignmentFileTypeNotSupported,TResult? Function()?  digitalAssignmentFileSizeExceeded,TResult? Function()?  digitalAssignmentUploadOtpRequired,TResult? Function()?  digitalAssignmentUploadIncorrectOtp,TResult? Function()?  invalidSemesterId,TResult? Function()?  menuUnavailable,TResult? Function()?  loginOtpRequired,TResult? Function()?  loginOtpIncorrect,TResult? Function()?  loginOtpExpired,TResult? Function( String field0)?  outingFormUnavailable,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  networkError,TResult? Function()?  timeoutError,TResult? Function()?  sslError,TResult? Function()?  dnsError,TResult? Function()?  connectionRefused,TResult? Function()?  vtopServerError,TResult? Function( String field0)?  authenticationFailed,TResult? Function()?  registrationParsingError,TResult? Function()?  invalidCredentials,TResult? Function()?  sessionExpired,TResult? Function( String field0)?  parseError,TResult? Function( String field0)?  configurationError,TResult? Function()?  captchaRequired,TResult? Function()?  invalidResponse,TResult? Function()?  responseReadError,TResult? Function()?  digitalAssignmentFileNotFound,TResult? Function()?  digitalAssignmentFileTypeNotSupported,TResult? Function()?  digitalAssignmentFileSizeExceeded,TResult? Function()?  digitalAssignmentUploadOtpRequired,TResult? Function()?  digitalAssignmentUploadIncorrectOtp,TResult? Function()?  invalidSemesterId,TResult? Function()?  menuUnavailable,TResult? Function()?  loginOtpRequired,TResult? Function()?  loginOtpIncorrect,TResult? Function()?  loginOtpExpired,TResult? Function( String field0)?  outingFormUnavailable,TResult? Function( int field0)?  leaveTooLong,}) {final _that = this;
 switch (_that) {
 case VtopError_NetworkError() when networkError != null:
 return networkError();case VtopError_TimeoutError() when timeoutError != null:
@@ -307,7 +312,8 @@ return menuUnavailable();case VtopError_LoginOtpRequired() when loginOtpRequired
 return loginOtpRequired();case VtopError_LoginOtpIncorrect() when loginOtpIncorrect != null:
 return loginOtpIncorrect();case VtopError_LoginOtpExpired() when loginOtpExpired != null:
 return loginOtpExpired();case VtopError_OutingFormUnavailable() when outingFormUnavailable != null:
-return outingFormUnavailable(_that.field0);case _:
+return outingFormUnavailable(_that.field0);case VtopError_LeaveTooLong() when leaveTooLong != null:
+return leaveTooLong(_that.field0);case _:
   return null;
 
 }
@@ -1277,6 +1283,72 @@ class _$VtopError_OutingFormUnavailableCopyWithImpl<$Res>
   return _then(VtopError_OutingFormUnavailable(
 null == field0 ? _self.field0 : field0 // ignore: cast_nullable_to_non_nullable
 as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class VtopError_LeaveTooLong extends VtopError {
+  const VtopError_LeaveTooLong(this.field0): super._();
+  
+
+ final  int field0;
+
+/// Create a copy of VtopError
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$VtopError_LeaveTooLongCopyWith<VtopError_LeaveTooLong> get copyWith => _$VtopError_LeaveTooLongCopyWithImpl<VtopError_LeaveTooLong>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is VtopError_LeaveTooLong&&(identical(other.field0, field0) || other.field0 == field0));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,field0);
+
+@override
+String toString() {
+  return 'VtopError.leaveTooLong(field0: $field0)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $VtopError_LeaveTooLongCopyWith<$Res> implements $VtopErrorCopyWith<$Res> {
+  factory $VtopError_LeaveTooLongCopyWith(VtopError_LeaveTooLong value, $Res Function(VtopError_LeaveTooLong) _then) = _$VtopError_LeaveTooLongCopyWithImpl;
+@useResult
+$Res call({
+ int field0
+});
+
+
+
+
+}
+/// @nodoc
+class _$VtopError_LeaveTooLongCopyWithImpl<$Res>
+    implements $VtopError_LeaveTooLongCopyWith<$Res> {
+  _$VtopError_LeaveTooLongCopyWithImpl(this._self, this._then);
+
+  final VtopError_LeaveTooLong _self;
+  final $Res Function(VtopError_LeaveTooLong) _then;
+
+/// Create a copy of VtopError
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? field0 = null,}) {
+  return _then(VtopError_LeaveTooLong(
+null == field0 ? _self.field0 : field0 // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

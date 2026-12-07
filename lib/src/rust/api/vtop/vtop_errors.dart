@@ -112,6 +112,11 @@ sealed class VtopError with _$VtopError implements FrbException {
   const factory VtopError.outingFormUnavailable(String field0) =
       VtopError_OutingFormUnavailable;
 
+  /// A vacation request longer than VTOP allows.
+  ///
+  /// Carries the limit in days, as the vacation page states it at the time.
+  const factory VtopError.leaveTooLong(int field0) = VtopError_LeaveTooLong;
+
   /// Get the raw error details for debugging (not for end users)
   Future<String> debugMessage() => RustLib.instance.api
       .crateApiVtopVtopErrorsVtopErrorDebugMessage(that: this);

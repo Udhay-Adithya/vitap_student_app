@@ -51,7 +51,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.12.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1210828390;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1403144726;
 
 // Section: executor
 
@@ -659,6 +659,68 @@ fn wire__crate__api__vtop__vtop_client__VtopClient_delete_general_outing_impl(
                         let mut api_that_guard = api_that_guard.unwrap();
                         let output_ok = Result::<_, ()>::Ok(
                             crate::api::vtop::vtop_client::VtopClient::delete_general_outing(
+                                &mut *api_that_guard,
+                                api_leave_id,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__vtop__vtop_client__VtopClient_delete_vacation_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "VtopClient_delete_vacation",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<VtopClient>,
+            >>::sse_decode(&mut deserializer);
+            let api_leave_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, true,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref_mut().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let mut api_that_guard = api_that_guard.unwrap();
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::vtop::vtop_client::VtopClient::delete_vacation(
                                 &mut *api_that_guard,
                                 api_leave_id,
                             )
@@ -2962,6 +3024,66 @@ fn wire__crate__api__vtop__vtop_client__VtopClient_get_timetable_impl(
         },
     )
 }
+fn wire__crate__api__vtop__vtop_client__VtopClient_get_vacation_reports_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "VtopClient_get_vacation_reports",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<VtopClient>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, true,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref_mut().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let mut api_that_guard = api_that_guard.unwrap();
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::vtop::vtop_client::VtopClient::get_vacation_reports(
+                                &mut *api_that_guard,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__vtop__vtop_client__VtopClient_get_weekend_outing_reports_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -3337,6 +3459,78 @@ fn wire__crate__api__vtop__vtop_client__VtopClient_submit_general_outing_form_im
                                 api_out_place,
                                 api_purpose_of_visit,
                                 api_outing_date,
+                                api_out_time,
+                                api_in_date,
+                                api_in_time,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__vtop__vtop_client__VtopClient_submit_vacation_form_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "VtopClient_submit_vacation_form",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<VtopClient>,
+            >>::sse_decode(&mut deserializer);
+            let api_out_place = <String>::sse_decode(&mut deserializer);
+            let api_purpose_of_visit = <String>::sse_decode(&mut deserializer);
+            let api_out_date = <String>::sse_decode(&mut deserializer);
+            let api_out_time = <String>::sse_decode(&mut deserializer);
+            let api_in_date = <String>::sse_decode(&mut deserializer);
+            let api_in_time = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, true,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref_mut().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let mut api_that_guard = api_that_guard.unwrap();
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::vtop::vtop_client::VtopClient::submit_vacation_form(
+                                &mut *api_that_guard,
+                                api_out_place,
+                                api_purpose_of_visit,
+                                api_out_date,
                                 api_out_time,
                                 api_in_date,
                                 api_in_time,
@@ -3806,6 +4000,68 @@ fn wire__crate__api__vtop_get_client__delete_general_outing_impl(
                         }
                         let mut api_client_guard = api_client_guard.unwrap();
                         let output_ok = crate::api::vtop_get_client::delete_general_outing(
+                            &mut *api_client_guard,
+                            api_leave_id,
+                        )
+                        .await?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__vtop_get_client__delete_vacation_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "delete_vacation",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_client = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<VtopClient>,
+            >>::sse_decode(&mut deserializer);
+            let api_leave_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::vtop::vtop_errors::VtopError>(
+                    (move || async move {
+                        let mut api_client_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_client,
+                                    0,
+                                    true,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_client_guard =
+                                        Some(api_client.lockable_decode_async_ref_mut().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let mut api_client_guard = api_client_guard.unwrap();
+                        let output_ok = crate::api::vtop_get_client::delete_vacation(
                             &mut *api_client_guard,
                             api_leave_id,
                         )
@@ -6083,6 +6339,66 @@ fn wire__crate__api__vtop_get_client__fetch_username_impl(
         },
     )
 }
+fn wire__crate__api__vtop_get_client__fetch_vacation_reports_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "fetch_vacation_reports",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_client = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<VtopClient>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::vtop::vtop_errors::VtopError>(
+                    (move || async move {
+                        let mut api_client_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_client,
+                                    0,
+                                    true,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_client_guard =
+                                        Some(api_client.lockable_decode_async_ref_mut().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let mut api_client_guard = api_client_guard.unwrap();
+                        let output_ok = crate::api::vtop_get_client::fetch_vacation_reports(
+                            &mut *api_client_guard,
+                        )
+                        .await?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__vtop_get_client__fetch_weekend_outing_pdf_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -7155,6 +7471,43 @@ fn wire__crate__api__vtop__parser__marks_parser__parse_marks_impl(
         },
     )
 }
+fn wire__crate__api__vtop__parser__outing_form_parser__parse_max_leave_days_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "parse_max_leave_days",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_html = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Result::<_, ()>::Ok(
+                        crate::api::vtop::parser::outing_form_parser::parse_max_leave_days(
+                            &api_html,
+                        ),
+                    )?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__vtop__parser__outing_form_parser__parse_outing_form_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -7703,6 +8056,78 @@ fn wire__crate__api__vtop_get_client__submit_general_outing_form_impl(
                         }
                         let mut api_client_guard = api_client_guard.unwrap();
                         let output_ok = crate::api::vtop_get_client::submit_general_outing_form(
+                            &mut *api_client_guard,
+                            api_out_place,
+                            api_purpose_of_visit,
+                            api_outing_date,
+                            api_out_time,
+                            api_in_date,
+                            api_in_time,
+                        )
+                        .await?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__vtop_get_client__submit_vacation_form_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "submit_vacation_form",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_client = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<VtopClient>,
+            >>::sse_decode(&mut deserializer);
+            let api_out_place = <String>::sse_decode(&mut deserializer);
+            let api_purpose_of_visit = <String>::sse_decode(&mut deserializer);
+            let api_outing_date = <String>::sse_decode(&mut deserializer);
+            let api_out_time = <String>::sse_decode(&mut deserializer);
+            let api_in_date = <String>::sse_decode(&mut deserializer);
+            let api_in_time = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::api::vtop::vtop_errors::VtopError>(
+                    (move || async move {
+                        let mut api_client_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_client,
+                                    0,
+                                    true,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_client_guard =
+                                        Some(api_client.lockable_decode_async_ref_mut().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let mut api_client_guard = api_client_guard.unwrap();
+                        let output_ok = crate::api::vtop_get_client::submit_vacation_form(
                             &mut *api_client_guard,
                             api_out_place,
                             api_purpose_of_visit,
@@ -10367,6 +10792,17 @@ impl SseDecode for Option<crate::api::vtop::types::capstone_attendance::Capstone
     }
 }
 
+impl SseDecode for Option<u32> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<u32>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for crate::api::vtop::types::outing_info::OutingInfo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -10728,6 +11164,10 @@ impl SseDecode for crate::api::vtop::vtop_errors::VtopError {
                 let mut var_field0 = <String>::sse_decode(deserializer);
                 return crate::api::vtop::vtop_errors::VtopError::OutingFormUnavailable(var_field0);
             }
+            26 => {
+                let mut var_field0 = <u32>::sse_decode(deserializer);
+                return crate::api::vtop::vtop_errors::VtopError::LeaveTooLong(var_field0);
+            }
             _ => {
                 unimplemented!("");
             }
@@ -10790,147 +11230,154 @@ fn pde_ffi_dispatcher_primary_impl(
 10 => wire__crate__api__vtop__vtop_config__VtopClientBuilder_build_impl(port, ptr, rust_vec_len, data_len),
 11 => wire__crate__api__vtop__vtop_config__VtopClientBuilder_new_impl(port, ptr, rust_vec_len, data_len),
 12 => wire__crate__api__vtop__vtop_client__VtopClient_delete_general_outing_impl(port, ptr, rust_vec_len, data_len),
-13 => wire__crate__api__vtop__vtop_client__VtopClient_delete_weekend_outing_impl(port, ptr, rust_vec_len, data_len),
-14 => wire__crate__api__vtop__vtop_client__VtopClient_download_all_course_materials_impl(port, ptr, rust_vec_len, data_len),
-15 => wire__crate__api__vtop__vtop_client__VtopClient_download_course_material_impl(port, ptr, rust_vec_len, data_len),
-16 => wire__crate__api__vtop__vtop_client__VtopClient_download_course_plan_excel_impl(port, ptr, rust_vec_len, data_len),
-17 => wire__crate__api__vtop__vtop_client__VtopClient_download_course_syllabus_impl(port, ptr, rust_vec_len, data_len),
-18 => wire__crate__api__vtop__vtop_client__VtopClient_download_payment_receipt_impl(port, ptr, rust_vec_len, data_len),
-19 => wire__crate__api__vtop__vtop_client__VtopClient_get_academic_calendar_impl(port, ptr, rust_vec_len, data_len),
-20 => wire__crate__api__vtop__vtop_client__VtopClient_get_all_digital_assignments_impl(port, ptr, rust_vec_len, data_len),
-21 => wire__crate__api__vtop__vtop_client__VtopClient_get_all_faculty_impl(port, ptr, rust_vec_len, data_len),
-22 => wire__crate__api__vtop__vtop_client__VtopClient_get_attendance_impl(port, ptr, rust_vec_len, data_len),
-23 => wire__crate__api__vtop__vtop_client__VtopClient_get_attendance_detail_impl(port, ptr, rust_vec_len, data_len),
-24 => wire__crate__api__vtop__vtop_client__VtopClient_get_attendance_with_capstone_impl(port, ptr, rust_vec_len, data_len),
-25 => wire__crate__api__vtop__vtop_client__VtopClient_get_biometric_data_impl(port, ptr, rust_vec_len, data_len),
-26 => wire__crate__api__vtop__vtop_client__VtopClient_get_calendar_class_groups_impl(port, ptr, rust_vec_len, data_len),
-27 => wire__crate__api__vtop__vtop_client__VtopClient_get_calendar_month_impl(port, ptr, rust_vec_len, data_len),
-28 => wire__crate__api__vtop__vtop_client__VtopClient_get_calendar_months_impl(port, ptr, rust_vec_len, data_len),
-29 => wire__crate__api__vtop__vtop_client__VtopClient_get_capstone_attendance_impl(port, ptr, rust_vec_len, data_len),
-30 => wire__crate__api__vtop__vtop_client__VtopClient_get_cookie_impl(port, ptr, rust_vec_len, data_len),
-31 => wire__crate__api__vtop__vtop_client__VtopClient_get_course_detail_impl(port, ptr, rust_vec_len, data_len),
-32 => wire__crate__api__vtop__vtop_client__VtopClient_get_courses_for_course_page_impl(port, ptr, rust_vec_len, data_len),
-33 => wire__crate__api__vtop__vtop_client__VtopClient_get_da_or_qp_pdf_impl(port, ptr, rust_vec_len, data_len),
-34 => wire__crate__api__vtop__vtop_client__VtopClient_get_exam_schedule_impl(port, ptr, rust_vec_len, data_len),
-35 => wire__crate__api__vtop__vtop_client__VtopClient_get_faculty_data_impl(port, ptr, rust_vec_len, data_len),
-36 => wire__crate__api__vtop__vtop_client__VtopClient_get_faculty_search_impl(port, ptr, rust_vec_len, data_len),
-37 => wire__crate__api__vtop__vtop_client__VtopClient_get_general_outing_pdf_impl(port, ptr, rust_vec_len, data_len),
-38 => wire__crate__api__vtop__vtop_client__VtopClient_get_general_outing_reports_impl(port, ptr, rust_vec_len, data_len),
-39 => wire__crate__api__vtop__vtop_client__VtopClient_get_grade_history_impl(port, ptr, rust_vec_len, data_len),
-40 => wire__crate__api__vtop__vtop_client__VtopClient_get_grade_view_impl(port, ptr, rust_vec_len, data_len),
-41 => wire__crate__api__vtop__vtop_client__VtopClient_get_grade_view_detail_impl(port, ptr, rust_vec_len, data_len),
-42 => wire__crate__api__vtop__vtop_client__VtopClient_get_hostel_outing_pdf_impl(port, ptr, rust_vec_len, data_len),
-43 => wire__crate__api__vtop__vtop_client__VtopClient_get_marks_impl(port, ptr, rust_vec_len, data_len),
-44 => wire__crate__api__vtop__vtop_client__VtopClient_get_payment_receipts_impl(port, ptr, rust_vec_len, data_len),
-45 => wire__crate__api__vtop__vtop_client__VtopClient_get_pending_payment_impl(port, ptr, rust_vec_len, data_len),
-46 => wire__crate__api__vtop__vtop_client__VtopClient_get_per_course_dassignments_impl(port, ptr, rust_vec_len, data_len),
-47 => wire__crate__api__vtop__vtop_client__VtopClient_get_semesters_impl(port, ptr, rust_vec_len, data_len),
-48 => wire__crate__api__vtop__vtop_client__VtopClient_get_slots_for_course_page_impl(port, ptr, rust_vec_len, data_len),
-49 => wire__crate__api__vtop__vtop_client__VtopClient_get_student_profile_impl(port, ptr, rust_vec_len, data_len),
-50 => wire__crate__api__vtop__vtop_client__VtopClient_get_timetable_impl(port, ptr, rust_vec_len, data_len),
-51 => wire__crate__api__vtop__vtop_client__VtopClient_get_weekend_outing_reports_impl(port, ptr, rust_vec_len, data_len),
-52 => wire__crate__api__vtop__vtop_client__VtopClient_init_course_page_impl(port, ptr, rust_vec_len, data_len),
-53 => wire__crate__api__vtop__vtop_client__VtopClient_is_authenticated_impl(port, ptr, rust_vec_len, data_len),
-54 => wire__crate__api__vtop__vtop_client__VtopClient_login_impl(port, ptr, rust_vec_len, data_len),
-55 => wire__crate__api__vtop__vtop_client__VtopClient_process_upload_course_dassignment_impl(port, ptr, rust_vec_len, data_len),
-56 => wire__crate__api__vtop__vtop_client__VtopClient_resend_login_otp_impl(port, ptr, rust_vec_len, data_len),
-57 => wire__crate__api__vtop__vtop_client__VtopClient_submit_general_outing_form_impl(port, ptr, rust_vec_len, data_len),
-58 => wire__crate__api__vtop__vtop_client__VtopClient_submit_weekend_outing_form_impl(port, ptr, rust_vec_len, data_len),
-59 => wire__crate__api__vtop__vtop_client__VtopClient_upload_course_dassignment_impl(port, ptr, rust_vec_len, data_len),
-60 => wire__crate__api__vtop__vtop_client__VtopClient_upload_course_dassignment_otp_impl(port, ptr, rust_vec_len, data_len),
-61 => wire__crate__api__vtop__vtop_client__VtopClient_verify_login_otp_impl(port, ptr, rust_vec_len, data_len),
-62 => wire__crate__api__vtop__vtop_client__VtopClient_with_config_impl(port, ptr, rust_vec_len, data_len),
-63 => wire__crate__api__vtop__types__academic_calendar__academic_calendar_default_impl(port, ptr, rust_vec_len, data_len),
-64 => wire__crate__api__vtop__types__capstone_attendance__capstone_attendance_default_impl(port, ptr, rust_vec_len, data_len),
-65 => wire__crate__api__vtop__types__capstone_attendance__capstone_info_default_impl(port, ptr, rust_vec_len, data_len),
-66 => wire__crate__api__vtop__types__capstone_attendance__capstone_summary_default_impl(port, ptr, rust_vec_len, data_len),
-67 => wire__crate__api__vtop_get_client__delete_general_outing_impl(port, ptr, rust_vec_len, data_len),
-68 => wire__crate__api__vtop_get_client__delete_weekend_outing_impl(port, ptr, rust_vec_len, data_len),
-69 => wire__crate__api__vtop_get_client__download_all_course_materials_impl(port, ptr, rust_vec_len, data_len),
-70 => wire__crate__api__vtop_get_client__download_course_material_impl(port, ptr, rust_vec_len, data_len),
-71 => wire__crate__api__vtop_get_client__download_course_plan_excel_impl(port, ptr, rust_vec_len, data_len),
-72 => wire__crate__api__vtop_get_client__download_course_syllabus_impl(port, ptr, rust_vec_len, data_len),
-73 => wire__crate__api__vtop_get_client__download_digital_assignment_impl(port, ptr, rust_vec_len, data_len),
-74 => wire__crate__api__vtop_get_client__fetch_academic_calendar_impl(port, ptr, rust_vec_len, data_len),
-75 => wire__crate__api__vtop_get_client__fetch_all_data_impl(port, ptr, rust_vec_len, data_len),
-76 => wire__crate__api__vtop_get_client__fetch_all_faculty_impl(port, ptr, rust_vec_len, data_len),
-77 => wire__crate__api__vtop_get_client__fetch_attendance_impl(port, ptr, rust_vec_len, data_len),
-78 => wire__crate__api__vtop_get_client__fetch_attendance_detail_impl(port, ptr, rust_vec_len, data_len),
-79 => wire__crate__api__vtop_get_client__fetch_attendance_with_capstone_impl(port, ptr, rust_vec_len, data_len),
-80 => wire__crate__api__vtop_get_client__fetch_biometric_data_impl(port, ptr, rust_vec_len, data_len),
-81 => wire__crate__api__vtop_get_client__fetch_calendar_class_groups_impl(port, ptr, rust_vec_len, data_len),
-82 => wire__crate__api__vtop_get_client__fetch_cookies_impl(port, ptr, rust_vec_len, data_len),
-83 => wire__crate__api__vtop_get_client__fetch_course_detail_impl(port, ptr, rust_vec_len, data_len),
-84 => wire__crate__api__vtop_get_client__fetch_courses_for_course_page_impl(port, ptr, rust_vec_len, data_len),
-85 => wire__crate__api__vtop_get_client__fetch_csrf_token_impl(port, ptr, rust_vec_len, data_len),
-86 => wire__crate__api__vtop_get_client__fetch_digital_assignments_impl(port, ptr, rust_vec_len, data_len),
-87 => wire__crate__api__vtop_get_client__fetch_exam_shedule_impl(port, ptr, rust_vec_len, data_len),
-88 => wire__crate__api__vtop_get_client__fetch_faculty_data_impl(port, ptr, rust_vec_len, data_len),
-89 => wire__crate__api__vtop_get_client__fetch_faculty_search_impl(port, ptr, rust_vec_len, data_len),
-90 => wire__crate__api__vtop_get_client__fetch_general_outing_pdf_impl(port, ptr, rust_vec_len, data_len),
-91 => wire__crate__api__vtop_get_client__fetch_general_outing_reports_impl(port, ptr, rust_vec_len, data_len),
-92 => wire__crate__api__vtop_get_client__fetch_grade_history_impl(port, ptr, rust_vec_len, data_len),
-93 => wire__crate__api__vtop_get_client__fetch_grade_view_impl(port, ptr, rust_vec_len, data_len),
-94 => wire__crate__api__vtop_get_client__fetch_grade_view_detail_impl(port, ptr, rust_vec_len, data_len),
-95 => wire__crate__api__vtop_get_client__fetch_is_auth_impl(port, ptr, rust_vec_len, data_len),
-96 => wire__crate__api__vtop_get_client__fetch_marks_impl(port, ptr, rust_vec_len, data_len),
-97 => wire__crate__api__vtop_get_client__fetch_payment_receipts_impl(port, ptr, rust_vec_len, data_len),
-98 => wire__crate__api__vtop_get_client__fetch_pending_payments_impl(port, ptr, rust_vec_len, data_len),
-99 => wire__crate__api__vtop_get_client__fetch_semesters_impl(port, ptr, rust_vec_len, data_len),
-100 => wire__crate__api__vtop_get_client__fetch_slots_for_course_page_impl(port, ptr, rust_vec_len, data_len),
-101 => wire__crate__api__vtop_get_client__fetch_student_profile_impl(port, ptr, rust_vec_len, data_len),
-102 => wire__crate__api__vtop_get_client__fetch_timetable_impl(port, ptr, rust_vec_len, data_len),
-103 => wire__crate__api__vtop_get_client__fetch_user_agent_impl(port, ptr, rust_vec_len, data_len),
-104 => wire__crate__api__vtop_get_client__fetch_username_impl(port, ptr, rust_vec_len, data_len),
-105 => wire__crate__api__vtop_get_client__fetch_weekend_outing_pdf_impl(port, ptr, rust_vec_len, data_len),
-106 => wire__crate__api__vtop_get_client__fetch_weekend_outing_reports_impl(port, ptr, rust_vec_len, data_len),
-109 => wire__crate__api__vtop_get_client__handle_login_otp_impl(port, ptr, rust_vec_len, data_len),
-110 => wire__crate__api__vtop_get_client__handle_login_otp_resend_impl(port, ptr, rust_vec_len, data_len),
-111 => wire__crate__api__vtop__parser__attendance_parser__has_capstone_attendance_impl(port, ptr, rust_vec_len, data_len),
-112 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
-113 => wire__crate__api__vtop_get_client__init_course_page_impl(port, ptr, rust_vec_len, data_len),
-114 => wire__crate__api__vtop__parser__digital_assignment_parser__parse_all_assignments_impl(port, ptr, rust_vec_len, data_len),
-115 => wire__crate__api__vtop__parser__faculty__parsesearch__parse_all_faculty_search_impl(port, ptr, rust_vec_len, data_len),
-116 => wire__crate__api__vtop__parser__attendance_parser__parse_attendance_impl(port, ptr, rust_vec_len, data_len),
-117 => wire__crate__api__vtop__parser__parse_biometric__parse_biometric_data_impl(port, ptr, rust_vec_len, data_len),
-118 => wire__crate__api__vtop__parser__calendar_parser__parse_calendar_month_impl(port, ptr, rust_vec_len, data_len),
-119 => wire__crate__api__vtop__parser__calendar_parser__parse_calendar_months_impl(port, ptr, rust_vec_len, data_len),
-120 => wire__crate__api__vtop__parser__capstone_attendance_parser__parse_capstone_attendance_impl(port, ptr, rust_vec_len, data_len),
-121 => wire__crate__api__vtop__parser__calendar_parser__parse_class_groups_impl(port, ptr, rust_vec_len, data_len),
-122 => wire__crate__api__vtop__parser__course_page_parser__parse_course_detail_page_impl(port, ptr, rust_vec_len, data_len),
-123 => wire__crate__api__vtop__parser__course_page_parser__parse_courses_for_course_page_impl(port, ptr, rust_vec_len, data_len),
-124 => wire__crate__api__vtop__parser__faculty__parseabout__parse_faculty_data_impl(port, ptr, rust_vec_len, data_len),
-125 => wire__crate__api__vtop__parser__faculty__parsesearch__parse_faculty_search_impl(port, ptr, rust_vec_len, data_len),
-126 => wire__crate__api__vtop__parser__attendance_parser__parse_full_attendance_impl(port, ptr, rust_vec_len, data_len),
-127 => wire__crate__api__vtop__parser__grade_history_parser__parse_grade_history_impl(port, ptr, rust_vec_len, data_len),
-128 => wire__crate__api__vtop__parser__grade_view_parser__parse_grade_view_impl(port, ptr, rust_vec_len, data_len),
-129 => wire__crate__api__vtop__parser__grade_view_parser__parse_grade_view_detail_impl(port, ptr, rust_vec_len, data_len),
-130 => wire__crate__api__vtop__parser__hostel__general_outing_parser__parse_hostel_leave_impl(port, ptr, rust_vec_len, data_len),
-131 => wire__crate__api__vtop__parser__marks_parser__parse_marks_impl(port, ptr, rust_vec_len, data_len),
-132 => wire__crate__api__vtop__parser__outing_form_parser__parse_outing_form_impl(port, ptr, rust_vec_len, data_len),
-133 => wire__crate__api__vtop__parser__outing_response_parser__parse_outing_response_impl(port, ptr, rust_vec_len, data_len),
-134 => wire__crate__api__vtop__parser__payment_receipts_parser__parse_payment_receipts_impl(port, ptr, rust_vec_len, data_len),
-135 => wire__crate__api__vtop__parser__pending_payments_parser__parse_pending_payments_impl(port, ptr, rust_vec_len, data_len),
-136 => wire__crate__api__vtop__parser__digital_assignment_parser__parse_per_course_dassignments_impl(port, ptr, rust_vec_len, data_len),
-137 => wire__crate__api__vtop__parser__digital_assignment_parser__parse_process_upload_assignment_response_impl(port, ptr, rust_vec_len, data_len),
-138 => wire__crate__api__vtop__parser__exam_schedule_parser__parse_schedule_impl(port, ptr, rust_vec_len, data_len),
-139 => wire__crate__api__vtop__parser__semested_id_parser__parse_semid_from_timetable_impl(port, ptr, rust_vec_len, data_len),
-140 => wire__crate__api__vtop__parser__course_page_parser__parse_slots_for_course_page_impl(port, ptr, rust_vec_len, data_len),
-141 => wire__crate__api__vtop__parser__profile_parser__parse_student_profile_impl(port, ptr, rust_vec_len, data_len),
-142 => wire__crate__api__vtop__parser__timetable_parser__parse_timetable_impl(port, ptr, rust_vec_len, data_len),
-143 => wire__crate__api__vtop__parser__digital_assignment_parser__parse_upload_assignment_response_impl(port, ptr, rust_vec_len, data_len),
-144 => wire__crate__api__vtop__parser__hostel__weekend_outing_parser__parse_weekend_outing_impl(port, ptr, rust_vec_len, data_len),
-145 => wire__crate__api__vtop__captcha_solver__solve_captcha_impl(port, ptr, rust_vec_len, data_len),
-146 => wire__crate__api__vtop_get_client__student_payment_receipt_download_impl(port, ptr, rust_vec_len, data_len),
-147 => wire__crate__api__vtop_get_client__submit_general_outing_form_impl(port, ptr, rust_vec_len, data_len),
-148 => wire__crate__api__vtop_get_client__submit_weekend_outing_form_impl(port, ptr, rust_vec_len, data_len),
-149 => wire__crate__api__vtop_get_client__upload_digital_assignment_impl(port, ptr, rust_vec_len, data_len),
-150 => wire__crate__api__vtop_get_client__upload_digital_assignment_with_otp_impl(port, ptr, rust_vec_len, data_len),
-151 => wire__crate__api__vtop_get_client__vtop_client_login_impl(port, ptr, rust_vec_len, data_len),
-152 => wire__crate__api__vtop__vtop_config__vtop_config_default_impl(port, ptr, rust_vec_len, data_len),
-153 => wire__crate__api__vtop__vtop_errors__vtop_error_debug_message_impl(port, ptr, rust_vec_len, data_len),
-154 => wire__crate__api__vtop__vtop_errors__vtop_error_error_type_impl(port, ptr, rust_vec_len, data_len),
-155 => wire__crate__api__vtop__vtop_errors__vtop_error_message_impl(port, ptr, rust_vec_len, data_len),
+13 => wire__crate__api__vtop__vtop_client__VtopClient_delete_vacation_impl(port, ptr, rust_vec_len, data_len),
+14 => wire__crate__api__vtop__vtop_client__VtopClient_delete_weekend_outing_impl(port, ptr, rust_vec_len, data_len),
+15 => wire__crate__api__vtop__vtop_client__VtopClient_download_all_course_materials_impl(port, ptr, rust_vec_len, data_len),
+16 => wire__crate__api__vtop__vtop_client__VtopClient_download_course_material_impl(port, ptr, rust_vec_len, data_len),
+17 => wire__crate__api__vtop__vtop_client__VtopClient_download_course_plan_excel_impl(port, ptr, rust_vec_len, data_len),
+18 => wire__crate__api__vtop__vtop_client__VtopClient_download_course_syllabus_impl(port, ptr, rust_vec_len, data_len),
+19 => wire__crate__api__vtop__vtop_client__VtopClient_download_payment_receipt_impl(port, ptr, rust_vec_len, data_len),
+20 => wire__crate__api__vtop__vtop_client__VtopClient_get_academic_calendar_impl(port, ptr, rust_vec_len, data_len),
+21 => wire__crate__api__vtop__vtop_client__VtopClient_get_all_digital_assignments_impl(port, ptr, rust_vec_len, data_len),
+22 => wire__crate__api__vtop__vtop_client__VtopClient_get_all_faculty_impl(port, ptr, rust_vec_len, data_len),
+23 => wire__crate__api__vtop__vtop_client__VtopClient_get_attendance_impl(port, ptr, rust_vec_len, data_len),
+24 => wire__crate__api__vtop__vtop_client__VtopClient_get_attendance_detail_impl(port, ptr, rust_vec_len, data_len),
+25 => wire__crate__api__vtop__vtop_client__VtopClient_get_attendance_with_capstone_impl(port, ptr, rust_vec_len, data_len),
+26 => wire__crate__api__vtop__vtop_client__VtopClient_get_biometric_data_impl(port, ptr, rust_vec_len, data_len),
+27 => wire__crate__api__vtop__vtop_client__VtopClient_get_calendar_class_groups_impl(port, ptr, rust_vec_len, data_len),
+28 => wire__crate__api__vtop__vtop_client__VtopClient_get_calendar_month_impl(port, ptr, rust_vec_len, data_len),
+29 => wire__crate__api__vtop__vtop_client__VtopClient_get_calendar_months_impl(port, ptr, rust_vec_len, data_len),
+30 => wire__crate__api__vtop__vtop_client__VtopClient_get_capstone_attendance_impl(port, ptr, rust_vec_len, data_len),
+31 => wire__crate__api__vtop__vtop_client__VtopClient_get_cookie_impl(port, ptr, rust_vec_len, data_len),
+32 => wire__crate__api__vtop__vtop_client__VtopClient_get_course_detail_impl(port, ptr, rust_vec_len, data_len),
+33 => wire__crate__api__vtop__vtop_client__VtopClient_get_courses_for_course_page_impl(port, ptr, rust_vec_len, data_len),
+34 => wire__crate__api__vtop__vtop_client__VtopClient_get_da_or_qp_pdf_impl(port, ptr, rust_vec_len, data_len),
+35 => wire__crate__api__vtop__vtop_client__VtopClient_get_exam_schedule_impl(port, ptr, rust_vec_len, data_len),
+36 => wire__crate__api__vtop__vtop_client__VtopClient_get_faculty_data_impl(port, ptr, rust_vec_len, data_len),
+37 => wire__crate__api__vtop__vtop_client__VtopClient_get_faculty_search_impl(port, ptr, rust_vec_len, data_len),
+38 => wire__crate__api__vtop__vtop_client__VtopClient_get_general_outing_pdf_impl(port, ptr, rust_vec_len, data_len),
+39 => wire__crate__api__vtop__vtop_client__VtopClient_get_general_outing_reports_impl(port, ptr, rust_vec_len, data_len),
+40 => wire__crate__api__vtop__vtop_client__VtopClient_get_grade_history_impl(port, ptr, rust_vec_len, data_len),
+41 => wire__crate__api__vtop__vtop_client__VtopClient_get_grade_view_impl(port, ptr, rust_vec_len, data_len),
+42 => wire__crate__api__vtop__vtop_client__VtopClient_get_grade_view_detail_impl(port, ptr, rust_vec_len, data_len),
+43 => wire__crate__api__vtop__vtop_client__VtopClient_get_hostel_outing_pdf_impl(port, ptr, rust_vec_len, data_len),
+44 => wire__crate__api__vtop__vtop_client__VtopClient_get_marks_impl(port, ptr, rust_vec_len, data_len),
+45 => wire__crate__api__vtop__vtop_client__VtopClient_get_payment_receipts_impl(port, ptr, rust_vec_len, data_len),
+46 => wire__crate__api__vtop__vtop_client__VtopClient_get_pending_payment_impl(port, ptr, rust_vec_len, data_len),
+47 => wire__crate__api__vtop__vtop_client__VtopClient_get_per_course_dassignments_impl(port, ptr, rust_vec_len, data_len),
+48 => wire__crate__api__vtop__vtop_client__VtopClient_get_semesters_impl(port, ptr, rust_vec_len, data_len),
+49 => wire__crate__api__vtop__vtop_client__VtopClient_get_slots_for_course_page_impl(port, ptr, rust_vec_len, data_len),
+50 => wire__crate__api__vtop__vtop_client__VtopClient_get_student_profile_impl(port, ptr, rust_vec_len, data_len),
+51 => wire__crate__api__vtop__vtop_client__VtopClient_get_timetable_impl(port, ptr, rust_vec_len, data_len),
+52 => wire__crate__api__vtop__vtop_client__VtopClient_get_vacation_reports_impl(port, ptr, rust_vec_len, data_len),
+53 => wire__crate__api__vtop__vtop_client__VtopClient_get_weekend_outing_reports_impl(port, ptr, rust_vec_len, data_len),
+54 => wire__crate__api__vtop__vtop_client__VtopClient_init_course_page_impl(port, ptr, rust_vec_len, data_len),
+55 => wire__crate__api__vtop__vtop_client__VtopClient_is_authenticated_impl(port, ptr, rust_vec_len, data_len),
+56 => wire__crate__api__vtop__vtop_client__VtopClient_login_impl(port, ptr, rust_vec_len, data_len),
+57 => wire__crate__api__vtop__vtop_client__VtopClient_process_upload_course_dassignment_impl(port, ptr, rust_vec_len, data_len),
+58 => wire__crate__api__vtop__vtop_client__VtopClient_resend_login_otp_impl(port, ptr, rust_vec_len, data_len),
+59 => wire__crate__api__vtop__vtop_client__VtopClient_submit_general_outing_form_impl(port, ptr, rust_vec_len, data_len),
+60 => wire__crate__api__vtop__vtop_client__VtopClient_submit_vacation_form_impl(port, ptr, rust_vec_len, data_len),
+61 => wire__crate__api__vtop__vtop_client__VtopClient_submit_weekend_outing_form_impl(port, ptr, rust_vec_len, data_len),
+62 => wire__crate__api__vtop__vtop_client__VtopClient_upload_course_dassignment_impl(port, ptr, rust_vec_len, data_len),
+63 => wire__crate__api__vtop__vtop_client__VtopClient_upload_course_dassignment_otp_impl(port, ptr, rust_vec_len, data_len),
+64 => wire__crate__api__vtop__vtop_client__VtopClient_verify_login_otp_impl(port, ptr, rust_vec_len, data_len),
+65 => wire__crate__api__vtop__vtop_client__VtopClient_with_config_impl(port, ptr, rust_vec_len, data_len),
+66 => wire__crate__api__vtop__types__academic_calendar__academic_calendar_default_impl(port, ptr, rust_vec_len, data_len),
+67 => wire__crate__api__vtop__types__capstone_attendance__capstone_attendance_default_impl(port, ptr, rust_vec_len, data_len),
+68 => wire__crate__api__vtop__types__capstone_attendance__capstone_info_default_impl(port, ptr, rust_vec_len, data_len),
+69 => wire__crate__api__vtop__types__capstone_attendance__capstone_summary_default_impl(port, ptr, rust_vec_len, data_len),
+70 => wire__crate__api__vtop_get_client__delete_general_outing_impl(port, ptr, rust_vec_len, data_len),
+71 => wire__crate__api__vtop_get_client__delete_vacation_impl(port, ptr, rust_vec_len, data_len),
+72 => wire__crate__api__vtop_get_client__delete_weekend_outing_impl(port, ptr, rust_vec_len, data_len),
+73 => wire__crate__api__vtop_get_client__download_all_course_materials_impl(port, ptr, rust_vec_len, data_len),
+74 => wire__crate__api__vtop_get_client__download_course_material_impl(port, ptr, rust_vec_len, data_len),
+75 => wire__crate__api__vtop_get_client__download_course_plan_excel_impl(port, ptr, rust_vec_len, data_len),
+76 => wire__crate__api__vtop_get_client__download_course_syllabus_impl(port, ptr, rust_vec_len, data_len),
+77 => wire__crate__api__vtop_get_client__download_digital_assignment_impl(port, ptr, rust_vec_len, data_len),
+78 => wire__crate__api__vtop_get_client__fetch_academic_calendar_impl(port, ptr, rust_vec_len, data_len),
+79 => wire__crate__api__vtop_get_client__fetch_all_data_impl(port, ptr, rust_vec_len, data_len),
+80 => wire__crate__api__vtop_get_client__fetch_all_faculty_impl(port, ptr, rust_vec_len, data_len),
+81 => wire__crate__api__vtop_get_client__fetch_attendance_impl(port, ptr, rust_vec_len, data_len),
+82 => wire__crate__api__vtop_get_client__fetch_attendance_detail_impl(port, ptr, rust_vec_len, data_len),
+83 => wire__crate__api__vtop_get_client__fetch_attendance_with_capstone_impl(port, ptr, rust_vec_len, data_len),
+84 => wire__crate__api__vtop_get_client__fetch_biometric_data_impl(port, ptr, rust_vec_len, data_len),
+85 => wire__crate__api__vtop_get_client__fetch_calendar_class_groups_impl(port, ptr, rust_vec_len, data_len),
+86 => wire__crate__api__vtop_get_client__fetch_cookies_impl(port, ptr, rust_vec_len, data_len),
+87 => wire__crate__api__vtop_get_client__fetch_course_detail_impl(port, ptr, rust_vec_len, data_len),
+88 => wire__crate__api__vtop_get_client__fetch_courses_for_course_page_impl(port, ptr, rust_vec_len, data_len),
+89 => wire__crate__api__vtop_get_client__fetch_csrf_token_impl(port, ptr, rust_vec_len, data_len),
+90 => wire__crate__api__vtop_get_client__fetch_digital_assignments_impl(port, ptr, rust_vec_len, data_len),
+91 => wire__crate__api__vtop_get_client__fetch_exam_shedule_impl(port, ptr, rust_vec_len, data_len),
+92 => wire__crate__api__vtop_get_client__fetch_faculty_data_impl(port, ptr, rust_vec_len, data_len),
+93 => wire__crate__api__vtop_get_client__fetch_faculty_search_impl(port, ptr, rust_vec_len, data_len),
+94 => wire__crate__api__vtop_get_client__fetch_general_outing_pdf_impl(port, ptr, rust_vec_len, data_len),
+95 => wire__crate__api__vtop_get_client__fetch_general_outing_reports_impl(port, ptr, rust_vec_len, data_len),
+96 => wire__crate__api__vtop_get_client__fetch_grade_history_impl(port, ptr, rust_vec_len, data_len),
+97 => wire__crate__api__vtop_get_client__fetch_grade_view_impl(port, ptr, rust_vec_len, data_len),
+98 => wire__crate__api__vtop_get_client__fetch_grade_view_detail_impl(port, ptr, rust_vec_len, data_len),
+99 => wire__crate__api__vtop_get_client__fetch_is_auth_impl(port, ptr, rust_vec_len, data_len),
+100 => wire__crate__api__vtop_get_client__fetch_marks_impl(port, ptr, rust_vec_len, data_len),
+101 => wire__crate__api__vtop_get_client__fetch_payment_receipts_impl(port, ptr, rust_vec_len, data_len),
+102 => wire__crate__api__vtop_get_client__fetch_pending_payments_impl(port, ptr, rust_vec_len, data_len),
+103 => wire__crate__api__vtop_get_client__fetch_semesters_impl(port, ptr, rust_vec_len, data_len),
+104 => wire__crate__api__vtop_get_client__fetch_slots_for_course_page_impl(port, ptr, rust_vec_len, data_len),
+105 => wire__crate__api__vtop_get_client__fetch_student_profile_impl(port, ptr, rust_vec_len, data_len),
+106 => wire__crate__api__vtop_get_client__fetch_timetable_impl(port, ptr, rust_vec_len, data_len),
+107 => wire__crate__api__vtop_get_client__fetch_user_agent_impl(port, ptr, rust_vec_len, data_len),
+108 => wire__crate__api__vtop_get_client__fetch_username_impl(port, ptr, rust_vec_len, data_len),
+109 => wire__crate__api__vtop_get_client__fetch_vacation_reports_impl(port, ptr, rust_vec_len, data_len),
+110 => wire__crate__api__vtop_get_client__fetch_weekend_outing_pdf_impl(port, ptr, rust_vec_len, data_len),
+111 => wire__crate__api__vtop_get_client__fetch_weekend_outing_reports_impl(port, ptr, rust_vec_len, data_len),
+114 => wire__crate__api__vtop_get_client__handle_login_otp_impl(port, ptr, rust_vec_len, data_len),
+115 => wire__crate__api__vtop_get_client__handle_login_otp_resend_impl(port, ptr, rust_vec_len, data_len),
+116 => wire__crate__api__vtop__parser__attendance_parser__has_capstone_attendance_impl(port, ptr, rust_vec_len, data_len),
+117 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
+118 => wire__crate__api__vtop_get_client__init_course_page_impl(port, ptr, rust_vec_len, data_len),
+119 => wire__crate__api__vtop__parser__digital_assignment_parser__parse_all_assignments_impl(port, ptr, rust_vec_len, data_len),
+120 => wire__crate__api__vtop__parser__faculty__parsesearch__parse_all_faculty_search_impl(port, ptr, rust_vec_len, data_len),
+121 => wire__crate__api__vtop__parser__attendance_parser__parse_attendance_impl(port, ptr, rust_vec_len, data_len),
+122 => wire__crate__api__vtop__parser__parse_biometric__parse_biometric_data_impl(port, ptr, rust_vec_len, data_len),
+123 => wire__crate__api__vtop__parser__calendar_parser__parse_calendar_month_impl(port, ptr, rust_vec_len, data_len),
+124 => wire__crate__api__vtop__parser__calendar_parser__parse_calendar_months_impl(port, ptr, rust_vec_len, data_len),
+125 => wire__crate__api__vtop__parser__capstone_attendance_parser__parse_capstone_attendance_impl(port, ptr, rust_vec_len, data_len),
+126 => wire__crate__api__vtop__parser__calendar_parser__parse_class_groups_impl(port, ptr, rust_vec_len, data_len),
+127 => wire__crate__api__vtop__parser__course_page_parser__parse_course_detail_page_impl(port, ptr, rust_vec_len, data_len),
+128 => wire__crate__api__vtop__parser__course_page_parser__parse_courses_for_course_page_impl(port, ptr, rust_vec_len, data_len),
+129 => wire__crate__api__vtop__parser__faculty__parseabout__parse_faculty_data_impl(port, ptr, rust_vec_len, data_len),
+130 => wire__crate__api__vtop__parser__faculty__parsesearch__parse_faculty_search_impl(port, ptr, rust_vec_len, data_len),
+131 => wire__crate__api__vtop__parser__attendance_parser__parse_full_attendance_impl(port, ptr, rust_vec_len, data_len),
+132 => wire__crate__api__vtop__parser__grade_history_parser__parse_grade_history_impl(port, ptr, rust_vec_len, data_len),
+133 => wire__crate__api__vtop__parser__grade_view_parser__parse_grade_view_impl(port, ptr, rust_vec_len, data_len),
+134 => wire__crate__api__vtop__parser__grade_view_parser__parse_grade_view_detail_impl(port, ptr, rust_vec_len, data_len),
+135 => wire__crate__api__vtop__parser__hostel__general_outing_parser__parse_hostel_leave_impl(port, ptr, rust_vec_len, data_len),
+136 => wire__crate__api__vtop__parser__marks_parser__parse_marks_impl(port, ptr, rust_vec_len, data_len),
+137 => wire__crate__api__vtop__parser__outing_form_parser__parse_max_leave_days_impl(port, ptr, rust_vec_len, data_len),
+138 => wire__crate__api__vtop__parser__outing_form_parser__parse_outing_form_impl(port, ptr, rust_vec_len, data_len),
+139 => wire__crate__api__vtop__parser__outing_response_parser__parse_outing_response_impl(port, ptr, rust_vec_len, data_len),
+140 => wire__crate__api__vtop__parser__payment_receipts_parser__parse_payment_receipts_impl(port, ptr, rust_vec_len, data_len),
+141 => wire__crate__api__vtop__parser__pending_payments_parser__parse_pending_payments_impl(port, ptr, rust_vec_len, data_len),
+142 => wire__crate__api__vtop__parser__digital_assignment_parser__parse_per_course_dassignments_impl(port, ptr, rust_vec_len, data_len),
+143 => wire__crate__api__vtop__parser__digital_assignment_parser__parse_process_upload_assignment_response_impl(port, ptr, rust_vec_len, data_len),
+144 => wire__crate__api__vtop__parser__exam_schedule_parser__parse_schedule_impl(port, ptr, rust_vec_len, data_len),
+145 => wire__crate__api__vtop__parser__semested_id_parser__parse_semid_from_timetable_impl(port, ptr, rust_vec_len, data_len),
+146 => wire__crate__api__vtop__parser__course_page_parser__parse_slots_for_course_page_impl(port, ptr, rust_vec_len, data_len),
+147 => wire__crate__api__vtop__parser__profile_parser__parse_student_profile_impl(port, ptr, rust_vec_len, data_len),
+148 => wire__crate__api__vtop__parser__timetable_parser__parse_timetable_impl(port, ptr, rust_vec_len, data_len),
+149 => wire__crate__api__vtop__parser__digital_assignment_parser__parse_upload_assignment_response_impl(port, ptr, rust_vec_len, data_len),
+150 => wire__crate__api__vtop__parser__hostel__weekend_outing_parser__parse_weekend_outing_impl(port, ptr, rust_vec_len, data_len),
+151 => wire__crate__api__vtop__captcha_solver__solve_captcha_impl(port, ptr, rust_vec_len, data_len),
+152 => wire__crate__api__vtop_get_client__student_payment_receipt_download_impl(port, ptr, rust_vec_len, data_len),
+153 => wire__crate__api__vtop_get_client__submit_general_outing_form_impl(port, ptr, rust_vec_len, data_len),
+154 => wire__crate__api__vtop_get_client__submit_vacation_form_impl(port, ptr, rust_vec_len, data_len),
+155 => wire__crate__api__vtop_get_client__submit_weekend_outing_form_impl(port, ptr, rust_vec_len, data_len),
+156 => wire__crate__api__vtop_get_client__upload_digital_assignment_impl(port, ptr, rust_vec_len, data_len),
+157 => wire__crate__api__vtop_get_client__upload_digital_assignment_with_otp_impl(port, ptr, rust_vec_len, data_len),
+158 => wire__crate__api__vtop_get_client__vtop_client_login_impl(port, ptr, rust_vec_len, data_len),
+159 => wire__crate__api__vtop__vtop_config__vtop_config_default_impl(port, ptr, rust_vec_len, data_len),
+160 => wire__crate__api__vtop__vtop_errors__vtop_error_debug_message_impl(port, ptr, rust_vec_len, data_len),
+161 => wire__crate__api__vtop__vtop_errors__vtop_error_error_type_impl(port, ptr, rust_vec_len, data_len),
+162 => wire__crate__api__vtop__vtop_errors__vtop_error_message_impl(port, ptr, rust_vec_len, data_len),
                         _ => unreachable!(),
                     }
 }
@@ -10943,8 +11390,8 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        107 => wire__crate__api__vtop_get_client__get_vtop_client_impl(ptr, rust_vec_len, data_len),
-        108 => wire__crate__api__simple__greet_impl(ptr, rust_vec_len, data_len),
+        112 => wire__crate__api__vtop_get_client__get_vtop_client_impl(ptr, rust_vec_len, data_len),
+        113 => wire__crate__api__simple__greet_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -12963,6 +13410,9 @@ impl flutter_rust_bridge::IntoDart for crate::api::vtop::vtop_errors::VtopError 
             crate::api::vtop::vtop_errors::VtopError::OutingFormUnavailable(field0) => {
                 [25.into_dart(), field0.into_into_dart().into_dart()].into_dart()
             }
+            crate::api::vtop::vtop_errors::VtopError::LeaveTooLong(field0) => {
+                [26.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
             _ => {
                 unimplemented!("");
             }
@@ -14828,6 +15278,16 @@ impl SseEncode for Option<crate::api::vtop::types::capstone_attendance::Capstone
     }
 }
 
+impl SseEncode for Option<u32> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <u32>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for crate::api::vtop::types::outing_info::OutingInfo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -15124,6 +15584,10 @@ impl SseEncode for crate::api::vtop::vtop_errors::VtopError {
             crate::api::vtop::vtop_errors::VtopError::OutingFormUnavailable(field0) => {
                 <i32>::sse_encode(25, serializer);
                 <String>::sse_encode(field0, serializer);
+            }
+            crate::api::vtop::vtop_errors::VtopError::LeaveTooLong(field0) => {
+                <i32>::sse_encode(26, serializer);
+                <u32>::sse_encode(field0, serializer);
             }
             _ => {
                 unimplemented!("");
