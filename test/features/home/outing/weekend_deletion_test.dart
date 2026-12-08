@@ -90,11 +90,11 @@ void main() {
         ref.listen(weekendOutingDeletionProvider, (_, _) {});
         ref.listen(weekendOutingReportsViewModelProvider, (_, _) {});
 
-        final deleted = await ref
+        final outcome = await ref
             .read(weekendOutingDeletionProvider.notifier)
             .delete(bookingId: 'W26107149887');
 
-        expect(deleted, isTrue);
+        expect(outcome.deleted, isTrue);
         expect(repository.calls, [
           'delete weekend W26107149887',
           'weekend reports',
@@ -130,7 +130,7 @@ void main() {
         await Future<void>.delayed(Duration.zero);
         repository.deleteGate!.complete();
 
-        expect(await deleting, isTrue);
+        expect((await deleting).deleted, isTrue);
         expect(repository.calls, ['delete weekend W1', 'weekend reports']);
       });
 
@@ -167,11 +167,14 @@ void main() {
             Failure('VTOP did not accept the request.'),
           );
 
-          final deleted = await ref
+          final outcome = await ref
               .read(weekendOutingDeletionProvider.notifier)
               .delete(bookingId: 'W1');
 
-          expect(deleted, isFalse);
+          expect(outcome, (
+            deleted: false,
+            message: 'VTOP did not accept the request.',
+          ));
           expect(repository.calls, ['delete weekend W1']);
           expect(
             ref.read(weekendOutingDeletionProvider)?.error,
@@ -241,6 +244,34 @@ void main() {
 
         expect(repository.calls.first, 'delete weekend W26107149887');
         expect(find.text('Delete request'), findsNothing, reason: 'closed');
+      });
+
+      // Reading the sheet's ref after the delete threw once the student had
+      // closed the sheet, since the ref went with it.
+      testWidgets('closing the sheet mid-delete is not an error', (
+        tester,
+      ) async {
+        await open(tester, outing(canDelete: true));
+        repository.deleteGate = Completer<void>();
+
+        await tester.ensureVisible(find.text('Delete request'));
+        await tester.tap(find.text('Delete request'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Delete'));
+        // The spinner never settles while the delete is held open.
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+
+        Navigator.of(tester.element(find.text('Deleting...'))).pop();
+        await tester.pumpAndSettle();
+        repository.deleteGate!.complete();
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(repository.calls, [
+          'delete weekend W26107149887',
+          'weekend reports',
+        ]);
       });
     },
     skip: objectBoxAvailable ? false : objectBoxMissingReason,

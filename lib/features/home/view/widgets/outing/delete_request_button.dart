@@ -3,10 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vit_ap_student_app/core/common/widget/loader.dart';
 import 'package:vit_ap_student_app/core/common/widget/styled_sheet.dart';
 import 'package:vit_ap_student_app/core/utils/show_snackbar.dart';
-
-/// What came of asking VTOP to withdraw a request: whether it let go, and the
-/// message to show either way.
-typedef DeleteOutcome = ({bool deleted, String message});
+import 'package:vit_ap_student_app/features/home/model/delete_outcome.dart';
 
 /// Withdraws an outing request VTOP still lets go of, after a confirmation.
 ///

@@ -304,20 +304,9 @@ class _DeleteWeekendOutingButton extends ConsumerWidget {
           (value) => value?.isLoading == true,
         ),
       ),
-      onDelete: () async {
-        final bool deleted = await ref
-            .read(weekendOutingDeletionProvider.notifier)
-            .delete(bookingId: outing.bookingId);
-        final AsyncValue<String>? result = ref.read(
-          weekendOutingDeletionProvider,
-        );
-        return (
-          deleted: deleted,
-          message: deleted
-              ? result?.value ?? 'Request deleted.'
-              : result?.error?.toString() ?? 'Could not delete the request.',
-        );
-      },
+      onDelete: () => ref
+          .read(weekendOutingDeletionProvider.notifier)
+          .delete(bookingId: outing.bookingId),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vit_ap_student_app/core/providers/current_user.dart';
+import 'package:vit_ap_student_app/features/home/model/delete_outcome.dart';
 import 'package:vit_ap_student_app/features/home/model/leave_kind.dart';
 import 'package:vit_ap_student_app/features/home/repository/outing_remote_repository.dart';
 import 'package:vit_ap_student_app/features/home/viewmodel/outing_reports_viewmodel.dart';
@@ -92,17 +93,20 @@ class LeaveDeletion extends _$LeaveDeletion {
     return null;
   }
 
-  /// Returns `true` once VTOP has let go of the request, after asking the
-  /// history to refetch so the row disappears.
+  /// Reports whether VTOP let go of the request, and once it has, asks the
+  /// history to refetch first so the row disappears.
   ///
   /// Holds the provider alive until it is done. The detail sheet is its only
   /// listener, and a student who closes the sheet mid-delete would otherwise
   /// dispose it before VTOP answers, losing the refetch of a request that was
   /// already withdrawn.
-  Future<bool> delete({required String leaveId}) async {
+  ///
+  /// The outcome carries its own message because the sheet may be gone by
+  /// the time this returns, and its ref with it.
+  Future<DeleteOutcome> delete({required String leaveId}) async {
     final keepAlive = ref.keepAlive();
     try {
-      return await _delete(leaveId);
+      return _outcomeOf(await _delete(leaveId), state);
     } finally {
       keepAlive.close();
     }
@@ -226,13 +230,13 @@ class WeekendOutingDeletion extends _$WeekendOutingDeletion {
     return null;
   }
 
-  /// Returns `true` once VTOP has let go of the request, after asking the
-  /// history to refetch so the row disappears. Holds the provider alive until
-  /// then, as [LeaveDeletion.delete] does.
-  Future<bool> delete({required String bookingId}) async {
+  /// Reports whether VTOP let go of the request, refetching the history first
+  /// once it has. Holds the provider alive until then and carries its own
+  /// message, as [LeaveDeletion.delete] does.
+  Future<DeleteOutcome> delete({required String bookingId}) async {
     final keepAlive = ref.keepAlive();
     try {
-      return await _delete(bookingId);
+      return _outcomeOf(await _delete(bookingId), state);
     } finally {
       keepAlive.close();
     }
@@ -273,3 +277,10 @@ class WeekendOutingDeletion extends _$WeekendOutingDeletion {
     }
   }
 }
+
+DeleteOutcome _outcomeOf(bool deleted, AsyncValue<String>? state) => (
+  deleted: deleted,
+  message: deleted
+      ? state?.value ?? 'Request deleted.'
+      : state?.error?.toString() ?? 'Could not delete the request.',
+);

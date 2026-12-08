@@ -202,11 +202,11 @@ void main() {
         ref.listen(leaveDeletionProvider(LeaveKind.vacation), (_, _) {});
         ref.listen(vacationReportsViewModelProvider, (_, _) {});
 
-        final deleted = await ref
+        final outcome = await ref
             .read(leaveDeletionProvider(LeaveKind.vacation).notifier)
             .delete(leaveId: 'L26105761074');
 
-        expect(deleted, isTrue);
+        expect(outcome.deleted, isTrue);
         expect(repository.calls, [
           'delete vacation L26105761074',
           'vacation reports',
@@ -260,7 +260,7 @@ void main() {
         await Future<void>.delayed(Duration.zero);
         repository.deleteGate!.complete();
 
-        expect(await deleting, isTrue);
+        expect((await deleting).deleted, isTrue);
         expect(repository.calls, ['delete vacation L1', 'vacation reports']);
       });
 
@@ -301,11 +301,14 @@ void main() {
             Failure('VTOP did not accept the request.'),
           );
 
-          final deleted = await ref
+          final outcome = await ref
               .read(leaveDeletionProvider(LeaveKind.vacation).notifier)
               .delete(leaveId: 'L1');
 
-          expect(deleted, isFalse);
+          expect(outcome, (
+            deleted: false,
+            message: 'VTOP did not accept the request.',
+          ));
           expect(repository.calls, ['delete vacation L1']);
           expect(
             ref.read(leaveDeletionProvider(LeaveKind.vacation))?.error,

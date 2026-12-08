@@ -303,18 +303,8 @@ class _DeleteRequestButton extends ConsumerWidget {
       isDeleting: ref.watch(
         provider.select((value) => value?.isLoading == true),
       ),
-      onDelete: () async {
-        final bool deleted = await ref
-            .read(provider.notifier)
-            .delete(leaveId: outing.leaveId);
-        final AsyncValue<String>? result = ref.read(provider);
-        return (
-          deleted: deleted,
-          message: deleted
-              ? result?.value ?? 'Request deleted.'
-              : result?.error?.toString() ?? 'Could not delete the request.',
-        );
-      },
+      onDelete: () =>
+          ref.read(provider.notifier).delete(leaveId: outing.leaveId),
     );
   }
 }
