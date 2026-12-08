@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vit_ap_student_app/core/common/widget/loader.dart';
-import 'package:vit_ap_student_app/core/common/widget/styled_sheet.dart';
 import 'package:vit_ap_student_app/core/utils/show_snackbar.dart';
 import 'package:vit_ap_student_app/features/home/model/general_outing_report.dart';
 import 'package:vit_ap_student_app/features/home/model/leave_kind.dart';
+import 'package:vit_ap_student_app/features/home/view/widgets/outing/delete_request_button.dart';
 import 'package:vit_ap_student_app/features/home/viewmodel/outing_submission_viewmodel.dart';
 import 'package:vit_ap_student_app/features/home/viewmodel/pdf_download_viewmodel.dart';
 
@@ -282,80 +282,39 @@ class _GeneralOutingDetailBottomSheetContent extends ConsumerWidget {
   }
 }
 
-/// Withdraws a request VTOP still lets go of, after a confirmation.
-///
-/// VTOP offers this only until the mentor acts, and refuses a new request
-/// while an earlier one is still waiting for them, so this is also how a
-/// student gets unstuck after applying with the wrong dates.
+/// The general outing and vacation side of [DeleteRequestButton].
 class _DeleteRequestButton extends ConsumerWidget {
   const _DeleteRequestButton({required this.outing, required this.kind});
 
   final GeneralOutingReport outing;
   final LeaveKind kind;
 
-  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = leaveDeletionProvider(kind);
     final String place = outing.placeOfVisit.isEmpty
         ? ''
         : ' to ${outing.placeOfVisit}';
-    final bool confirmed = await StyledSheet.show(
-      context,
-      icon: Iconsax.trash,
-      title: 'Delete this request?',
-      message:
+
+    return DeleteRequestButton(
+      description:
           '${kind.label}$place, ${formatOutingDate(outing.fromDate)} to '
-          '${formatOutingDate(outing.toDate)}, will be withdrawn on VTOP. '
-          'This cannot be undone.',
-      confirmLabel: 'Delete',
-      destructive: true,
-    );
-    if (!confirmed || !context.mounted) return;
-
-    final provider = leaveDeletionProvider(kind);
-    final bool deleted = await ref
-        .read(provider.notifier)
-        .delete(leaveId: outing.leaveId);
-    if (!context.mounted) return;
-
-    final AsyncValue<String>? result = ref.read(provider);
-    if (deleted) {
-      showSnackBar(
-        context,
-        result?.value ?? 'Request deleted.',
-        SnackBarType.success,
-      );
-      Navigator.of(context).pop();
-    } else {
-      showSnackBar(
-        context,
-        result?.error?.toString() ?? 'Could not delete the request.',
-        SnackBarType.error,
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final ColorScheme cs = Theme.of(context).colorScheme;
-    final bool isDeleting = ref.watch(
-      leaveDeletionProvider(kind).select((value) => value?.isLoading == true),
-    );
-
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.all(16),
-          foregroundColor: cs.error,
-          side: BorderSide(color: cs.error, width: 1.5),
-          shape: const StadiumBorder(),
-          textStyle: Theme.of(context).textTheme.titleMedium,
-        ),
-        onPressed: isDeleting ? null : () => _delete(context, ref),
-        icon: isDeleting
-            ? const SizedBox.square(dimension: 18, child: Loader())
-            : const Icon(Iconsax.trash),
-        label: Text(isDeleting ? 'Deleting...' : 'Delete request'),
+          '${formatOutingDate(outing.toDate)}',
+      isDeleting: ref.watch(
+        provider.select((value) => value?.isLoading == true),
       ),
+      onDelete: () async {
+        final bool deleted = await ref
+            .read(provider.notifier)
+            .delete(leaveId: outing.leaveId);
+        final AsyncValue<String>? result = ref.read(provider);
+        return (
+          deleted: deleted,
+          message: deleted
+              ? result?.value ?? 'Request deleted.'
+              : result?.error?.toString() ?? 'Could not delete the request.',
+        );
+      },
     );
   }
 }
