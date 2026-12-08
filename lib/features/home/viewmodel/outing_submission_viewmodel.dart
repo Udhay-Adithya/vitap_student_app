@@ -206,8 +206,36 @@ class WeekendOutingSubmission extends _$WeekendOutingSubmission {
       Right(value: final response) => AsyncValue.data(response),
     };
   }
+}
 
-  Future<void> deleteWeekendOuting({required String bookingId}) async {
+/// Withdraws a weekend outing VTOP still lets go of.
+///
+/// Kept apart from [WeekendOutingSubmission] for the same reason
+/// [LeaveDeletion] is kept apart from [LeaveSubmission]: the weekend tab
+/// treats any result there as an outing just applied.
+@riverpod
+class WeekendOutingDeletion extends _$WeekendOutingDeletion {
+  late OutingRemoteRepository _outingRemoteRepository;
+
+  @override
+  AsyncValue<String>? build() {
+    _outingRemoteRepository = ref.watch(outingRemoteRepositoryProvider);
+    return null;
+  }
+
+  /// Returns `true` once VTOP has let go of the request, after asking the
+  /// history to refetch so the row disappears. Holds the provider alive until
+  /// then, as [LeaveDeletion.delete] does.
+  Future<bool> delete({required String bookingId}) async {
+    final keepAlive = ref.keepAlive();
+    try {
+      return await _delete(bookingId);
+    } finally {
+      keepAlive.close();
+    }
+  }
+
+  Future<bool> _delete(String bookingId) async {
     state = const AsyncValue.loading();
 
     final credentials = await ref
@@ -219,7 +247,7 @@ class WeekendOutingSubmission extends _$WeekendOutingSubmission {
         'User credentials not found. Please login again.',
         StackTrace.current,
       );
-      return;
+      return false;
     }
 
     final res = await _outingRemoteRepository.deleteWeekendOuting(
@@ -228,12 +256,16 @@ class WeekendOutingSubmission extends _$WeekendOutingSubmission {
       bookingId: bookingId,
     );
 
-    state = switch (res) {
-      Left(value: final failure) => AsyncValue.error(
-        failure.message,
-        StackTrace.current,
-      ),
-      Right(value: final response) => AsyncValue.data(response),
-    };
+    switch (res) {
+      case Left(value: final failure):
+        state = AsyncValue.error(failure.message, StackTrace.current);
+        return false;
+      case Right(value: final response):
+        state = AsyncValue.data(response);
+        await ref
+            .read(weekendOutingReportsViewModelProvider.notifier)
+            .fetchWeekendOutingReports(silentRefresh: true);
+        return true;
+    }
   }
 }

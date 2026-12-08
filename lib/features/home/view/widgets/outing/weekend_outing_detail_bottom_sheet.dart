@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:intl/intl.dart';
 import 'package:vit_ap_student_app/core/common/widget/loader.dart';
 import 'package:vit_ap_student_app/core/utils/show_snackbar.dart';
 import 'package:vit_ap_student_app/features/home/model/weekend_outing_report.dart';
+import 'package:vit_ap_student_app/features/home/view/widgets/outing/delete_request_button.dart';
+import 'package:vit_ap_student_app/features/home/viewmodel/outing_submission_viewmodel.dart';
 import 'package:vit_ap_student_app/features/home/viewmodel/pdf_download_viewmodel.dart';
 
 import 'utils.dart';
@@ -269,9 +272,52 @@ class _WeekendOutingDetailBottomSheetContent extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
             ],
+            if (outing.canDelete && outing.bookingId.isNotEmpty) ...[
+              _DeleteWeekendOutingButton(outing: outing),
+              const SizedBox(height: 16),
+            ],
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The weekend side of [DeleteRequestButton].
+class _DeleteWeekendOutingButton extends ConsumerWidget {
+  const _DeleteWeekendOutingButton({required this.outing});
+
+  final WeekendOutingReport outing;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String place = outing.placeOfVisit.isEmpty
+        ? ''
+        : ' to ${outing.placeOfVisit}';
+
+    return DeleteRequestButton(
+      description:
+          'Weekend outing$place on '
+          '${DateFormat('MMM d, yyyy').format(outing.date)}',
+      isDeleting: ref.watch(
+        weekendOutingDeletionProvider.select(
+          (value) => value?.isLoading == true,
+        ),
+      ),
+      onDelete: () async {
+        final bool deleted = await ref
+            .read(weekendOutingDeletionProvider.notifier)
+            .delete(bookingId: outing.bookingId);
+        final AsyncValue<String>? result = ref.read(
+          weekendOutingDeletionProvider,
+        );
+        return (
+          deleted: deleted,
+          message: deleted
+              ? result?.value ?? 'Request deleted.'
+              : result?.error?.toString() ?? 'Could not delete the request.',
+        );
+      },
     );
   }
 }
