@@ -22,7 +22,7 @@ class DigitalAssignmentPage extends ConsumerStatefulWidget {
 }
 
 class _DigitalAssignmentPageState extends ConsumerState<DigitalAssignmentPage>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   DateTime? lastSynced;
   TabController? _tabController;
   List<String> _courseCategories = [];
