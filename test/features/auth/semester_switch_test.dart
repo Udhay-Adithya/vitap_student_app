@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:objectbox/objectbox.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vit_ap_student_app/core/error/failure.dart';
 import 'package:vit_ap_student_app/core/models/attendance.dart';
 import 'package:vit_ap_student_app/core/models/capstone_attendance.dart';
@@ -40,6 +43,7 @@ class _FakeAccountRepository extends Fake implements AccountRemoteRepository {
   int syncCalls = 0;
   String? lastSemSubId;
   Either<Failure, User> Function(String semSubId)? respond;
+  Future<Either<Failure, User>>? pending;
 
   @override
   Future<Either<Failure, User>> syncUser({
@@ -49,6 +53,7 @@ class _FakeAccountRepository extends Fake implements AccountRemoteRepository {
   }) async {
     syncCalls++;
     lastSemSubId = semSubId;
+    if (pending != null) return pending!;
     return respond?.call(semSubId) ?? Right(newUser());
   }
 }
@@ -185,6 +190,34 @@ void main() {
         expect(selected.fold((_) => null, (semester) => semester?.id), 'OLD');
 
         expect(deps.store.count<Attendance>(), 1);
+      });
+
+      /// The bug this locks down: a switch that started before a logout used
+      /// to finish by rewriting the cleared credentials and recreating the
+      /// signed-out student's graph. An abandoned switch must write nothing.
+      test('a switch that finishes after logout is discarded', () async {
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        final ref = harness();
+        await seedOldSemester(ref, _userWith('OLD'));
+
+        final response = Completer<Either<Failure, User>>();
+        account.pending = response.future;
+
+        final switching = ref
+            .read(semesterViewModelProvider.notifier)
+            .selectForSwitch(_newSemester);
+        await pumpEventQueue();
+
+        await ref.read(currentUserProvider.notifier).logout();
+        expect(deps.secureStorage.saved, isNull);
+
+        response.complete(Right(_userWith('NEW')));
+        final outcome = await switching;
+
+        expect(outcome, isA<SemesterSwitchAbandoned>());
+        expect(ref.read(currentUserProvider), isNull);
+        expect(deps.secureStorage.saved, isNull);
+        expect(deps.store.count<Attendance>(), 0);
       });
 
       /// Tapping the semester already in use must not fetch (which can demand

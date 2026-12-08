@@ -60,7 +60,7 @@ final class CurrentUserNotifierProvider
 }
 
 String _$currentUserNotifierHash() =>
-    r'f9fbec34dd944ccd6af777e67cc1b8a9827e1bd3';
+    r'a9b506cda91caa091b8b6ab09def6816b004b71f';
 
 /// The signed-in student, or null when nobody is.
 ///

@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vit_ap_student_app/core/providers/current_user.dart';
+import 'package:vit_ap_student_app/core/providers/session_generation.dart';
 import 'package:vit_ap_student_app/features/account/repository/account_remote_repository.dart';
 import 'package:vit_ap_student_app/features/auth/model/semester_switch.dart';
 import 'package:vit_ap_student_app/features/auth/repository/auth_local_repository.dart';
@@ -126,6 +127,9 @@ class SemesterViewModel extends _$SemesterViewModel {
     final userNotifier = ref.read(currentUserProvider.notifier);
     final accountRepository = _accountRemoteRepository;
     final localRepository = _authLocalRepository;
+    // The session this switch belongs to. Logout, another account or a newer
+    // switch advances it, and this result must then be dropped.
+    final startedAt = ref.read(sessionGenerationProvider);
 
     try {
       final credentials = await userNotifier.getSavedCredentials();
@@ -135,9 +139,13 @@ class SemesterViewModel extends _$SemesterViewModel {
         );
       }
 
-      return await switchSemester(
+      final outcome = await switchSemester(
         semester: semester,
         credentials: credentials,
+        isCurrent: () => isCurrentSessionGeneration(
+          startedAt,
+          ref.read(sessionGenerationProvider),
+        ),
         fetch: (semSubId) => accountRepository.syncUser(
           registrationNumber: credentials.registrationNumber,
           password: credentials.password,
@@ -168,6 +176,13 @@ class SemesterViewModel extends _$SemesterViewModel {
           }
         },
       );
+
+      if (outcome is SemesterSwitchSucceeded) {
+        // The graph and credential now describe a different semester. Results
+        // captured before this point must not write over them.
+        ref.read(sessionGenerationProvider.notifier).advance();
+      }
+      return outcome;
     } finally {
       link.close();
     }

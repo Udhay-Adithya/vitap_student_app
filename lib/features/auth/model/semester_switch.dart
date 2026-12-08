@@ -23,6 +23,12 @@ final class SemesterSwitchFailed extends SemesterSwitchOutcome {
   final String message;
 }
 
+/// The session changed while the switch was fetching (a logout or another
+/// account), so its result was discarded instead of written.
+final class SemesterSwitchAbandoned extends SemesterSwitchOutcome {
+  const SemesterSwitchAbandoned();
+}
+
 /// The new data was fetched and committed for [semesterId].
 final class SemesterSwitchSucceeded extends SemesterSwitchOutcome {
   const SemesterSwitchSucceeded({required this.semesterId, required this.user});
@@ -55,10 +61,13 @@ Future<SemesterSwitchOutcome> switchSemester({
   required SemesterFetcher fetch,
   required SemesterCommitter commit,
   required SemesterRollback rollback,
+  bool Function()? isCurrent,
 }) async {
   if (semester.id == credentials.semSubId) {
     return const SemesterSwitchUnchanged();
   }
+
+  final stillCurrent = isCurrent ?? () => true;
 
   final Either<Failure, User> fetched;
   try {
@@ -72,10 +81,11 @@ Future<SemesterSwitchOutcome> switchSemester({
       return SemesterSwitchFailed(failure.message);
 
     case Right(value: final user):
+      if (!stillCurrent()) return const SemesterSwitchAbandoned();
       try {
         await commit(credentials.copyWith(semSubId: semester.id), user);
       } catch (_) {
-        await _rollback(rollback, credentials);
+        if (stillCurrent()) await _rollback(rollback, credentials);
         return const SemesterSwitchFailed(
           'Could not save the new semester. Please try again.',
         );

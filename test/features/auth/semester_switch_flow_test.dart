@@ -75,6 +75,25 @@ void main() {
       expect(outcome, isA<SemesterSwitchUnchanged>());
     });
 
+    /// The bug this locks down: a logout during the fetch used to let the
+    /// switch commit onto the cleared session. Once the session generation
+    /// has moved, neither the commit nor a rollback may run.
+    test(
+      'discards the result when the session changed during the fetch',
+      () async {
+        final outcome = await switchSemester(
+          semester: _newSemester,
+          credentials: _credentials(),
+          isCurrent: () => false,
+          fetch: (_) async => Right(newUser()),
+          commit: (_, _) async => fail('a stale switch must not commit'),
+          rollback: (_) async => fail('a stale switch must not roll back'),
+        );
+
+        expect(outcome, isA<SemesterSwitchAbandoned>());
+      },
+    );
+
     /// A write that fails after the fetch must put the old id back, or the
     /// stored semester and the data on screen disagree again.
     test('rolls back the semester when the commit fails', () async {
