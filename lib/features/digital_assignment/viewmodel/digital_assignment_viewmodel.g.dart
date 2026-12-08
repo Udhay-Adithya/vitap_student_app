@@ -48,7 +48,7 @@ final class DigitalAssignmentViewModelProvider
 }
 
 String _$digitalAssignmentViewModelHash() =>
-    r'e96b82104ee8fb3f3bde48bb885c63c63f01d32d';
+    r'76903e7320a1762fe96081a33defd2a1e13f0f50';
 
 abstract class _$DigitalAssignmentViewModel
     extends $Notifier<AsyncValue<List<DigitalAssignment>>?> {

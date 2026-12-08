@@ -5,6 +5,7 @@ import 'package:timeago/timeago.dart' as timeago;
 import 'package:vit_ap_student_app/core/common/widget/empty_content_view.dart';
 import 'package:vit_ap_student_app/core/common/widget/loader.dart';
 import 'package:vit_ap_student_app/core/constants/analytics_constants.dart';
+import 'package:vit_ap_student_app/core/providers/session_generation.dart';
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
 import 'package:vit_ap_student_app/features/auth/view/widgets/semester_switch_button.dart';
 import 'package:vit_ap_student_app/features/digital_assignment/model/digital_assignment_model.dart';
@@ -67,6 +68,20 @@ class _DigitalAssignmentPageState extends ConsumerState<DigitalAssignmentPage>
         assignments.map((a) => a.courseType).toList(),
       );
 
+  /// Drops everything that described the previous semester.
+  ///
+  /// The new list arrives from its own fetch, so the old tabs would otherwise
+  /// stay on screen while it loads and survive a semester with no assignments.
+  void _resetForNewSession() {
+    final TabController? previous = _tabController;
+    setState(() {
+      lastSynced = null;
+      _courseCategories = [];
+      _tabController = null;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => previous?.dispose());
+  }
+
   Future<void> _refreshData({bool silentRefresh = false}) async {
     ref.read(analyticsServiceProvider).logEvent(
       AnalyticsEvents.refreshInitiated,
@@ -75,13 +90,6 @@ class _DigitalAssignmentPageState extends ConsumerState<DigitalAssignmentPage>
     await ref
         .read(digitalAssignmentViewModelProvider.notifier)
         .refreshDigitalAssignments(silentRefresh: silentRefresh);
-    // Only stamp "last synced" when the refresh actually succeeded.
-    final state = ref.read(digitalAssignmentViewModelProvider);
-    if (state != null && !state.hasError) {
-      setState(() {
-        lastSynced = DateTime.now();
-      });
-    }
   }
 
   @override
@@ -92,7 +100,22 @@ class _DigitalAssignmentPageState extends ConsumerState<DigitalAssignmentPage>
     // Failures surface in the body, which persists and explains, rather than
     // also as a snackbar that disappears — the page used to do both.
     ref.listen(digitalAssignmentViewModelProvider, (_, next) {
-      next?.whenOrNull(data: (data) => _syncTabs(_categoriesOf(data)));
+      next?.whenOrNull(
+        data: (data) {
+          _syncTabs(_categoriesOf(data));
+          // A data state only follows a completed fetch, including the one the
+          // view model starts after a switch.
+          setState(() => lastSynced = DateTime.now());
+        },
+      );
+    });
+
+    // Assignments belong to one semester. On a switch the view model fetches
+    // the new semester's list; this drops the old tabs and sync stamp so none
+    // of the previous semester is still on screen while that happens.
+    ref.listen(sessionGenerationProvider, (previous, next) {
+      if (previous == next) return;
+      _resetForNewSession();
     });
 
     return Scaffold(
