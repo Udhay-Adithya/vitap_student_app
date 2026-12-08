@@ -299,6 +299,25 @@ void main() {
         expect(deps.secureStorage.saved?.semSubId, 'NEWER');
       });
 
+      /// Replacing the cached list used to recreate every row unselected, so
+      /// merely checking for new semesters forgot the one in use.
+      test('checking for new semesters keeps the selected one', () async {
+        final local = harness().read(authLocalRepositoryProvider);
+        await local.saveSemesters(const [
+          SemesterInfo(id: 'REMOTE', name: 'Winter Semester 2026-27'),
+          SemesterInfo(id: 'OTHER', name: 'Fall Semester 2026-27'),
+        ]);
+        await local.setSelectedSemester('REMOTE');
+
+        await local.saveSemesters(const [
+          SemesterInfo(id: 'REMOTE', name: 'Winter Semester 2026-27'),
+          SemesterInfo(id: 'NEWEST', name: 'Summer Semester 2027'),
+        ]);
+
+        final selected = await local.getSelectedSemester();
+        expect(selected.fold((_) => null, (s) => s?.id), 'REMOTE');
+      });
+
       /// With nothing stored the picker has to fetch once, from the explicit
       /// tap that opened it. The result is cached for the next open.
       test('fetches once when nothing is stored', () async {
