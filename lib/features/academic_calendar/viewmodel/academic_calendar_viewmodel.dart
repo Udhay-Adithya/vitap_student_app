@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vit_ap_student_app/core/models/academic_calendar.dart';
 import 'package:vit_ap_student_app/core/models/credentials.dart';
 import 'package:vit_ap_student_app/core/providers/current_user.dart';
+import 'package:vit_ap_student_app/core/providers/session_generation.dart';
 import 'package:vit_ap_student_app/features/academic_calendar/repository/academic_calendar_repository.dart';
 
 part 'academic_calendar_viewmodel.g.dart';
@@ -22,6 +23,7 @@ class AcademicCalendarViewModel extends _$AcademicCalendarViewModel {
   }
 
   Future<void> refreshCalendar() async {
+    final generation = ref.read(sessionGenerationProvider);
     final userNotifier = ref.read(currentUserProvider.notifier);
     final Credentials? credentials = await userNotifier.getSavedCredentials();
     if (credentials == null) {
@@ -39,6 +41,17 @@ class AcademicCalendarViewModel extends _$AcademicCalendarViewModel {
       password: credentials.password,
       semSubId: credentials.semSubId,
     );
+
+    // A switch or logout while this was fetching means the result belongs to
+    // a semester that is no longer on screen. Show what is stored for the
+    // current one instead.
+    if (!isCurrentSessionGeneration(
+      generation,
+      ref.read(sessionGenerationProvider),
+    )) {
+      await loadCached();
+      return;
+    }
 
     if (res case Left(value: final failure)) {
       state = AsyncValue.error(failure.message, StackTrace.current);

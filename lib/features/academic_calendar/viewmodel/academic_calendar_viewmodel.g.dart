@@ -48,7 +48,7 @@ final class AcademicCalendarViewModelProvider
 }
 
 String _$academicCalendarViewModelHash() =>
-    r'ac552e8210d025d8b14a3f9b726812a9f2f0a5fc';
+    r'a1fcd18d2e79cf17f865d42b5fb0035cc52e1d8c';
 
 abstract class _$AcademicCalendarViewModel
     extends $Notifier<AsyncValue<AcademicCalendar?>> {
