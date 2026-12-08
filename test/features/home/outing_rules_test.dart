@@ -395,6 +395,20 @@ void main() {
       );
     });
 
+    // The note used to say any pending request blocks the next one. Seen live,
+    // a vacation was accepted while a general outing still waited for the
+    // mentor, so the line belongs to general outings only.
+    test('says only a general outing waits on the pending request', () {
+      expect(
+        leaveRules(LeaveKind.general).join(' '),
+        contains('still waits for your mentor'),
+      );
+      expect(
+        leaveRules(LeaveKind.vacation).join(' '),
+        isNot(contains('mentor')),
+      );
+    });
+
     test('gives the departure and return windows', () {
       for (final LeaveKind kind in LeaveKind.values) {
         expect(

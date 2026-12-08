@@ -59,8 +59,12 @@ List<String> leaveRules(LeaveKind kind) => <String>[
       '${formatOutingClock(outingWindowEnd)}, and return between '
       '${formatOutingClock(outingWindowStart)} and '
       '${formatOutingClock(outingReturnWindowEnd)}.',
-  'VTOP turns down a new request while your last one still waits for your '
-      'mentor.',
+  // Seen live: a general outing is refused while a general outing or a
+  // vacation waits for the mentor, but a vacation is accepted while a general
+  // outing waits.
+  if (kind == LeaveKind.general)
+    'VTOP turns down a general outing while an earlier general outing or '
+        'vacation still waits for your mentor.',
 ];
 
 /// Weekend outings run on Sundays and Mondays only.
