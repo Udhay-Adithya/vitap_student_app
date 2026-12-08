@@ -19,8 +19,12 @@ Future<ProviderContainer> initDependencies() async {
 
   await RustLib.init();
 
-  // Dotenv
-  await dotenv.load(fileName: '.env');
+  if (kDebugMode && BuildKeys.missing.isNotEmpty) {
+    debugPrint(
+      'Built without ${BuildKeys.missing.join(', ')}. '
+      'Run with --dart-define-from-file=.env.',
+    );
+  }
 
   await container.read(homeWidgetServiceProvider).initialize();
 

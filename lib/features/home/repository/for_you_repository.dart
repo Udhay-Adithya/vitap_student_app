@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:developer';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:http/http.dart' as http;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vit_ap_student_app/core/constants/build_keys.dart';
 import 'package:vit_ap_student_app/core/constants/server_constants.dart';
 import 'package:vit_ap_student_app/core/error/failure.dart';
 import 'package:vit_ap_student_app/core/providers/http_client.dart';
@@ -36,10 +36,10 @@ class ForYouRepository {
 
   ForYouRepository(this._client);
 
-  Map<String, String> get _headers {
-    final apiKey = dotenv.env['FOR_YOU_API_KEY'] ?? '';
-    return {'X-API-Key': apiKey, 'Content-Type': 'application/json'};
-  }
+  Map<String, String> get _headers => {
+    'X-API-Key': BuildKeys.forYouApiKey,
+    'Content-Type': 'application/json',
+  };
 
   /// Every approved, active item, newest first.
   ///

@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vit_ap_student_app/core/common/widget/app_feedback.dart';
 import 'package:vit_ap_student_app/core/common/widget/bottom_navigation_bar.dart';
+import 'package:vit_ap_student_app/core/constants/build_keys.dart';
 import 'package:vit_ap_student_app/core/observers/analytics_route_observer.dart';
 import 'package:vit_ap_student_app/core/providers/current_user.dart';
 import 'package:vit_ap_student_app/core/providers/schedule_home_widget_notifier.dart';
@@ -116,7 +116,7 @@ class _MyAppState extends ConsumerState<MyApp> {
 
     return Wiredash(
       projectId: 'vit-ap-student-app-uh1uuvl',
-      secret: dotenv.env['WIREDASH_SECRET_KEY']!,
+      secret: BuildKeys.wiredashSecret,
       theme: appWiredashTheme(themeMode.colorScheme),
       options: const WiredashOptionsData(
         localizationDelegate: AppWiredashLocalizationsDelegate(),
