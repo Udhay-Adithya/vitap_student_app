@@ -30,11 +30,6 @@ jobs:
           channel: stable
           cache: true
 
-      # `.env` is declared as an asset, so the bundle can't build without one.
-      # Tests never read it; the placeholder values are enough.
-      - name: Provide placeholder .env
-        run: cp .env.example .env
-
       # The persistence tests open a real store and skip without this library.
       # See test/helpers/object_box_test_store.dart.
       - name: Install ObjectBox native library
