@@ -69,7 +69,7 @@ final class MarkDetailViewModelProvider
 }
 
 String _$markDetailViewModelHash() =>
-    r'31cbd056b164300ed34881e3cbafdd17dac86c64';
+    r'97295e9aa62750c7c00a159f7d39cc8e1b544930';
 
 /// Drives the class-statistics section of the mark detail page.
 ///

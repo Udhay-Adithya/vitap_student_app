@@ -42,7 +42,7 @@ final class TimetableViewModelProvider
 }
 
 String _$timetableViewModelHash() =>
-    r'2bbd6dca378696a1b2896b295a8a30de5136f5ce';
+    r'7a355e393758fc97a9b584d2b6569df2dd449228';
 
 abstract class _$TimetableViewModel extends $Notifier<AsyncValue<Timetable>?> {
   AsyncValue<Timetable>? build();

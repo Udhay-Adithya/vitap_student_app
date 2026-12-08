@@ -6,6 +6,7 @@ import 'package:vit_ap_student_app/core/models/credentials.dart';
 import 'package:vit_ap_student_app/core/models/mark.dart';
 import 'package:vit_ap_student_app/core/models/user.dart';
 import 'package:vit_ap_student_app/core/providers/current_user.dart';
+import 'package:vit_ap_student_app/core/providers/session_generation.dart';
 import 'package:vit_ap_student_app/features/grade_view/model/grade_view_detail.dart';
 import 'package:vit_ap_student_app/features/grade_view/repository/grade_view_remote_repository.dart';
 
@@ -47,6 +48,7 @@ class MarkDetailViewModel extends _$MarkDetailViewModel {
       return;
     }
 
+    final generation = ref.read(sessionGenerationProvider);
     state = const AsyncValue.loading();
 
     final User? user = ref.read(currentUserProvider);
@@ -66,6 +68,14 @@ class MarkDetailViewModel extends _$MarkDetailViewModel {
       semSubId: credentials.semSubId,
       courseId: mark.gradeCourseId!,
     );
+
+    if (!isCurrentSessionGeneration(
+      generation,
+      ref.read(sessionGenerationProvider),
+    )) {
+      state = null;
+      return;
+    }
 
     if (res case Left(value: final failure)) {
       state = AsyncValue.error(failure.message, StackTrace.current);

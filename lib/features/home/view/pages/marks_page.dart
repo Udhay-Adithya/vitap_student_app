@@ -11,6 +11,7 @@ import 'package:vit_ap_student_app/core/providers/current_user.dart';
 import 'package:vit_ap_student_app/core/providers/user_preferences_notifier.dart';
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
 import 'package:vit_ap_student_app/core/utils/show_snackbar.dart';
+import 'package:vit_ap_student_app/features/auth/view/widgets/semester_switch_button.dart';
 import 'package:vit_ap_student_app/features/home/view/pages/mark_detail_page.dart';
 import 'package:vit_ap_student_app/features/home/view/widgets/marks/dynamic_course_type_tab_bar.dart';
 import 'package:vit_ap_student_app/features/home/viewmodel/marks_viewmodel.dart';
@@ -23,7 +24,7 @@ class MarksPage extends ConsumerStatefulWidget {
 }
 
 class _MarksPageState extends ConsumerState<MarksPage>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   DateTime? lastSynced;
   TabController? _tabController;
   List<String> _courseCategories = [];
@@ -42,11 +43,19 @@ class _MarksPageState extends ConsumerState<MarksPage>
   }
 
   void _initTabController(List<String> categories) {
-    if (_courseCategories.length != categories.length ||
-        !_courseCategories.every((e) => categories.contains(e))) {
-      _tabController?.dispose();
-      _courseCategories = categories;
-      _tabController = TabController(length: categories.length, vsync: this);
+    if (_courseCategories.length == categories.length &&
+        _courseCategories.every(categories.contains)) {
+      return;
+    }
+
+    // A semester switch can change the categories while this page stays
+    // mounted. The TabBar from the last frame still listens to the old
+    // controller until this frame replaces it, so it is disposed afterwards.
+    final TabController? previous = _tabController;
+    _courseCategories = categories;
+    _tabController = TabController(length: categories.length, vsync: this);
+    if (previous != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
     }
   }
 
@@ -134,6 +143,7 @@ class _MarksPageState extends ConsumerState<MarksPage>
           ],
         ),
         actions: [
+          const SemesterSwitchButton(),
           IconButton(
             icon: Icon(
               Iconsax.refresh_copy,

@@ -28,11 +28,19 @@ class AuthLocalRepository {
   ) async {
     try {
       final timestamp = DateTime.now().millisecondsSinceEpoch;
+      // Replacing the list must not forget which semester is in use, or a
+      // plain "check for new semesters" would leave nothing selected.
+      final String? selectedId = _semesterBox
+          .getAll()
+          .where((s) => s.isSelected)
+          .map((s) => s.semesterId)
+          .firstOrNull;
       final semesterCaches = semesters
           .map(
             (semester) => SemesterCache(
               semesterId: semester.id,
               semesterName: semester.name,
+              isSelected: semester.id == selectedId,
               updatedAt: timestamp,
             ),
           )

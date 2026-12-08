@@ -5,6 +5,7 @@ import 'package:vit_ap_student_app/core/models/credentials.dart';
 import 'package:vit_ap_student_app/core/models/mark.dart';
 import 'package:vit_ap_student_app/core/models/user.dart';
 import 'package:vit_ap_student_app/core/providers/current_user.dart';
+import 'package:vit_ap_student_app/core/providers/session_generation.dart';
 import 'package:vit_ap_student_app/features/grade_view/model/grade_view_course.dart';
 import 'package:vit_ap_student_app/features/grade_view/repository/grade_view_remote_repository.dart';
 import 'package:vit_ap_student_app/features/home/repository/home_remote_repository.dart';
@@ -25,6 +26,12 @@ class MarksViewModel extends _$MarksViewModel {
   }
 
   Future<void> refreshMarks() async {
+    final generation = ref.read(sessionGenerationProvider);
+    bool stale() => !isCurrentSessionGeneration(
+      generation,
+      ref.read(sessionGenerationProvider),
+    );
+
     state = const AsyncValue.loading();
     final User? user = ref.read(currentUserProvider);
     final userNotifier = ref.read(currentUserProvider.notifier);
@@ -41,6 +48,11 @@ class MarksViewModel extends _$MarksViewModel {
       semSubId: credentials.semSubId,
     );
 
+    if (stale()) {
+      state = null;
+      return;
+    }
+
     if (res case Left(value: final failure)) {
       state = AsyncValue.error(failure.message, StackTrace.current);
     } else if (res case Right(value: final newMarks)) {
@@ -53,6 +65,10 @@ class MarksViewModel extends _$MarksViewModel {
         password: credentials.password,
         semSubId: credentials.semSubId,
       );
+      if (stale()) {
+        state = null;
+        return;
+      }
       gradeRes.match((_) => null, (courses) => _mergeGrades(newMarks, courses));
 
       state = AsyncValue.data(newMarks);

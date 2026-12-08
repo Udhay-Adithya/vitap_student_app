@@ -9,6 +9,7 @@ import 'package:vit_ap_student_app/core/models/timetable.dart';
 import 'package:vit_ap_student_app/core/providers/current_user.dart';
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
 import 'package:vit_ap_student_app/core/utils/show_snackbar.dart';
+import 'package:vit_ap_student_app/features/auth/view/widgets/semester_switch_button.dart';
 import 'package:vit_ap_student_app/features/timetable/view/widgets/schedule_list.dart';
 import 'package:vit_ap_student_app/features/timetable/viewmodel/timetable_viewmodel.dart';
 
@@ -113,6 +114,7 @@ class _TimetablePageState extends ConsumerState<TimetablePage>
                       expandedHeight: 75,
                       centerTitle: false,
                       actions: [
+                        const SemesterSwitchButton(),
                         IconButton(
                           icon: Icon(
                             Iconsax.refresh_copy,

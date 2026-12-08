@@ -45,7 +45,7 @@ final class AttendanceViewModeProvider
 }
 
 String _$attendanceViewModeHash() =>
-    r'136db91660a7f9af69825e4386adaf271726d8f5';
+    r'3945fb60834f6d5d7030f36e4dbf7210e53c719e';
 
 abstract class _$AttendanceViewMode
     extends $Notifier<AsyncValue<List<Attendance>>?> {
