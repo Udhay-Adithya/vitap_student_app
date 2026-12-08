@@ -44,6 +44,7 @@ class _FakeAccountRepository extends Fake implements AccountRemoteRepository {
   String? lastSemSubId;
   Either<Failure, User> Function(String semSubId)? respond;
   Future<Either<Failure, User>>? pending;
+  final Map<String, Future<Either<Failure, User>>> pendingFor = {};
 
   @override
   Future<Either<Failure, User>> syncUser({
@@ -53,6 +54,7 @@ class _FakeAccountRepository extends Fake implements AccountRemoteRepository {
   }) async {
     syncCalls++;
     lastSemSubId = semSubId;
+    if (pendingFor[semSubId] case final future?) return future;
     if (pending != null) return pending!;
     return respond?.call(semSubId) ?? Right(newUser());
   }
@@ -275,6 +277,26 @@ void main() {
         expect(ref.read(semesterViewModelProvider)?.value?.map((s) => s.id), [
           'REMOTE',
         ]);
+      });
+
+      /// Two picks in flight: whichever commits first wins, and the other one,
+      /// started against the same generation, must not write over it.
+      test('an older switch landing after a newer one is dropped', () async {
+        final ref = harness();
+        await seedOldSemester(ref, _userWith('OLD'));
+        final older = Completer<Either<Failure, User>>();
+        account.pendingFor['NEW'] = older.future;
+        const newer = SemesterInfo(id: 'NEWER', name: 'Summer Semester 2027');
+        final vm = ref.read(semesterViewModelProvider.notifier);
+
+        final first = vm.selectForSwitch(_newSemester);
+        await pumpEventQueue();
+        final second = await vm.selectForSwitch(newer);
+        older.complete(Right(_userWith('STALE')));
+
+        expect(second, isA<SemesterSwitchSucceeded>());
+        expect(await first, isA<SemesterSwitchAbandoned>());
+        expect(deps.secureStorage.saved?.semSubId, 'NEWER');
       });
 
       /// With nothing stored the picker has to fetch once, from the explicit

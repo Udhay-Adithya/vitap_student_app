@@ -168,6 +168,10 @@ class SemesterViewModel extends _$SemesterViewModel {
           }
 
           await userNotifier.updateUser(user);
+
+          // Still inside the exclusive section: a second switch queued behind
+          // this one must see the new generation and drop its stale result.
+          ref.read(sessionGenerationProvider.notifier).advance();
         },
         rollback: (previous) async {
           await userNotifier.updateSavedCredentials(newCredentials: previous);
@@ -181,11 +185,6 @@ class SemesterViewModel extends _$SemesterViewModel {
         },
       );
 
-      if (outcome is SemesterSwitchSucceeded) {
-        // The graph and credential now describe a different semester. Results
-        // captured before this point must not write over them.
-        ref.read(sessionGenerationProvider.notifier).advance();
-      }
       return outcome;
     } finally {
       link.close();
