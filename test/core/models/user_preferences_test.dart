@@ -10,6 +10,16 @@ void main() {
     expect(UserPreferences().analyticsEnabled, isTrue);
   });
 
+  test('assignment reminders are off until explicitly enabled', () {
+    expect(UserPreferences().isDigitalAssignmentNotificationEnabled, isFalse);
+    expect(
+      UserPreferences().copyWith(
+        isDigitalAssignmentNotificationEnabled: true,
+      ).isDigitalAssignmentNotificationEnabled,
+      isTrue,
+    );
+  });
+
   test('an explicit opt-out is honoured', () {
     final prefs = UserPreferences().copyWith(isAnalyticsEnabled: false);
     expect(prefs.analyticsEnabled, isFalse);
@@ -31,6 +41,7 @@ void main() {
       appTheme: 'sakura',
       isDarkModeEnabled: true,
       isTimetableNotificationsEnabled: false,
+      isDigitalAssignmentNotificationEnabled: true,
       timetableNotificationDelay: 25,
       isAnalyticsEnabled: false,
       isFirstLaunch: false,
@@ -59,6 +70,7 @@ void main() {
       expect(prefs.appTheme, 'sakura');
       expect(prefs.isDarkModeEnabled, isTrue);
       expect(prefs.isTimetableNotificationsEnabled, isFalse);
+      expect(prefs.isDigitalAssignmentNotificationEnabled, isTrue);
       expect(prefs.timetableNotificationDelay, 25);
       expect(prefs.isFirstLaunch, isFalse);
       expect(prefs.pfpPath, 'vtop://profile-photo');

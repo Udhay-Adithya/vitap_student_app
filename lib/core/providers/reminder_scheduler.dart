@@ -27,6 +27,7 @@ ReminderScheduler reminderScheduler(Ref ref) => ReminderScheduler(
 @Riverpod(keepAlive: true)
 void reminderSync(Ref ref) {
   final scheduler = ref.watch(reminderSchedulerProvider);
+  scheduler.rememberUser(ref.read(currentUserProvider));
   ref.listen<User?>(currentUserProvider, (_, user) => scheduler.apply(user));
 }
 
@@ -44,14 +45,19 @@ class ReminderScheduler {
   final AnalyticsService _analytics;
 
   Future<void> _pending = Future<void>.value();
+  int? _lastUserId;
+
+  void rememberUser(User? user) {
+    _lastUserId = user?.id;
+  }
 
   /// Rebuilds the schedule for [user], or clears it when there is none, and
   /// completes with whether that worked.
   ///
-  /// Runs one at a time, and every writer of the schedule goes through here:
-  /// two rebuilds side by side interleave their cancels and schedules, and the
-  /// plugin keeps whichever write came last. A settings change racing a
-  /// refresh could switch reminders off only for the refresh to put them back.
+  /// Runs one rebuild at a time: two rebuilds side by side can interleave their
+  /// cancels and schedules, and the plugin keeps whichever write came last. A
+  /// settings change racing a refresh could switch reminders off only for that
+  /// rebuild to schedule them again.
   ///
   /// Never throws. Reminders are a convenience laid on top of data the
   /// student already has, so a failure here must not fail the sign-in or
@@ -67,10 +73,18 @@ class ReminderScheduler {
 
   Future<bool> _apply(User? user) async {
     try {
-      await _notifications.cancelAllNotifications();
-      if (user == null) return true;
+      if (user == null) {
+        await _notifications.cancelAllNotifications();
+        _lastUserId = null;
+        return true;
+      }
+      if (_lastUserId != null && _lastUserId != user.id) {
+        await _notifications.cancelDigitalAssignmentNotifications();
+      }
+      _lastUserId = user.id;
       // Read per run rather than captured at enqueue, so a run queued behind a
-      // settings change schedules with the settings that won.
+      // settings change schedules with the settings that won. The notification
+      // methods cancel only their own reminders, preserving assignment alerts.
       final prefs = _preferences();
       await _notifications.scheduleTimetableNotifications(
         user: user,

@@ -7,12 +7,15 @@ import 'package:vit_ap_student_app/core/providers/reminder_scheduler.dart';
 import 'package:vit_ap_student_app/core/providers/theme_mode_notifier.dart';
 import 'package:vit_ap_student_app/core/providers/user_preferences_notifier.dart';
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
+import 'package:vit_ap_student_app/core/services/notification_service.dart';
 import 'package:vit_ap_student_app/core/theme/app_theme_enum.dart';
+import 'package:vit_ap_student_app/core/utils/request_notification_permission.dart';
 import 'package:vit_ap_student_app/core/utils/show_toast.dart';
 import 'package:vit_ap_student_app/features/account/view/widgets/circular_theme_indicator.dart';
 import 'package:vit_ap_student_app/features/account/view/widgets/developer_mode_tiles.dart';
 import 'package:vit_ap_student_app/features/account/view/widgets/menu_section.dart';
 import 'package:vit_ap_student_app/features/account/view/widgets/menu_tile.dart';
+import 'package:vit_ap_student_app/features/digital_assignment/viewmodel/digital_assignment_viewmodel.dart';
 
 class SettingsPage extends ConsumerStatefulWidget {
   final bool isDeveloperModeEnabled;
@@ -44,6 +47,74 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
     if (mounted) showToast(context, 'Notifications rescheduled');
     analytics.logEvent(AnalyticsEvents.notificationsReset);
+  }
+
+  Future<bool> _requestNotificationPermissionIfNeeded(bool enabled) async {
+    if (!enabled) return true;
+    final granted = await requestNotificationPermission();
+    if (!granted && mounted) {
+      showToast(
+        context,
+        'Allow notifications in system settings to enable reminders',
+      );
+    }
+    return granted;
+  }
+
+  Future<void> _toggleDigitalAssignmentNotifications(bool enabled) async {
+    if (!await _requestNotificationPermissionIfNeeded(enabled)) return;
+
+    final preferences = ref.read(userPreferencesProvider);
+    await ref.read(userPreferencesProvider.notifier).updatePreferences(
+      preferences.copyWith(
+        isDigitalAssignmentNotificationEnabled: enabled,
+      ),
+    );
+
+    final notifications = ref.read(notificationServiceProvider);
+    try {
+      if (enabled) {
+        final assignments = ref
+            .read(digitalAssignmentViewModelProvider)
+            ?.whenOrNull(data: (value) => value);
+        if (assignments == null) {
+          if (mounted) {
+            showToast(
+              context,
+              'Refresh Digital Assignments to schedule reminders',
+            );
+          }
+        } else {
+          await notifications.scheduleDigitalAssignmentNotifications(
+            assignments: assignments,
+          );
+        }
+      } else {
+        await notifications.cancelDigitalAssignmentNotifications();
+      }
+    } catch (error, stackTrace) {
+      debugPrint('Failed to update assignment reminders: $error');
+      debugPrintStack(
+        stackTrace: stackTrace,
+        label: 'toggleDigitalAssignmentNotifications',
+      );
+      ref
+          .read(analyticsServiceProvider)
+          .logError(
+            'notification_error',
+            error,
+            location: 'toggleDigitalAssignmentNotifications',
+          );
+      if (mounted) showToast(context, 'Failed to update assignment reminders');
+    }
+
+    ref.read(analyticsServiceProvider).logEvent(
+      AnalyticsEvents.settingChanged,
+      {
+        AnalyticsParams.setting: 'digital_assignment_notifications',
+        AnalyticsParams.value: enabled,
+      },
+    );
   }
 
   @override
@@ -100,6 +171,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           WidgetState.any: Icon(Icons.close_rounded),
                         }),
                         onChanged: (value) async {
+                          if (!await _requestNotificationPermissionIfNeeded(
+                            value,
+                          )) {
+                            return;
+                          }
                           final updatedPreferences = userPreferences.copyWith(
                             isTimetableNotificationsEnabled: value,
                           );
@@ -162,6 +238,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           WidgetState.any: Icon(Icons.close_rounded),
                         }),
                         onChanged: (value) async {
+                          if (!await _requestNotificationPermissionIfNeeded(
+                            value,
+                          )) {
+                            return;
+                          }
                           final updatedPreferences = userPreferences.copyWith(
                             isExamScheduleNotificationEnabled: value,
                           );
@@ -203,6 +284,33 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         );
                       },
                     ),
+                ],
+              ),
+
+              const SizedBox(height: 24),
+
+              MenuSection(
+                label: 'Digital Assignment Notifications',
+                children: [
+                  MenuTile(
+                    icon: Iconsax.notification_copy,
+                    title: 'Unsubmitted Assignment Reminders',
+                    subtitle: '9:00 AM the day before and on the due date',
+                    infoText:
+                        'Refresh Digital Assignments after enabling to schedule reminders.',
+                    trailing: Transform.scale(
+                      scale: 0.8,
+                      child: Switch(
+                        value:
+                            userPreferences.isDigitalAssignmentNotificationEnabled,
+                        thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+                          WidgetState.selected: Icon(Icons.check_rounded),
+                          WidgetState.any: Icon(Icons.close_rounded),
+                        }),
+                        onChanged: _toggleDigitalAssignmentNotifications,
+                      ),
+                    ),
+                  ),
                 ],
               ),
 

@@ -32,6 +32,12 @@ class _RecordingNotifications extends Fake implements NotificationService {
   }
 
   @override
+  Future<void> cancelDigitalAssignmentNotifications() async {
+    await Future<void>.delayed(Duration.zero);
+    calls.add('assignment cancel');
+  }
+
+  @override
   Future<void> scheduleTimetableNotifications({
     required User user,
     required UserPreferences prefs,
@@ -86,10 +92,9 @@ void main() {
     await Future.wait([first, second]);
 
     expect(notifications.calls, [
-      'cancel',
       'timetable 1',
       'exams 1',
-      'cancel',
+      'assignment cancel',
       'timetable 2',
       'exams 2',
     ]);
@@ -132,10 +137,9 @@ void main() {
         return container;
       }
 
-      /// Settings used to cancel and reschedule on their own, beside the
-      /// scheduler's queue. A refresh mid-rebuild had read the old settings,
-      /// so switching class reminders off cancelled them only for that
-      /// rebuild to schedule them again.
+      /// The refresh was queued with the old settings. The scheduler must read
+      /// preferences when the queued rebuild actually runs, or switching
+      /// class reminders off would schedule them again.
       test('a settings change lands after a rebuild in flight', () async {
         final ref = await signedInMidRebuild();
 
@@ -150,11 +154,11 @@ void main() {
         notifications.hold!.complete();
         await change;
 
-        final lastRun = notifications.calls.sublist(
-          notifications.calls.lastIndexOf('cancel'),
+        expect(
+          notifications.calls.where((call) => call.startsWith('timetable')),
+          hasLength(1),
         );
-        expect(lastRun, isNot(contains(startsWith('timetable'))));
-        expect(lastRun, contains(startsWith('exams')));
+        expect(notifications.calls.last, startsWith('exams'));
       });
 
       /// Logout used to leave its cancel queued behind the rebuild without

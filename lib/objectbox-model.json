@@ -634,7 +634,7 @@
     },
     {
       "id": "12:8803805611900482677",
-      "lastPropertyId": "18:7577332749877002715",
+      "lastPropertyId": "19:4173001187584958203",
       "name": "UserPreferences",
       "properties": [
         {
@@ -726,6 +726,11 @@
         {
           "id": "18:7577332749877002715",
           "name": "isAnalyticsEnabled",
+          "type": 1
+        },
+        {
+          "id": "19:4173001187584958203",
+          "name": "isDigitalAssignmentNotificationEnabled",
           "type": 1
         }
       ],

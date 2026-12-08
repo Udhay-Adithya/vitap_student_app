@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:vit_ap_student_app/core/error/failure.dart';
+import 'package:vit_ap_student_app/core/services/notification_service.dart';
 import 'package:vit_ap_student_app/features/digital_assignment/repository/digital_assignment_remote_repository.dart';
 import 'package:vit_ap_student_app/features/digital_assignment/viewmodel/upload_assignment_viewmodel.dart';
 
@@ -45,8 +46,23 @@ class _FakeAssignmentRepository extends Fake
     required String otpEmail,
   }) async {
     otpsSubmitted.add(otpEmail);
-    if (failure != null) return Left(Failure(failure!));
+    if (otpFailure != null) return Left(Failure(otpFailure!));
     return const Right('Uploaded successfully');
+  }
+
+  String? otpFailure;
+}
+
+class _RecordingNotificationService extends Fake
+    implements NotificationService {
+  final List<String> cancelledAssignmentReminders = [];
+
+  @override
+  Future<void> cancelDigitalAssignmentRemindersFor({
+    required String classId,
+    required String mcode,
+  }) async {
+    cancelledAssignmentReminders.add('$classId:$mcode');
   }
 }
 
@@ -55,6 +71,7 @@ void main() {
     'UploadAssignmentViewModel',
     () {
       late _FakeAssignmentRepository repository;
+      late _RecordingNotificationService notifications;
 
       Future<ProviderContainer> harness({
         bool signedIn = true,
@@ -64,12 +81,14 @@ void main() {
           credentials: signedIn ? testCredentials() : null,
         );
         repository = _FakeAssignmentRepository(failure: failure);
+        notifications = _RecordingNotificationService();
         final container = ProviderContainer(
           overrides: [
             ...deps.overrides,
             digitalAssignmentRemoteRepositoryProvider.overrideWithValue(
               repository,
             ),
+            notificationServiceProvider.overrideWithValue(notifications),
           ],
         );
         addTearDown(container.dispose);
@@ -114,6 +133,9 @@ void main() {
         final state = ref.read(uploadAssignmentViewModelProvider);
         expect(state?.isLoading, isFalse);
         expect(state?.value, 'Uploaded successfully');
+        expect(notifications.cancelledAssignmentReminders, [
+          'AP2026272000101:DA01',
+        ]);
       });
 
       test(
@@ -146,13 +168,18 @@ void main() {
       });
 
       test('passes the OTP through and settles', () async {
-        final ref = await harness();
+        final ref = await harness(failure: 'OTP_REQUIRED');
+
+        await upload(ref);
 
         await ref
             .read(uploadAssignmentViewModelProvider.notifier)
             .submitOtp(otpEmail: '123456');
 
         expect(repository.otpsSubmitted, ['123456']);
+        expect(notifications.cancelledAssignmentReminders, [
+          'AP2026272000101:DA01',
+        ]);
         final state = ref.read(uploadAssignmentViewModelProvider);
         expect(state?.isLoading, isFalse);
         expect(state?.value, 'Uploaded successfully');

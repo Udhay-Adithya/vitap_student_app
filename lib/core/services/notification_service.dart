@@ -9,7 +9,8 @@ import 'package:vit_ap_student_app/core/models/exam_schedule.dart';
 import 'package:vit_ap_student_app/core/models/timetable.dart' as td;
 import 'package:vit_ap_student_app/core/models/user.dart';
 import 'package:vit_ap_student_app/core/models/user_preferences.dart';
-import 'package:vit_ap_student_app/core/utils/request_notification_permission.dart';
+import 'package:vit_ap_student_app/features/digital_assignment/model/digital_assignment_model.dart';
+import 'package:vit_ap_student_app/features/digital_assignment/utils/assignment_reminders.dart';
 
 part 'notification_service.g.dart';
 
@@ -60,10 +61,10 @@ class NotificationService {
     : _notifications = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _notifications;
+  Future<void> _assignmentReminderQueue = Future<void>.value();
 
   Future<void> initialize() async {
     tz.initializeTimeZones();
-    await requestNotificationPermission();
     const android = AndroidInitializationSettings('app_icon');
 
     // Request iOS to show "Configure in App" button in system notification settings
@@ -276,9 +277,8 @@ class NotificationService {
     required User user,
     required UserPreferences prefs,
   }) async {
-    if (!prefs.isTimetableNotificationsEnabled) return;
-
     await _cancelTimetableNotifications();
+    if (!prefs.isTimetableNotificationsEnabled) return;
 
     final timetable = user.timetable.target;
     if (timetable == null) return;
@@ -400,15 +400,20 @@ class NotificationService {
   }
 
   Future<void> _cancelTimetableNotifications() async {
-    await _notifications.cancelAllPendingNotifications();
+    final pending = await _notifications.pendingNotificationRequests();
+    for (final notification in pending) {
+      if (notification.title?.contains('Class Starting Soon') ?? false) {
+        await _notifications.cancel(id: notification.id);
+      }
+    }
   }
 
   Future<void> scheduleExamNotifications({
     required User user,
     required UserPreferences prefs,
   }) async {
-    if (!prefs.isExamScheduleNotificationEnabled) return;
     await _cancelExamNotifications();
+    if (!prefs.isExamScheduleNotificationEnabled) return;
 
     for (final examSchedule in user.examSchedule) {
       for (final subject in examSchedule.subjects) {
@@ -512,19 +517,113 @@ class NotificationService {
     // Cancel only exam notifications
     final pending = await _notifications.pendingNotificationRequests();
     for (final notification in pending) {
-      if (notification.title?.contains('Upcoming Exam') ?? false) {
+      if (notification.title?.contains('Exam Reminder:') ?? false) {
         await _notifications.cancel(id: notification.id);
       }
     }
   }
 
-  Future<void> cancelAllNotifications() async {
-    await _notifications.cancelAll();
-    await _notifications.cancelAllPendingNotifications();
+  Future<void> scheduleDigitalAssignmentNotifications({
+    required List<DigitalAssignment> assignments,
+  }) => _queueAssignmentReminderChange(() async {
+    await _cancelDigitalAssignmentNotifications();
+
+    final now = tz.TZDateTime.now(tz.local);
+    final localNow = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      now.hour,
+      now.minute,
+      now.second,
+    );
+    for (final reminder in buildAssignmentReminders(
+      assignments,
+      now: localNow,
+    )) {
+      final androidDetails = AndroidNotificationDetails(
+        'digital_assignment_reminders',
+        'Digital Assignment Reminders',
+        channelDescription: 'Reminders for unsubmitted digital assignments',
+        importance: Importance.low,
+        priority: Priority.low,
+        icon: 'app_icon',
+        playSound: false,
+        enableVibration: false,
+        category: AndroidNotificationCategory.reminder,
+      );
+      await _notifications.zonedSchedule(
+        id: reminder.id,
+        title: reminder.title,
+        body: reminder.body,
+        scheduledDate: tz.TZDateTime(
+          tz.local,
+          reminder.scheduledAt.year,
+          reminder.scheduledAt.month,
+          reminder.scheduledAt.day,
+          reminder.scheduledAt.hour,
+          reminder.scheduledAt.minute,
+        ),
+        notificationDetails: NotificationDetails(
+          android: androidDetails,
+          iOS: const DarwinNotificationDetails(
+            threadIdentifier: 'com.vitap.digital_assignment_reminders',
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: reminder.payload,
+      );
+    }
+  });
+
+  Future<void> cancelDigitalAssignmentNotifications() =>
+      _queueAssignmentReminderChange(_cancelDigitalAssignmentNotifications);
+
+  Future<void> _cancelDigitalAssignmentNotifications() async {
+    final pending = await _notifications.pendingNotificationRequests();
+    for (final notification in pending) {
+      if (notification.payload?.startsWith(
+            assignmentReminderPayloadPrefix,
+          ) ??
+          false) {
+        await _notifications.cancel(id: notification.id);
+      }
+    }
   }
 
-  /// Cancels only pending (scheduled) notifications, leaving active ones intact
-  Future<void> cancelAllScheduledNotifications() async {
-    await _notifications.cancelAllPendingNotifications();
+  Future<void> cancelDigitalAssignmentRemindersFor({
+    required String classId,
+    required String mcode,
+  }) => _queueAssignmentReminderChange(() async {
+    final prefix = '$assignmentReminderPayloadPrefix$classId|$mcode|';
+    final pending = await _notifications.pendingNotificationRequests();
+    for (final notification in pending) {
+      if (notification.payload?.startsWith(prefix) ?? false) {
+        await _notifications.cancel(id: notification.id);
+      }
+    }
+  });
+
+  Future<void> _queueAssignmentReminderChange(
+    Future<void> Function() change,
+  ) {
+    final Future<void> run = _assignmentReminderQueue.then((_) => change());
+    _assignmentReminderQueue = run.then<void>(
+      (_) {},
+      onError: (Object error, StackTrace stackTrace) {},
+    );
+    return run;
   }
+
+  Future<void> cancelAllNotifications() =>
+      _queueAssignmentReminderChange(() async {
+        await _notifications.cancelAll();
+        await _notifications.cancelAllPendingNotifications();
+      });
+
+  /// Cancels only pending (scheduled) notifications, leaving active ones intact
+  Future<void> cancelAllScheduledNotifications() =>
+      _queueAssignmentReminderChange(
+        _notifications.cancelAllPendingNotifications,
+      );
 }

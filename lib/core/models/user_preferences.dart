@@ -9,6 +9,7 @@ class UserPreferences {
   String pfpPath;
   bool isTimetableNotificationsEnabled;
   bool isExamScheduleNotificationEnabled;
+  bool isDigitalAssignmentNotificationEnabled;
   int timetableNotificationDelay;
   int examScheduleNotificationDelay;
   bool isPrivacyEnabled;
@@ -48,6 +49,7 @@ class UserPreferences {
     this.pfpPath = 'assets/images/pfp/default.png',
     this.isTimetableNotificationsEnabled = true,
     this.isExamScheduleNotificationEnabled = true,
+    this.isDigitalAssignmentNotificationEnabled = false,
     this.timetableNotificationDelay = 10,
     this.examScheduleNotificationDelay = 60,
     this.isPrivacyEnabled = true,
@@ -81,6 +83,8 @@ class UserPreferences {
     pfpPath: pfpPath,
     isTimetableNotificationsEnabled: isTimetableNotificationsEnabled,
     isExamScheduleNotificationEnabled: isExamScheduleNotificationEnabled,
+    isDigitalAssignmentNotificationEnabled:
+        isDigitalAssignmentNotificationEnabled,
     timetableNotificationDelay: timetableNotificationDelay,
     examScheduleNotificationDelay: examScheduleNotificationDelay,
     isPrivacyEnabled: isPrivacyEnabled,
@@ -100,6 +104,7 @@ class UserPreferences {
     String? pfpPath,
     bool? isTimetableNotificationsEnabled,
     bool? isExamScheduleNotificationEnabled,
+    bool? isDigitalAssignmentNotificationEnabled,
     int? timetableNotificationDelay,
     int? examScheduleNotificationDelay,
     bool? isPrivacyEnabled,
@@ -124,6 +129,9 @@ class UserPreferences {
       isExamScheduleNotificationEnabled:
           isExamScheduleNotificationEnabled ??
           this.isExamScheduleNotificationEnabled,
+      isDigitalAssignmentNotificationEnabled:
+          isDigitalAssignmentNotificationEnabled ??
+          this.isDigitalAssignmentNotificationEnabled,
       timetableNotificationDelay:
           timetableNotificationDelay ?? this.timetableNotificationDelay,
       examScheduleNotificationDelay:
