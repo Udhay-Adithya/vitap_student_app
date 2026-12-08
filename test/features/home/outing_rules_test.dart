@@ -158,6 +158,7 @@ void main() {
           toDate: sunday,
           toTime: '18:00',
           now: aWeekBefore,
+          kind: LeaveKind.vacation,
         ),
         isNull,
       );
@@ -168,8 +169,51 @@ void main() {
           toDate: monday,
           toTime: '08:00',
           now: aWeekBefore,
+          kind: LeaveKind.vacation,
         ),
         isNull,
+      );
+    });
+
+    // VTOP's page let a same-day general outing through, then refused it on
+    // submit with "Minimum 1 day (24 hours) leave required.". Seen live in
+    // December 2026: 23 hours refused, exactly 24 accepted.
+    test('holds a general outing to at least 24 hours', () {
+      String? general(String toTime, {DateTime? toDate}) => validateOutingSpan(
+        fromDate: sunday,
+        fromTime: '10:00',
+        toDate: toDate ?? monday,
+        toTime: toTime,
+        now: aWeekBefore,
+      );
+
+      expect(general('18:00', toDate: sunday), isNotNull);
+      expect(general('09:00'), isNotNull);
+      expect(general('10:00'), isNull);
+    });
+
+    test('lets a vacation end the day it starts', () {
+      expect(
+        validateOutingSpan(
+          fromDate: sunday,
+          fromTime: '10:00',
+          toDate: sunday,
+          toTime: '18:00',
+          now: aWeekBefore,
+          kind: LeaveKind.vacation,
+        ),
+        isNull,
+      );
+    });
+
+    test('offers a general return no earlier than the next day', () {
+      expect(
+        firstReturnDate(LeaveKind.general, DateTime(2026, 12, 15, 10)),
+        DateTime(2026, 12, 16),
+      );
+      expect(
+        firstReturnDate(LeaveKind.vacation, DateTime(2026, 12, 15, 10)),
+        DateTime(2026, 12, 15),
       );
     });
 
@@ -230,7 +274,7 @@ void main() {
         validateOutingSpan(
           fromDate: DateTime(2026, 12, 8),
           fromTime: '10:00',
-          toDate: DateTime(2026, 12, 8),
+          toDate: DateTime(2026, 12, 9),
           toTime: '18:00',
           now: now,
         ),
@@ -342,6 +386,13 @@ void main() {
         startsWith('Up to $vacationMaxDays days'),
       );
       expect(leaveRules(LeaveKind.vacation).join(' '), isNot(contains('24')));
+    });
+
+    test('states the general outing minimum length', () {
+      expect(
+        leaveRules(LeaveKind.general).join(' '),
+        contains('Stay out at least 24 hours'),
+      );
     });
 
     test('gives the departure and return windows', () {

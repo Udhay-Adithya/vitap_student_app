@@ -47,7 +47,8 @@ List<String> leaveRules(LeaveKind kind) => <String>[
     LeaveKind.general => <String>[
       'Apply at least 24 hours before you leave, and up to '
           '$generalOutingMaxDaysAhead days ahead.',
-      'Return within $generalOutingMaxSpanDays days of the day you leave.',
+      'Stay out at least 24 hours, and return within '
+          '$generalOutingMaxSpanDays days of the day you leave.',
     ],
     LeaveKind.vacation => <String>[
       'Up to $vacationMaxDays days, counting the day you leave and the day '
@@ -120,10 +121,11 @@ DateTime? combineDateAndTime(DateTime? date, String? time) {
 /// halves before, so a return date earlier than the departure submitted happily
 /// and was only rejected by VTOP a round trip later.
 ///
-/// The rest mirrors the checks VTOP's own page makes before it submits: a
-/// general outing must start at least [generalOutingMinNotice] from [now] and
-/// end within [generalOutingMaxSpanDays] of its departure date; a vacation may
-/// start sooner but last at most [vacationMaxDays], counting both ends.
+/// The rest mirrors the checks VTOP makes: a general outing must start at
+/// least [generalOutingMinNotice] from [now], last at least
+/// [generalOutingMinLength] and end within [generalOutingMaxSpanDays] of its
+/// departure date; a vacation may start sooner and end the same day, but last
+/// at most [vacationMaxDays], counting both ends.
 String? validateOutingSpan({
   required DateTime? fromDate,
   required String? fromTime,
@@ -147,6 +149,9 @@ String? validateOutingSpan({
       if (from.difference(now ?? DateTime.now()) < generalOutingMinNotice) {
         return 'A general outing must start at least 24 hours from now';
       }
+      if (to.difference(from) < generalOutingMinLength) {
+        return 'A general outing must last at least 24 hours';
+      }
       if (spanDays > generalOutingMaxSpanDays) {
         return 'Return within $generalOutingMaxSpanDays days of leaving, '
             'or apply for a vacation';
@@ -157,6 +162,17 @@ String? validateOutingSpan({
       }
   }
   return null;
+}
+
+/// The earliest return date the picker should offer for a request leaving on
+/// [fromDate]. A general outing lasts at least a day, so it cannot come back
+/// the day it leaves.
+DateTime firstReturnDate(LeaveKind kind, DateTime fromDate) {
+  final DateTime day = _dateOnly(fromDate);
+  return switch (kind) {
+    LeaveKind.general => day.add(const Duration(days: 1)),
+    LeaveKind.vacation => day,
+  };
 }
 
 /// The latest return date the picker should offer for a request leaving on
@@ -182,6 +198,11 @@ DateTime _dateOnly(DateTime moment) =>
 
 /// How soon a general outing may start. VTOP's page refuses anything sooner.
 const Duration generalOutingMinNotice = Duration(hours: 24);
+
+/// The shortest general outing. VTOP's page lets a same-day return through,
+/// and VTOP then refuses it on submit with "Minimum 1 day (24 hours) leave
+/// required."; exactly 24 hours is accepted.
+const Duration generalOutingMinLength = Duration(hours: 24);
 
 /// Days a general outing's return may fall after its departure date. Longer
 /// trips are vacations.

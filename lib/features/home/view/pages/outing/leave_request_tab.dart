@@ -174,8 +174,8 @@ class _LeaveRequestTabState extends ConsumerState<LeaveRequestTab> {
               child: Text(
                 switch (widget.kind) {
                   LeaveKind.general =>
-                    'Up to $generalOutingMaxSpanDays days, applied for at '
-                        'least 24 hours ahead.',
+                    '24 hours to $generalOutingMaxSpanDays days long, applied '
+                        'for at least 24 hours ahead.',
                   LeaveKind.vacation => 'Up to $vacationMaxDays days.',
                 },
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -256,7 +256,7 @@ class _LeaveRequestTabState extends ConsumerState<LeaveRequestTab> {
               date: CommonDatePicker(
                 label: 'Date',
                 selectedDate: _toDate,
-                firstDate: _fromDate ?? now,
+                firstDate: firstReturnDate(widget.kind, _fromDate ?? now),
                 lastDate: lastReturn,
                 onDateSelected: (DateTime date) =>
                     setState(() => _toDate = date),
