@@ -1,4 +1,4 @@
-use scraper::{Html, Selector};
+use scraper::{ElementRef, Html, Selector};
 use serde;
 use std::collections::HashMap;
 
@@ -59,129 +59,81 @@ fn parse_timetable_direct(html: String) -> Timetable {
     let mut table = document.select(&table_selector);
     let mut day = "".to_string();
 
-    // First pass: extract course names, codes and faculty information
+    // First pass: the course list, for names, class numbers, slots, venues and
+    // faculty. Columns are found by their headers because VTOP has shifted them
+    // before: a checkbox column added at the start moved every one of them.
+    let header_columns = document
+        .select(&Selector::parse("table").unwrap())
+        .next()
+        .and_then(|first_table| {
+            let headers: Vec<String> = first_table
+                .select(&Selector::parse("th").unwrap())
+                .map(|th| collapsed_text(&th).to_lowercase())
+                .collect();
+            CourseColumns::from_headers(&headers)
+        });
+
     if let Some(document) = table.next() {
         for row in document.select(&rows_selector) {
             let cells: Vec<_> = row.select(&Selector::parse("td").unwrap()).collect();
-            if cells.len() > 8 {
-                // Extract Class Nbr from column 6 (index 6)
-                let class_nbr = cells[6]
-                    .text()
-                    .collect::<Vec<_>>()
-                    .join("")
+            let columns = header_columns.unwrap_or_else(|| CourseColumns::legacy_for(&cells));
+            if cells.len() <= columns.last_index() {
+                continue;
+            }
+
+            let class_nbr = collapsed_text(&cells[columns.class_nbr]);
+            let cname = collapsed_text(&cells[columns.course]);
+            let tep = cname
+                .split(" - ")
+                .filter(|k| !k.is_empty())
+                .collect::<Vec<_>>();
+            if tep.len() > 1 {
+                let code = tep[0].trim().to_string();
+                // Everything after the code, minus the "( Embedded Theory )" suffix.
+                let name_parts = tep[1..].join(" - ");
+                let name = name_parts
+                    .split_once("(")
+                    .unwrap_or((&name_parts, ""))
+                    .0
                     .trim()
-                    .replace("\t", "")
-                    .replace("\n", "");
+                    .to_string();
+                if !classname_code.contains_key(&code) {
+                    classname_code.insert(code.clone(), name);
+                }
 
-                let cname = cells[2]
-                    .text()
-                    .collect::<Vec<_>>()
-                    .join("")
-                    .trim()
-                    .replace("\t", "")
-                    .replace("\n", "");
-                let tep = cname
-                    .split(" - ")
-                    .filter(|k| !k.is_empty())
-                    .collect::<Vec<_>>();
-                if tep.len() > 1 {
-                    let code = tep[0].trim().to_string();
-                    // Join all parts except the first, then split by "(" to remove course type info
-                    let name_parts = tep[1..].join(" - ");
-                    let name = name_parts
-                        .split_once("(")
-                        .unwrap_or((&name_parts, ""))
-                        .0
-                        .trim()
-                        .to_string();
-                    if !classname_code.contains_key(&code) {
-                        classname_code.insert(code.clone(), name);
-                    }
+                let course_type = course_type_code(&cname);
 
-                    // Extract course type from the course description to create mapping
-                    let course_type = if cname.contains("( Embedded Theory )") {
-                        "ETH"
-                    } else if cname.contains("( Embedded Lab )") {
-                        "ELA"
-                    } else if cname.contains("( Theory Only )") {
-                        "TH"
-                    } else if cname.contains("( Project )") {
-                        "PJT"
-                    } else {
-                        "UNK" // Unknown type
-                    };
+                if !class_nbr.is_empty() {
+                    let course_key = format!("{}_{}", code, course_type);
+                    course_to_class_nbr.insert(course_key.clone(), class_nbr.clone());
 
-                    // Create mapping from course_code + course_type to class_nbr
-                    if !class_nbr.is_empty() {
-                        let course_key = format!("{}_{}", code, course_type);
-                        course_to_class_nbr.insert(course_key.clone(), class_nbr.clone());
-
-                        // Extract slot and venue information from column 7 (index 7)
-                        if cells.len() > 7 {
-                            let _slot_venue_text = cells[7]
-                                .text()
-                                .collect::<Vec<_>>()
-                                .join("")
-                                .trim()
-                                .replace("\t", "")
-                                .replace("\n", "");
-
-                            // Parse slot and venue from the combined text
-                            // Format is typically "SLOT - VENUE" where they might be in separate <p> tags
-                            let paragraphs: Vec<_> =
-                                cells[7].select(&Selector::parse("p").unwrap()).collect();
-                            if paragraphs.len() >= 2 {
-                                // The slot paragraph can span several indented lines
-                                // (e.g. "L23+L24\n   - "), so collapse all whitespace
-                                // and drop the lone "-" separator token before the venue.
-                                let slot_text = paragraphs[0]
-                                    .text()
-                                    .collect::<Vec<_>>()
-                                    .join(" ")
-                                    .split_whitespace()
-                                    .filter(|tok| *tok != "-")
-                                    .collect::<Vec<_>>()
-                                    .join(" ");
-                                let venue_text = paragraphs[1]
-                                    .text()
-                                    .collect::<Vec<_>>()
-                                    .join(" ")
-                                    .split_whitespace()
-                                    .collect::<Vec<_>>()
-                                    .join(" ");
-
-                                if !slot_text.is_empty() && !venue_text.is_empty() {
-                                    course_to_slot_venue
-                                        .insert(course_key, (slot_text, venue_text));
-                                }
-                            }
+                    // "SLOT -" and "VENUE" sit in two blocks of the same cell.
+                    let parts = cell_parts(&cells[columns.slot_venue]);
+                    if parts.len() >= 2 {
+                        let slot_text = parts[0]
+                            .split_whitespace()
+                            .filter(|tok| *tok != "-")
+                            .collect::<Vec<_>>()
+                            .join(" ");
+                        let venue_text = parts[1].clone();
+                        if !slot_text.is_empty() && !venue_text.is_empty() {
+                            course_to_slot_venue.insert(course_key, (slot_text, venue_text));
                         }
                     }
                 }
+            }
 
-                // Extract faculty information from column 8 (index 8)
-                let faculty_info = cells[8]
-                    .text()
-                    .collect::<Vec<_>>()
-                    .join("")
-                    .trim()
-                    .replace("\t", "")
-                    .replace("\n", "");
-
-                // Extract faculty name (before the dash and department)
-                if !faculty_info.is_empty() && faculty_info != "Project" && !class_nbr.is_empty() {
-                    let faculty_name = faculty_info
-                        .split(" - ")
-                        .next()
-                        .unwrap_or("")
-                        .trim()
-                        .to_string();
-
-                    if !faculty_name.is_empty() {
-                        // Use Class Nbr as the unique key for faculty mapping
-                        faculty_code.insert(class_nbr, faculty_name);
-                    }
-                }
+            // "Name - SCHOOL"; project rows read "Project - SCHOOL Project Title: ...".
+            let faculty_info = collapsed_text(&cells[columns.faculty]);
+            let faculty_name = faculty_info
+                .split(" - ")
+                .next()
+                .unwrap_or("")
+                .trim()
+                .to_string();
+            if !faculty_name.is_empty() && faculty_name != "Project" && !class_nbr.is_empty() {
+                // Class Nbr is the unique key: a teacher can take both parts of a course.
+                faculty_code.insert(class_nbr, faculty_name);
             }
         }
     }
@@ -500,4 +452,102 @@ fn parse_timetable_direct(html: String) -> Timetable {
         .sort_by(|a, b| a.start_time.cmp(&b.start_time));
 
     weekly_timetable
+}
+
+/// Where the course list keeps the cells the timetable needs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct CourseColumns {
+    course: usize,
+    class_nbr: usize,
+    slot_venue: usize,
+    faculty: usize,
+}
+
+impl CourseColumns {
+    /// Positions from before VTOP added the leading checkbox column.
+    const LEGACY: Self = Self {
+        course: 2,
+        class_nbr: 6,
+        slot_venue: 7,
+        faculty: 8,
+    };
+
+    /// Columns named by the table's own header row, or `None` if any is missing.
+    fn from_headers(headers: &[String]) -> Option<Self> {
+        let find = |wanted: fn(&str) -> bool| headers.iter().position(|h| wanted(h));
+        Some(Self {
+            course: find(|h| h == "course")?,
+            class_nbr: find(|h| h == "class nbr")?,
+            slot_venue: find(|h| h.starts_with("slot"))?,
+            faculty: find(|h| h.starts_with("faculty"))?,
+        })
+    }
+
+    /// Fixed positions for a page without headers, moved one along when the row
+    /// starts with the checkbox column.
+    fn legacy_for(cells: &[ElementRef]) -> Self {
+        let has_checkbox = cells.first().is_some_and(|c| {
+            c.select(&Selector::parse("input").unwrap())
+                .next()
+                .is_some()
+        });
+        if has_checkbox {
+            Self {
+                course: Self::LEGACY.course + 1,
+                class_nbr: Self::LEGACY.class_nbr + 1,
+                slot_venue: Self::LEGACY.slot_venue + 1,
+                faculty: Self::LEGACY.faculty + 1,
+            }
+        } else {
+            Self::LEGACY
+        }
+    }
+
+    fn last_index(&self) -> usize {
+        self.course
+            .max(self.class_nbr)
+            .max(self.slot_venue)
+            .max(self.faculty)
+    }
+}
+
+/// A cell's text with every run of whitespace collapsed to one space.
+fn collapsed_text(cell: &ElementRef) -> String {
+    cell.text()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// The text of each block (`<p>` or `<div>`) inside a cell, skipping empty ones.
+fn cell_parts(cell: &ElementRef) -> Vec<String> {
+    cell.select(&Selector::parse("p, div").unwrap())
+        .map(|block| collapsed_text(&block))
+        .filter(|text| !text.is_empty())
+        .collect()
+}
+
+/// The grid's course type code for a course-list entry such as
+/// "CSE3009 - NoSQL Databases ( Embedded Theory )".
+fn course_type_code(course: &str) -> &'static str {
+    let key: String = course
+        .to_lowercase()
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect();
+    if key.contains("(embeddedtheory)") {
+        "ETH"
+    } else if key.contains("(embeddedlab)") {
+        "ELA"
+    } else if key.contains("(theoryonly)") {
+        "TH"
+    } else if key.contains("(labonly)") {
+        "LO"
+    } else if key.contains("(project)") {
+        "PJT"
+    } else {
+        "UNK"
+    }
 }

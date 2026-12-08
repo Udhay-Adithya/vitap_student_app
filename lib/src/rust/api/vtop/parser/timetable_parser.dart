@@ -9,7 +9,9 @@ import 'package:meta/meta.dart' as meta;
 import '../../../frb_generated.dart';
 import '../types/timetable.dart';
 
-// These functions are ignored because they are not marked as `pub`: `parse_timetable_direct`
+// These functions are ignored because they are not marked as `pub`: `cell_parts`, `collapsed_text`, `course_type_code`, `from_headers`, `last_index`, `legacy_for`, `parse_timetable_direct`
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `CourseColumns`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_receiver_is_total_eq`, `clone`, `eq`, `fmt`
 
 Future<Timetable> parseTimetable({required String html}) => RustLib.instance.api
     .crateApiVtopParserTimetableParserParseTimetable(html: html);
