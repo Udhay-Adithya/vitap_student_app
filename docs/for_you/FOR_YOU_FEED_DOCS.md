@@ -20,7 +20,7 @@ chips and the sort menu.
   "author": "Someone",
   "author_email": "someone@vitapstudent.ac.in",
   "image_url": "https://…",        // nullable
-  "type": "tools",                  // tools|event|resource|academics|placement|other
+  "type": "tools",                  // tools|resource|academics|event|placement|other
   "description": "…",
   "url": "https://…",
 
@@ -60,7 +60,7 @@ above, so the dashboard can backfill at its own pace.
 - **`updated_at`** — untouched by the app today, stored so freshness can be
   shown later without another migration.
 
-**`type` is a closed enum** — `tools`, `event`, `resource`, `academics`,
+**`type` is a closed enum**: `tools`, `resource`, `academics`, `event`,
 `placement`, `other`. Note the singular `event`. `AppConstants.forYouItemTypes`
 must stay identical to it: the API validates submissions against this list and
 rejects anything else with a 400.
