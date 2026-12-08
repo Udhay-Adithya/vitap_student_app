@@ -7,7 +7,7 @@ import 'package:vit_ap_student_app/core/common/widget/error_content_view.dart';
 import 'package:vit_ap_student_app/core/common/widget/loader.dart';
 import 'package:vit_ap_student_app/core/constants/analytics_constants.dart';
 import 'package:vit_ap_student_app/core/models/academic_calendar.dart';
-import 'package:vit_ap_student_app/core/providers/current_user.dart';
+import 'package:vit_ap_student_app/core/providers/session_generation.dart';
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
 import 'package:vit_ap_student_app/features/academic_calendar/model/calendar_grouping.dart';
 import 'package:vit_ap_student_app/features/academic_calendar/view/widgets/calendar_day_tile.dart';
@@ -50,11 +50,13 @@ class _AcademicCalendarPageState extends ConsumerState<AcademicCalendarPage> {
   @override
   Widget build(BuildContext context) {
     // A semester switch replaces the stored user graph once the new data has
-    // arrived. Re-read the calendar for the semester now on the credentials;
-    // this is a cache read, never a fetch, so a semester with nothing stored
-    // falls through to the normal empty state and its refresh button.
-    ref.listen(currentUserProvider, (previous, next) {
-      if (previous == null || next == null) return;
+    // arrived. Re-read the calendar for the semester now on the credentials
+    // and drop the month picked in the previous one; this is a cache read,
+    // never a fetch, so a semester with nothing stored falls through to the
+    // normal empty state and its refresh button.
+    ref.listen(sessionGenerationProvider, (previous, next) {
+      if (previous == next) return;
+      setState(() => _selectedMonth = null);
       ref.read(academicCalendarViewModelProvider.notifier).loadCached();
     });
 
@@ -107,8 +109,9 @@ class _AcademicCalendarPageState extends ConsumerState<AcademicCalendarPage> {
           const _NoCalendarYet(),
         _ => _CalendarBody(
           calendar: calendar,
-          selectedMonth: _selectedMonth ??= monthToOpen(
+          selectedMonth: resolveSelectedMonth(
             calendar,
+            _selectedMonth,
             DateTime.now(),
           ),
           onMonthSelected: (calDate) =>

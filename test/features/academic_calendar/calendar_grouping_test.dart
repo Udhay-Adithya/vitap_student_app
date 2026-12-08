@@ -108,4 +108,47 @@ void main() {
       expect(monthToOpen(calendar(months: []), DateTime(2026, 8, 14)), isNull);
     });
   });
+
+  group('resolveSelectedMonth', () {
+    /// The bug this locks down: after a semester switch the page kept the old
+    /// calendar's month, so it showed "Nothing for this month" with no month
+    /// chip selected even though the new calendar had days.
+    test('replaces a month the new calendar does not have', () {
+      final newSemester = calendar(months: ['01-JAN-2027', '01-FEB-2027']);
+
+      expect(
+        resolveSelectedMonth(newSemester, '01-DEC-2026', DateTime(2027, 1, 15)),
+        '01-JAN-2027',
+      );
+    });
+
+    test('keeps a selected month the calendar still has', () {
+      expect(
+        resolveSelectedMonth(calendar(), '01-AUG-2026', DateTime(2026, 10, 1)),
+        '01-AUG-2026',
+      );
+    });
+
+    test('falls back to today or the first month when nothing is selected', () {
+      expect(
+        resolveSelectedMonth(calendar(), null, DateTime(2026, 9, 2)),
+        '01-SEP-2026',
+      );
+      expect(
+        resolveSelectedMonth(calendar(), null, DateTime(2027, 3, 1)),
+        '01-JUL-2026',
+      );
+    });
+
+    test('is null when there are no months at all', () {
+      expect(
+        resolveSelectedMonth(
+          calendar(months: []),
+          '01-AUG-2026',
+          DateTime(2026, 8, 14),
+        ),
+        isNull,
+      );
+    });
+  });
 }

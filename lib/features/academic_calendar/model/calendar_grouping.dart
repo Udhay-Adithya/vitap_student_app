@@ -43,6 +43,26 @@ List<CalendarDay> daysOfMonth(AcademicCalendar calendar, String calDate) {
   return days;
 }
 
+/// The month to show: [selected] while it still exists in [calendar], otherwise
+/// the month containing [today], falling back to the first month.
+///
+/// A semester switch replaces the calendar's months. Keeping a `calDate` from
+/// the previous semester leaves the strip with nothing selected and the body
+/// saying there is nothing for that month, even though the new calendar has
+/// days. Returns null when there are no months at all.
+String? resolveSelectedMonth(
+  AcademicCalendar calendar,
+  String? selected,
+  DateTime today,
+) {
+  if (selected != null &&
+      calendar.months.any((month) => month.calDate == selected)) {
+    return selected;
+  }
+
+  return monthToOpen(calendar, today);
+}
+
 /// The month to open on: the one containing [today], falling back to the first.
 ///
 /// A calendar is nearly always opened to check something about now, so landing
