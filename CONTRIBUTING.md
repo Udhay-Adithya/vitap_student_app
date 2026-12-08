@@ -142,12 +142,12 @@ To set up the project for local development:
     cargo build --release
 
     # Make sure rust bindings are generated(if not do the step 7)
-    # For debug mode
-    flutter run
+    # Build keys come from .env (copy .env.example and fill it in)
+    flutter run --dart-define-from-file=.env
     
     # For specific platform
-    flutter run -d android
-    flutter run -d ios
+    flutter run -d android --dart-define-from-file=.env
+    flutter run -d ios --dart-define-from-file=.env
     ```
 
 7. **Code generation** (if applicable):

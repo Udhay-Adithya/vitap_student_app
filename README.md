@@ -113,10 +113,27 @@
    flutter pub get
    ```
 
-4. Run the app
+4. Add the build keys
 
    ```bash
-   flutter run
+   cp .env.example .env
+   ```
+
+   Fill in `WIREDASH_SECRET_KEY` and `FOR_YOU_API_KEY`. They are compiled in
+   with `--dart-define-from-file`; without them the app still runs, but the For
+   You feed and in-app feedback don't work.
+
+5. Run the app
+
+   ```bash
+   flutter run --dart-define-from-file=.env
+   ```
+
+   Release builds take the same flag:
+
+   ```bash
+   flutter build appbundle --dart-define-from-file=.env
+   flutter build ipa --dart-define-from-file=.env
    ```
 
 ## 🏗️ Project Structure

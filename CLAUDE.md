@@ -15,6 +15,10 @@ VTOP data using their own credentials. Built by Udhay Adithya.
   to an ObjectBox entity is a schema migration on a shipping app — don't do it
   for state that doesn't deserve one.
 - Codegen: `dart run build_runner build --delete-conflicting-outputs`
+- **Build keys come from `--dart-define-from-file=.env`**, read through
+  `BuildKeys`. `.env` is never an asset: it used to be, and shipped verbatim in
+  every release (GHSA-q2xx-6mc7-4cqm). `bundled_assets_test.dart` guards it. A
+  build without the flag runs with empty keys.
 
 ## How to work here
 

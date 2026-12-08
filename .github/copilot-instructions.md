@@ -12,7 +12,7 @@ flutter pub get
 
 # Run the app (build Rust first on initial setup)
 cd rust && cargo build --release && cd ..
-flutter run
+flutter run --dart-define-from-file=.env
 
 # Lint / static analysis
 flutter analyze
@@ -342,7 +342,7 @@ Read dependencies with `ref`. Code without a `ref` takes them as parameters, or 
 The "For You" feed (`lib/features/home/`) is a community content feed backed by an independent REST API (not VTOP). It is separate from all VTOP scraping.
 
 - **Base URL**: `ServerConstants.forYouApiBaseUrl`
-- **Auth**: `X-API-Key` header using `FOR_YOU_API_KEY` from `.env`
+- **Auth**: `X-API-Key` header using `BuildKeys.forYouApiKey`, compiled in from `.env`
 - **HTTP client**: uses the shared `http.Client` from `httpClientProvider`
 - **Approval gate**: only items with `is_approved == true` are shown to users
 - **Like tracking**: likes are tracked per-session only (in-memory `LikedItemsSession` provider), so they reset on app restart — by design
@@ -425,10 +425,14 @@ else if (res case Right(value: final data)) { /* use data */ }
 - User preferences and settings are always read via Riverpod providers — never read directly from `SharedPreferences` in widgets
 
 ### Environment
-A `.env` file (not committed) must exist in the project root. See `.env.example`:
-- `WIREDASH_SECRET_KEY` — feedback SDK key
-- `FOR_YOU_API_KEY` — community feed API key
-- `VTOP_USERNAME` / `VTOP_PASSWORD` — used only by the Rust `dryrun` binary for local testing
+A `.env` file (not committed) lives in the project root. See `.env.example`:
+- `WIREDASH_SECRET_KEY`: feedback SDK key
+- `FOR_YOU_API_KEY`: community feed API key
+- `VTOP_USERNAME` / `VTOP_PASSWORD`: used only by the Rust `dryrun` binary for local testing
+
+The app never reads `.env` at runtime and it is not a Flutter asset. The two app
+keys are compiled in with `flutter run --dart-define-from-file=.env` (same flag
+for `flutter build`) and read through `lib/core/constants/build_keys.dart`.
 
 ### Commit message format (Conventional Commits)
 `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `ui:`, `perf:`, `rust:`, `bridge:`
