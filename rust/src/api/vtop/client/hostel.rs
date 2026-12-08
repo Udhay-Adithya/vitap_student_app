@@ -504,6 +504,11 @@ impl VtopClient {
 
         self.handle_session_check(&submit_res).await?;
         let response_text = read_body(submit_res).await?;
+        // A refusal such as "You have already applied for Outing this Weekend"
+        // comes back on the reloaded page, in the hidden jsonBom input.
+        if let Some(notice) = parser::outing_response_parser::leave_rejection(&response_text) {
+            return Err(VtopError::LeaveRequestRejected(notice));
+        }
 
         // Parse the HTML response to extract the success/error message
         let parsed_message = parser::outing_response_parser::parse_outing_response(
@@ -647,6 +652,9 @@ impl VtopClient {
 
         self.handle_session_check(&res).await?;
         let response_text = read_body(res).await?;
+        if let Some(notice) = parser::outing_response_parser::leave_rejection(&response_text) {
+            return Err(VtopError::LeaveRequestRejected(notice));
+        }
 
         // Parse the HTML response to extract the success/error message
         let parsed_message = parser::outing_response_parser::parse_outing_response(
