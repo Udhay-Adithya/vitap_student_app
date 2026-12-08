@@ -6,6 +6,7 @@ import 'package:vit_ap_student_app/core/models/capstone_attendance.dart';
 import 'package:vit_ap_student_app/core/models/credentials.dart';
 import 'package:vit_ap_student_app/core/models/user.dart';
 import 'package:vit_ap_student_app/core/providers/current_user.dart';
+import 'package:vit_ap_student_app/core/providers/session_generation.dart';
 import 'package:vit_ap_student_app/features/attendance/repository/attendance_remote_repository.dart';
 
 part 'attendance_viewmodel.g.dart';
@@ -22,6 +23,7 @@ class AttendanceViewMode extends _$AttendanceViewMode {
   }
 
   Future<void> refreshAttendance({bool silentRefresh = false}) async {
+    final generation = ref.read(sessionGenerationProvider);
     if (!silentRefresh) {
       state = const AsyncValue.loading();
     }
@@ -40,6 +42,16 @@ class AttendanceViewMode extends _$AttendanceViewMode {
       password: credentials.password,
       semSubId: credentials.semSubId,
     );
+
+    // A switch changed the semester while this was fetching. The result
+    // belongs to the previous graph and must not be written over the new one.
+    if (!isCurrentSessionGeneration(
+      generation,
+      ref.read(sessionGenerationProvider),
+    )) {
+      state = null;
+      return;
+    }
 
     if (res case Left(value: final failure)) {
       state = AsyncValue.error(failure.message, StackTrace.current);

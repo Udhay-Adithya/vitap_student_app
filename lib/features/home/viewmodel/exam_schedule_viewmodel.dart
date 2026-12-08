@@ -5,6 +5,7 @@ import 'package:vit_ap_student_app/core/models/credentials.dart';
 import 'package:vit_ap_student_app/core/models/exam_schedule.dart';
 import 'package:vit_ap_student_app/core/models/user.dart';
 import 'package:vit_ap_student_app/core/providers/current_user.dart';
+import 'package:vit_ap_student_app/core/providers/session_generation.dart';
 import 'package:vit_ap_student_app/features/home/repository/home_remote_repository.dart';
 
 part 'exam_schedule_viewmodel.g.dart';
@@ -21,6 +22,7 @@ class ExamScheduleViewModel extends _$ExamScheduleViewModel {
   }
 
   Future<void> refreshExamSchedule() async {
+    final generation = ref.read(sessionGenerationProvider);
     state = const AsyncValue.loading();
     final User? user = ref.read(currentUserProvider);
     final userNotifier = ref.read(currentUserProvider.notifier);
@@ -36,6 +38,14 @@ class ExamScheduleViewModel extends _$ExamScheduleViewModel {
       password: credentials.password,
       semSubId: credentials.semSubId,
     );
+
+    if (!isCurrentSessionGeneration(
+      generation,
+      ref.read(sessionGenerationProvider),
+    )) {
+      state = null;
+      return;
+    }
 
     if (res case Left(value: final failure)) {
       state = AsyncValue.error(failure.message, StackTrace.current);
