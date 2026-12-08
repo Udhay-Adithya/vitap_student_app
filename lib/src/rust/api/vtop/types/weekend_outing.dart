@@ -32,6 +32,7 @@ sealed class WeekendOutingRecord with _$WeekendOutingRecord {
     required String bookingId,
     required String status,
     required bool canDownload,
+    required bool canDelete,
   }) = _WeekendOutingRecord;
 
   factory WeekendOutingRecord.fromJson(Map<String, dynamic> json) =>

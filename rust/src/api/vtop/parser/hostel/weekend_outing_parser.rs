@@ -86,6 +86,24 @@ pub fn parse_weekend_outing(html: String) -> Vec<WeekendOutingRecord> {
                 let can_download = !booking_id.is_empty()
                     && status_text.to_lowercase().trim() == "outing request accepted";
 
+                // VTOP shows a delete button (`data-bookingId`, lowercased by the
+                // HTML parser) in the Action column only while the warden has not
+                // acted. A pending request has no download link, so the button is
+                // also the only place its booking id appears.
+                let delete_selector = Selector::parse("button[data-bookingid]").unwrap();
+                let delete_id = row
+                    .select(&delete_selector)
+                    .next()
+                    .and_then(|button| button.value().attr("data-bookingid"))
+                    .map(|id| id.trim().to_string())
+                    .filter(|id| !id.is_empty());
+                let can_delete = delete_id.is_some();
+                let booking_id = if booking_id.is_empty() {
+                    delete_id.unwrap_or_default()
+                } else {
+                    booking_id
+                };
+
                 let record = WeekendOutingRecord {
                     serial: extract_text(0),
                     registration_number: extract_text(1),
@@ -100,6 +118,7 @@ pub fn parse_weekend_outing(html: String) -> Vec<WeekendOutingRecord> {
                     booking_id,
                     status: status_text,
                     can_download,
+                    can_delete,
                 };
 
                 records.push(record);

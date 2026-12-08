@@ -127,6 +127,7 @@ fn weekend_outing() -> Vec<WeekendOutingRecord> {
         booking_id: "W26000000001".into(),
         status: "Outing Request Accepted".into(),
         can_download: true,
+        can_delete: false,
     }]
 }
 

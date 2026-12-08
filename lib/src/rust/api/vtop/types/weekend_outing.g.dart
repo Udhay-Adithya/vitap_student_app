@@ -21,6 +21,7 @@ _WeekendOutingRecord _$WeekendOutingRecordFromJson(Map<String, dynamic> json) =>
       bookingId: json['bookingId'] as String,
       status: json['status'] as String,
       canDownload: json['canDownload'] as bool,
+      canDelete: json['canDelete'] as bool,
     );
 
 Map<String, dynamic> _$WeekendOutingRecordToJson(
@@ -39,4 +40,5 @@ Map<String, dynamic> _$WeekendOutingRecordToJson(
   'bookingId': instance.bookingId,
   'status': instance.status,
   'canDownload': instance.canDownload,
+  'canDelete': instance.canDelete,
 };

@@ -1,6 +1,7 @@
 [
   {
     "booking_id": "W26000000001",
+    "can_delete": false,
     "can_download": true,
     "contact_number": "",
     "date": "2026-07-26",

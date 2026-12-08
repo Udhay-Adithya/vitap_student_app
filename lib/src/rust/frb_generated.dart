@@ -9814,8 +9814,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   WeekendOutingRecord dco_decode_weekend_outing_record(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 13)
-      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
+    if (arr.length != 14)
+      throw Exception('unexpected arr length: expect 14 but see ${arr.length}');
     return WeekendOutingRecord(
       serial: dco_decode_String(arr[0]),
       registrationNumber: dco_decode_String(arr[1]),
@@ -9830,6 +9830,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       bookingId: dco_decode_String(arr[10]),
       status: dco_decode_String(arr[11]),
       canDownload: dco_decode_bool(arr[12]),
+      canDelete: dco_decode_bool(arr[13]),
     );
   }
 
@@ -12325,6 +12326,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_bookingId = sse_decode_String(deserializer);
     var var_status = sse_decode_String(deserializer);
     var var_canDownload = sse_decode_bool(deserializer);
+    var var_canDelete = sse_decode_bool(deserializer);
     return WeekendOutingRecord(
       serial: var_serial,
       registrationNumber: var_registrationNumber,
@@ -12339,6 +12341,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       bookingId: var_bookingId,
       status: var_status,
       canDownload: var_canDownload,
+      canDelete: var_canDelete,
     );
   }
 
@@ -14640,6 +14643,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.bookingId, serializer);
     sse_encode_String(self.status, serializer);
     sse_encode_bool(self.canDownload, serializer);
+    sse_encode_bool(self.canDelete, serializer);
   }
 }
 

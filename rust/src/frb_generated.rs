@@ -11234,6 +11234,7 @@ impl SseDecode for crate::api::vtop::types::weekend_outing::WeekendOutingRecord 
         let mut var_bookingId = <String>::sse_decode(deserializer);
         let mut var_status = <String>::sse_decode(deserializer);
         let mut var_canDownload = <bool>::sse_decode(deserializer);
+        let mut var_canDelete = <bool>::sse_decode(deserializer);
         return crate::api::vtop::types::weekend_outing::WeekendOutingRecord {
             serial: var_serial,
             registration_number: var_registrationNumber,
@@ -11248,6 +11249,7 @@ impl SseDecode for crate::api::vtop::types::weekend_outing::WeekendOutingRecord 
             booking_id: var_bookingId,
             status: var_status,
             can_download: var_canDownload,
+            can_delete: var_canDelete,
         };
     }
 }
@@ -13497,6 +13499,7 @@ impl flutter_rust_bridge::IntoDart
             self.booking_id.into_into_dart().into_dart(),
             self.status.into_into_dart().into_dart(),
             self.can_download.into_into_dart().into_dart(),
+            self.can_delete.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -15665,6 +15668,7 @@ impl SseEncode for crate::api::vtop::types::weekend_outing::WeekendOutingRecord 
         <String>::sse_encode(self.booking_id, serializer);
         <String>::sse_encode(self.status, serializer);
         <bool>::sse_encode(self.can_download, serializer);
+        <bool>::sse_encode(self.can_delete, serializer);
     }
 }
 
