@@ -96,8 +96,8 @@ class SemesterViewModel extends _$SemesterViewModel {
   /// Loads the list for the app bar picker and returns the saved semester id.
   ///
   /// Stored semesters are used as they are. VTOP is contacted only when none
-  /// are stored, and this runs from an explicit tap on the switch button.
-  Future<String?> loadForSwitch() async {
+  /// are stored or [refresh] asks for it, and both come from an explicit tap.
+  Future<String?> loadForSwitch({bool refresh = false}) async {
     final credentials = await ref
         .read(currentUserProvider.notifier)
         .getSavedCredentials();
@@ -112,6 +112,7 @@ class SemesterViewModel extends _$SemesterViewModel {
     await fetchSemesters(
       registrationNumber: credentials.registrationNumber,
       password: credentials.password,
+      needsUpdate: refresh,
     );
     return credentials.semSubId;
   }

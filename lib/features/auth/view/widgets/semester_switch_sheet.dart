@@ -28,6 +28,7 @@ class SemesterSwitchSheet extends ConsumerStatefulWidget {
 
 class _SemesterSwitchSheetState extends ConsumerState<SemesterSwitchSheet> {
   String? _currentSemesterId;
+  bool _checkingForNew = false;
 
   @override
   void initState() {
@@ -41,6 +42,17 @@ class _SemesterSwitchSheetState extends ConsumerState<SemesterSwitchSheet> {
         .loadForSwitch();
     if (!mounted) return;
     setState(() => _currentSemesterId = currentId);
+  }
+
+  /// The list is served from the cache, so a semester VTOP opened after the
+  /// last login only shows up when the student asks for it here.
+  Future<void> _checkForNew() async {
+    setState(() => _checkingForNew = true);
+    await ref
+        .read(semesterViewModelProvider.notifier)
+        .loadForSwitch(refresh: true);
+    if (!mounted) return;
+    setState(() => _checkingForNew = false);
   }
 
   void _select(SemesterInfo semester) {
@@ -100,7 +112,7 @@ class _SemesterSwitchSheetState extends ConsumerState<SemesterSwitchSheet> {
       );
     }
 
-    return ConstrainedBox(
+    final list = ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.45,
       ),
@@ -135,6 +147,24 @@ class _SemesterSwitchSheetState extends ConsumerState<SemesterSwitchSheet> {
           );
         },
       ),
+    );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        list,
+        const SizedBox(height: 8),
+        TextButton.icon(
+          onPressed: _checkingForNew ? null : _checkForNew,
+          icon: _checkingForNew
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.refresh_rounded),
+          label: const Text('Check for new semesters'),
+        ),
+      ],
     );
   }
 

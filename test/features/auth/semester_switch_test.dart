@@ -258,6 +258,25 @@ void main() {
         ]);
       });
 
+      /// The list is cache-first, so a semester VTOP opened after the last
+      /// login never appeared. "Check for new semesters" must reach VTOP even
+      /// with a cached list, and store what it finds.
+      test('an explicit refresh fetches even with a cached list', () async {
+        final ref = harness();
+        await ref.read(authLocalRepositoryProvider).saveSemesters(const [
+          SemesterInfo(id: 'CACHED', name: 'Fall Semester 2026-27'),
+        ]);
+
+        await ref
+            .read(semesterViewModelProvider.notifier)
+            .loadForSwitch(refresh: true);
+
+        expect(remote.fetchCalls, 1);
+        expect(ref.read(semesterViewModelProvider)?.value?.map((s) => s.id), [
+          'REMOTE',
+        ]);
+      });
+
       /// With nothing stored the picker has to fetch once, from the explicit
       /// tap that opened it. The result is cached for the next open.
       test('fetches once when nothing is stored', () async {
