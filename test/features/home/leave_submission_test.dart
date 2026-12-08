@@ -54,8 +54,12 @@ class _RecordingOutingRepository extends Fake
     required String password,
   }) async {
     calls.add('vacation reports');
+    await reportsGate?.future;
     return Left(Failure('No internet connection'));
   }
+
+  /// When set, the vacation history waits for it before answering.
+  Completer<void>? reportsGate;
 
   @override
   Future<Either<Failure, List<GeneralOutingReport>>> fetchGeneralOutingReports({
@@ -258,6 +262,34 @@ void main() {
 
         expect(await deleting, isTrue);
         expect(repository.calls, ['delete vacation L1', 'vacation reports']);
+      });
+
+      // Settling before the refetch brought the delete button back while the
+      // first delete was still waiting to close the sheet, so a second
+      // confirmation could open and be the one that got closed.
+      test('stays deleting until the history has refetched', () async {
+        final ref = harness();
+        ref.listen(vacationReportsViewModelProvider, (_, _) {});
+        ref.listen(leaveDeletionProvider(LeaveKind.vacation), (_, _) {});
+        repository.reportsGate = Completer<void>();
+
+        final deleting = ref
+            .read(leaveDeletionProvider(LeaveKind.vacation).notifier)
+            .delete(leaveId: 'L1');
+        await Future<void>.delayed(Duration.zero);
+
+        expect(repository.calls, ['delete vacation L1', 'vacation reports']);
+        expect(
+          ref.read(leaveDeletionProvider(LeaveKind.vacation))?.isLoading,
+          isTrue,
+        );
+
+        repository.reportsGate!.complete();
+        await deleting;
+        expect(
+          ref.read(leaveDeletionProvider(LeaveKind.vacation))?.value,
+          'deleted',
+        );
       });
 
       test(

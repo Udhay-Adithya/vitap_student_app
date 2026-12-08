@@ -141,7 +141,9 @@ class LeaveDeletion extends _$LeaveDeletion {
         state = AsyncValue.error(failure.message, StackTrace.current);
         return false;
       case Right(value: final response):
-        state = AsyncValue.data(response);
+        // Stay loading through the refetch: the sheet's delete button comes
+        // back the moment this settles, and the first delete's handler still
+        // has to close the sheet once the refetch is done.
         await switch (kind) {
           LeaveKind.general =>
             ref
@@ -152,6 +154,7 @@ class LeaveDeletion extends _$LeaveDeletion {
                 .read(vacationReportsViewModelProvider.notifier)
                 .fetchVacationReports(silentRefresh: true),
         };
+        state = AsyncValue.data(response);
         return true;
     }
   }
@@ -261,10 +264,11 @@ class WeekendOutingDeletion extends _$WeekendOutingDeletion {
         state = AsyncValue.error(failure.message, StackTrace.current);
         return false;
       case Right(value: final response):
-        state = AsyncValue.data(response);
+        // Stays loading through the refetch, as in [LeaveDeletion].
         await ref
             .read(weekendOutingReportsViewModelProvider.notifier)
             .fetchWeekendOutingReports(silentRefresh: true);
+        state = AsyncValue.data(response);
         return true;
     }
   }

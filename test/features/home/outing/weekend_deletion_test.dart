@@ -58,8 +58,12 @@ class _RecordingRepository extends Fake implements OutingRemoteRepository {
     required String password,
   }) async {
     calls.add('weekend reports');
+    await reportsGate?.future;
     return const Right([]);
   }
+
+  /// When set, the weekend history waits for it before answering.
+  Completer<void>? reportsGate;
 }
 
 void main() {
@@ -128,6 +132,30 @@ void main() {
 
         expect(await deleting, isTrue);
         expect(repository.calls, ['delete weekend W1', 'weekend reports']);
+      });
+
+      // Settling before the refetch brought the delete button back while the
+      // first delete was still waiting to close the sheet.
+      test('stays deleting until the history has refetched', () async {
+        final ref = harness();
+        ref.listen(weekendOutingReportsViewModelProvider, (_, _) {});
+        ref.listen(weekendOutingDeletionProvider, (_, _) {});
+        repository.reportsGate = Completer<void>();
+
+        final deleting = ref
+            .read(weekendOutingDeletionProvider.notifier)
+            .delete(bookingId: 'W1');
+        await Future<void>.delayed(Duration.zero);
+
+        expect(repository.calls, ['delete weekend W1', 'weekend reports']);
+        expect(ref.read(weekendOutingDeletionProvider)?.isLoading, isTrue);
+
+        repository.reportsGate!.complete();
+        await deleting;
+        expect(
+          ref.read(weekendOutingDeletionProvider)?.value,
+          'Outing request deleted successfully.',
+        );
       });
 
       test(
