@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vit_ap_student_app/core/constants/attendance_constants.dart';
 import 'package:vit_ap_student_app/core/models/attendance.dart';
 import 'package:vit_ap_student_app/core/providers/current_user.dart';
+import 'package:vit_ap_student_app/core/utils/attendance_standing.dart';
 import 'package:vit_ap_student_app/core/utils/format_to_12_hour.dart';
 import 'package:vit_ap_student_app/features/attendance/view/widgets/attendance_bottom_sheet.dart';
 import 'package:vit_ap_student_app/features/home/utils/class_attendance_match.dart';
@@ -190,14 +192,14 @@ class _AttendanceBlock extends StatelessWidget {
         cs.tertiary,
         cs.tertiaryContainer,
         cs.onTertiaryContainer,
-        'Close to 75%',
+        'Close to ${attendanceThreshold.round()}%',
         Icons.warning_amber_rounded,
       ),
       AttendanceStanding.belowThreshold => (
         cs.error,
         cs.errorContainer,
         cs.onErrorContainer,
-        'Below 75%',
+        'Below ${attendanceThreshold.round()}%',
         Icons.error_outline_rounded,
       ),
     };

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:vit_ap_student_app/core/constants/attendance_constants.dart';
+import 'package:vit_ap_student_app/core/utils/attendance_standing.dart'
+    as standing;
 
 class AttendancePercentageText extends StatelessWidget {
   final double attendancePercentage;
@@ -18,9 +21,10 @@ class AttendancePercentageText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLowAttendance =
-        attendancePercentage < 75 && attendancePercentage > 0;
-    final deficit = isLowAttendance ? (75 - attendancePercentage).ceil() : 0;
+    final isLowAttendance = standing.isLowAttendance(attendancePercentage);
+    final deficit = isLowAttendance
+        ? (attendanceThreshold - attendancePercentage).ceil()
+        : 0;
 
     return Row(
       mainAxisSize: MainAxisSize.min,

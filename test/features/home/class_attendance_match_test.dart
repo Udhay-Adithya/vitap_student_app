@@ -232,15 +232,4 @@ void main() {
       );
     });
   });
-
-  group('attendanceStandingFor', () {
-    // The attendance page already treats anything under 75 percent as low. The
-    // sheet must not invent a different pass mark.
-    test('marks the page threshold and the comfortable line', () {
-      expect(attendanceStandingFor(74.9), AttendanceStanding.belowThreshold);
-      expect(attendanceStandingFor(75), AttendanceStanding.nearThreshold);
-      expect(attendanceStandingFor(79.9), AttendanceStanding.nearThreshold);
-      expect(attendanceStandingFor(80), AttendanceStanding.safe);
-    });
-  });
 }

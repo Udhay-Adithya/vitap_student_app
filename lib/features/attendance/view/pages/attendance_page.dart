@@ -12,6 +12,7 @@ import 'package:vit_ap_student_app/core/models/user.dart';
 import 'package:vit_ap_student_app/core/providers/current_user.dart';
 import 'package:vit_ap_student_app/core/providers/user_preferences_notifier.dart';
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
+import 'package:vit_ap_student_app/core/utils/course_type.dart';
 import 'package:vit_ap_student_app/core/utils/show_snackbar.dart';
 import 'package:vit_ap_student_app/features/attendance/view/widgets/attendance_course_card.dart';
 import 'package:vit_ap_student_app/features/attendance/view/widgets/capstone_attendance_card.dart';
@@ -23,8 +24,8 @@ import 'package:vit_ap_student_app/features/attendance/viewmodel/attendance_view
 /// students never have one, so its tab appears only when there is a
 /// registration to put in it.
 List<String> attendanceTabs({required bool hasCapstone}) => [
-  'Theory',
-  'Lab',
+  CourseCategories.theory,
+  CourseCategories.lab,
   if (hasCapstone) 'Capstone',
 ];
 
@@ -150,8 +151,8 @@ class AttendancePageState extends ConsumerState<AttendancePage> {
                     notification.depth == 1,
                 child: TabBarView(
                   children: [
-                    _buildBody(user, 'Theory'),
-                    _buildBody(user, 'Lab'),
+                    _buildBody(user, CourseCategories.theory),
+                    _buildBody(user, CourseCategories.lab),
                     if (capstone != null) _buildCapstoneBody(capstone),
                   ],
                 ),
@@ -173,10 +174,14 @@ class AttendancePageState extends ConsumerState<AttendancePage> {
 
     final attendances = user.attendance.toList();
 
-    // Filter attendances based on course type
-    final filteredAttendances = attendances.where((attendance) {
-      return attendance.courseType.contains(courseTypeFilter);
-    }).toList();
+    final filteredAttendances = attendances
+        .where(
+          (attendance) => CourseTypeHelper.matchesCategory(
+            attendance.courseType,
+            courseTypeFilter,
+          ),
+        )
+        .toList();
 
     if (filteredAttendances.isEmpty) {
       return EmptyContentView(
