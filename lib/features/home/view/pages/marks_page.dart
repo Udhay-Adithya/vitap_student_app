@@ -24,7 +24,7 @@ class MarksPage extends ConsumerStatefulWidget {
 }
 
 class _MarksPageState extends ConsumerState<MarksPage>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   DateTime? lastSynced;
   TabController? _tabController;
   List<String> _courseCategories = [];
@@ -43,11 +43,19 @@ class _MarksPageState extends ConsumerState<MarksPage>
   }
 
   void _initTabController(List<String> categories) {
-    if (_courseCategories.length != categories.length ||
-        !_courseCategories.every((e) => categories.contains(e))) {
-      _tabController?.dispose();
-      _courseCategories = categories;
-      _tabController = TabController(length: categories.length, vsync: this);
+    if (_courseCategories.length == categories.length &&
+        _courseCategories.every(categories.contains)) {
+      return;
+    }
+
+    // A semester switch can change the categories while this page stays
+    // mounted. The TabBar from the last frame still listens to the old
+    // controller until this frame replaces it, so it is disposed afterwards.
+    final TabController? previous = _tabController;
+    _courseCategories = categories;
+    _tabController = TabController(length: categories.length, vsync: this);
+    if (previous != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
     }
   }
 
