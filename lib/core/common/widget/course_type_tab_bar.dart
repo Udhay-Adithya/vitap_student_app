@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vit_ap_student_app/core/common/widget/app_tab_bar.dart';
+import 'package:vit_ap_student_app/core/utils/course_type.dart';
 
 /// The attendance page's tab bar.
 ///
@@ -15,7 +16,7 @@ class CourseTypeTabBar extends StatelessWidget implements PreferredSizeWidget {
   const CourseTypeTabBar({
     super.key,
     this.controller,
-    this.tabs = const ['Theory', 'Lab'],
+    this.tabs = const [CourseCategories.theory, CourseCategories.lab],
   });
 
   @override
