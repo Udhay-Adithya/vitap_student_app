@@ -2,6 +2,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vit_ap_student_app/core/providers/current_user.dart';
 import 'package:vit_ap_student_app/core/providers/session_generation.dart';
+import 'package:vit_ap_student_app/core/providers/session_write_lock.dart';
 import 'package:vit_ap_student_app/features/account/repository/account_remote_repository.dart';
 import 'package:vit_ap_student_app/features/auth/model/semester_switch.dart';
 import 'package:vit_ap_student_app/features/auth/repository/auth_local_repository.dart';
@@ -130,6 +131,7 @@ class SemesterViewModel extends _$SemesterViewModel {
     // The session this switch belongs to. Logout, another account or a newer
     // switch advances it, and this result must then be dropped.
     final startedAt = ref.read(sessionGenerationProvider);
+    final writeLock = ref.read(sessionWriteLockProvider);
 
     try {
       final credentials = await userNotifier.getSavedCredentials();
@@ -146,6 +148,7 @@ class SemesterViewModel extends _$SemesterViewModel {
           startedAt,
           ref.read(sessionGenerationProvider),
         ),
+        exclusive: writeLock.run,
         fetch: (semSubId) => accountRepository.syncUser(
           registrationNumber: credentials.registrationNumber,
           password: credentials.password,

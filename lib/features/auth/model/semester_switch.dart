@@ -48,6 +48,9 @@ typedef SemesterCommitter =
 /// Puts the previous credentials back after a failed commit.
 typedef SemesterRollback = Future<void> Function(Credentials previous);
 
+/// Runs [body] with no other session write (login, logout) in between.
+typedef SessionExclusive = Future<void> Function(Future<void> Function() body);
+
 /// Switches the whole app to [semester], fetching before writing anything.
 ///
 /// A fetch failure (including a cancelled OTP) returns [SemesterSwitchFailed]
@@ -62,12 +65,14 @@ Future<SemesterSwitchOutcome> switchSemester({
   required SemesterCommitter commit,
   required SemesterRollback rollback,
   bool Function()? isCurrent,
+  SessionExclusive? exclusive,
 }) async {
   if (semester.id == credentials.semSubId) {
     return const SemesterSwitchUnchanged();
   }
 
   final stillCurrent = isCurrent ?? () => true;
+  final guard = exclusive ?? (body) => body();
 
   final Either<Failure, User> fetched;
   try {
@@ -81,16 +86,27 @@ Future<SemesterSwitchOutcome> switchSemester({
       return SemesterSwitchFailed(failure.message);
 
     case Right(value: final user):
-      if (!stillCurrent()) return const SemesterSwitchAbandoned();
-      try {
-        await commit(credentials.copyWith(semSubId: semester.id), user);
-      } catch (_) {
-        if (stillCurrent()) await _rollback(rollback, credentials);
-        return const SemesterSwitchFailed(
-          'Could not save the new semester. Please try again.',
-        );
-      }
-      return SemesterSwitchSucceeded(semesterId: semester.id, user: user);
+      // The session check and every write share one exclusive section, so a
+      // logout cannot slip in after the check and be undone by the writes.
+      SemesterSwitchOutcome outcome = SemesterSwitchSucceeded(
+        semesterId: semester.id,
+        user: user,
+      );
+      await guard(() async {
+        if (!stillCurrent()) {
+          outcome = const SemesterSwitchAbandoned();
+          return;
+        }
+        try {
+          await commit(credentials.copyWith(semSubId: semester.id), user);
+        } catch (_) {
+          await _rollback(rollback, credentials);
+          outcome = const SemesterSwitchFailed(
+            'Could not save the new semester. Please try again.',
+          );
+        }
+      });
+      return outcome;
   }
 }
 

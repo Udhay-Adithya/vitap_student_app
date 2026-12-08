@@ -48,7 +48,7 @@ final class ExamScheduleViewModelProvider
 }
 
 String _$examScheduleViewModelHash() =>
-    r'4dd81588a5e248c2a40e6a83280a1cff5cedbdf2';
+    r'60132a9167dd68840ab73b98964d046f6f1603e4';
 
 abstract class _$ExamScheduleViewModel
     extends $Notifier<AsyncValue<List<ExamSchedule>>?> {

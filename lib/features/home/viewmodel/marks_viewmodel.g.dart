@@ -41,7 +41,7 @@ final class MarksViewModelProvider
   }
 }
 
-String _$marksViewModelHash() => r'd946c89f574be98ac8eee80b18041738511946ab';
+String _$marksViewModelHash() => r'7b6ad30719a330a78931214c9fcea9e2c24e4a3a';
 
 abstract class _$MarksViewModel extends $Notifier<AsyncValue<List<Mark>>?> {
   AsyncValue<List<Mark>>? build();

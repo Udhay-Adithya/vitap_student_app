@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:vit_ap_student_app/core/error/failure.dart';
 import 'package:vit_ap_student_app/core/models/credentials.dart';
 import 'package:vit_ap_student_app/core/models/user.dart';
+import 'package:vit_ap_student_app/core/providers/session_write_lock.dart';
 import 'package:vit_ap_student_app/features/auth/model/semester_switch.dart';
 import 'package:vit_ap_student_app/src/rust/api/vtop/types/semester.dart';
 
@@ -93,6 +96,77 @@ void main() {
         expect(outcome, isA<SemesterSwitchAbandoned>());
       },
     );
+
+    /// The bug this locks down: the session was checked once, before the
+    /// commit's awaited writes, so a logout landing between those writes was
+    /// undone by them. The check and the writes now share one exclusive
+    /// section, and a logout queued behind it runs only after the commit.
+    test('a logout queued during the commit runs after it', () async {
+      final lock = SessionWriteLock();
+      final events = <String>[];
+      final midCommit = Completer<void>();
+      final finishCommit = Completer<void>();
+      var current = true;
+
+      final switching = switchSemester(
+        semester: _newSemester,
+        credentials: _credentials(),
+        isCurrent: () => current,
+        exclusive: lock.run,
+        fetch: (_) async => Right(newUser()),
+        commit: (_, _) async {
+          events.add('credentials written');
+          midCommit.complete();
+          await finishCommit.future;
+          events.add('graph written');
+        },
+        rollback: (_) async => fail('a successful commit must not roll back'),
+      );
+
+      await midCommit.future;
+      current = false;
+      final logout = lock.run(() async => events.add('logout cleared'));
+      await pumpEventQueue();
+      expect(events, ['credentials written']);
+
+      finishCommit.complete();
+      await Future.wait([switching, logout]);
+      expect(events, [
+        'credentials written',
+        'graph written',
+        'logout cleared',
+      ]);
+    });
+
+    /// A logout that already holds the section when the fetch returns has
+    /// moved the session on, so the switch must write nothing at all.
+    test('a switch waiting behind a logout is abandoned', () async {
+      final lock = SessionWriteLock();
+      final logoutRunning = Completer<void>();
+      final finishLogout = Completer<void>();
+      var current = true;
+
+      final logout = lock.run(() async {
+        current = false;
+        logoutRunning.complete();
+        await finishLogout.future;
+      });
+      await logoutRunning.future;
+
+      final switching = switchSemester(
+        semester: _newSemester,
+        credentials: _credentials(),
+        isCurrent: () => current,
+        exclusive: lock.run,
+        fetch: (_) async => Right(newUser()),
+        commit: (_, _) async => fail('a stale switch must not commit'),
+        rollback: (_) async => fail('a stale switch must not roll back'),
+      );
+
+      finishLogout.complete();
+      await logout;
+      expect(await switching, isA<SemesterSwitchAbandoned>());
+    });
 
     /// A write that fails after the fetch must put the old id back, or the
     /// stored semester and the data on screen disagree again.

@@ -3,6 +3,7 @@ import 'package:vit_ap_student_app/core/models/credentials.dart';
 import 'package:vit_ap_student_app/core/models/user.dart';
 import 'package:vit_ap_student_app/core/providers/reminder_scheduler.dart';
 import 'package:vit_ap_student_app/core/providers/session_generation.dart';
+import 'package:vit_ap_student_app/core/providers/session_write_lock.dart';
 import 'package:vit_ap_student_app/core/providers/user_preferences_notifier.dart';
 import 'package:vit_ap_student_app/core/repository/session_repository.dart';
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
@@ -28,6 +29,12 @@ class CurrentUserNotifier extends _$CurrentUserNotifier {
     // A new account replaces whatever session was here before, so work that
     // started under the old one must not land on top of it.
     ref.read(sessionGenerationProvider.notifier).advance();
+    await ref
+        .read(sessionWriteLockProvider)
+        .run(() => _login(user, credentials));
+  }
+
+  Future<void> _login(User user, Credentials credentials) async {
     try {
       final saved = _session.saveUserGraph(user);
       await _session.saveCredentials(credentials);
@@ -58,6 +65,10 @@ class CurrentUserNotifier extends _$CurrentUserNotifier {
     // Advance before the first await: a switch or refresh already in flight
     // must not restore this account once the logout has cleared it.
     ref.read(sessionGenerationProvider.notifier).advance();
+    await ref.read(sessionWriteLockProvider).run(_logout);
+  }
+
+  Future<void> _logout() async {
     try {
       state = null;
       _session.clearUserData();
