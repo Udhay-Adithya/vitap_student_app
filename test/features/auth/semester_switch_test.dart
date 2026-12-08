@@ -26,6 +26,7 @@ import '../../helpers/provider_harness.dart';
 
 class _FakeAuthRepository extends Fake implements AuthRemoteRepository {
   int fetchCalls = 0;
+  Future<void>? gate;
 
   @override
   Future<Either<Failure, List<SemesterInfo>>> fetchSemesters({
@@ -33,6 +34,7 @@ class _FakeAuthRepository extends Fake implements AuthRemoteRepository {
     required String password,
   }) async {
     fetchCalls++;
+    if (gate != null) await gate;
     return const Right([
       SemesterInfo(id: 'REMOTE', name: 'Winter Semester 2026-27'),
     ]);
@@ -98,7 +100,7 @@ void main() {
       late _FakeAuthRepository remote;
       late _FakeAccountRepository account;
 
-      ProviderContainer harness() {
+      ProviderContainer harness({bool listen = true}) {
         deps = testDependencies(credentials: testCredentials(semSubId: 'OLD'));
         remote = _FakeAuthRepository();
         account = _FakeAccountRepository();
@@ -113,7 +115,7 @@ void main() {
         // Auto-disposed: without a listener the notifier is torn down between
         // reads and its state reads back as null. The sheet being open is
         // exactly this subscription.
-        container.listen(semesterViewModelProvider, (_, _) {});
+        if (listen) container.listen(semesterViewModelProvider, (_, _) {});
         return container;
       }
 
@@ -316,6 +318,25 @@ void main() {
 
         final selected = await local.getSelectedSemester();
         expect(selected.fold((_) => null, (s) => s?.id), 'REMOTE');
+      });
+
+      /// Closing the sheet mid-fetch removed the notifier's only listener and
+      /// disposed it before the result was assigned, which threw.
+      test('closing the picker mid-fetch does not throw', () async {
+        final ref = harness(listen: false);
+        final gate = Completer<void>();
+        remote.gate = gate.future;
+        final sheet = ref.listen(semesterViewModelProvider, (_, _) {});
+
+        final loading = ref
+            .read(semesterViewModelProvider.notifier)
+            .loadForSwitch(refresh: true);
+        await pumpEventQueue();
+        sheet.close();
+        await pumpEventQueue();
+        gate.complete();
+
+        await expectLater(loading, completes);
       });
 
       /// With nothing stored the picker has to fetch once, from the explicit

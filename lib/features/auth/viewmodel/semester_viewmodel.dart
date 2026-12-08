@@ -98,6 +98,17 @@ class SemesterViewModel extends _$SemesterViewModel {
   /// Stored semesters are used as they are. VTOP is contacted only when none
   /// are stored or [refresh] asks for it, and both come from an explicit tap.
   Future<String?> loadForSwitch({bool refresh = false}) async {
+    // The sheet is this notifier's only listener on most pages. Closing it
+    // mid-fetch would dispose the notifier before the result is assigned.
+    final link = ref.keepAlive();
+    try {
+      return await _loadForSwitch(refresh: refresh);
+    } finally {
+      link.close();
+    }
+  }
+
+  Future<String?> _loadForSwitch({required bool refresh}) async {
     final credentials = await ref
         .read(currentUserProvider.notifier)
         .getSavedCredentials();
