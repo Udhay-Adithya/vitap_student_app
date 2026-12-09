@@ -16,7 +16,7 @@
     <a href="https://www.gnu.org/licenses/gpl-3.0">
     <img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL-3.0">
     </a>
-    <img src="https://img.shields.io/badge/Version-2.5.2-blue.svg" alt="Version 2.5.2">
+    <img src="https://img.shields.io/badge/Version-2.6.0-blue.svg" alt="Version 2.6.0">
     <a href="https://github.com/Udhay-Adithya/vit_ap_student_app/issues">
     <img src="https://img.shields.io/github/issues/Udhay-Adithya/vit_ap_student_app" alt="GitHub issues">
     </a>
