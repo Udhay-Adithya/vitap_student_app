@@ -5,6 +5,55 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Vacation outings, on their own tab beside weekend and general outings, with their history kept on the device like the others ([#170](https://github.com/Udhay-Adithya/vitap_student_app/pull/170))
+- A pending outing request can be deleted from its detail sheet, for weekend, general and vacation outings ([#170](https://github.com/Udhay-Adithya/vitap_student_app/pull/170))
+- VTOP's leave rules are listed under the outing form, and the time pickers only offer the hours VTOP accepts ([#170](https://github.com/Udhay-Adithya/vitap_student_app/pull/170))
+- The class detail sheet on the home page shows that subject's attendance, read from what is already on the device, and opens the full attendance summary on a tap ([#178](https://github.com/Udhay-Adithya/vitap_student_app/pull/178))
+- Open Source Licenses screen under Account > About, listing the app's license and notice, `lib_vtop`'s, the Google Sans font license and the credits for the Meteocons weather icons and the Flaticon mortarboard icon, alongside every package license ([#123](https://github.com/Udhay-Adithya/vitap_student_app/pull/123))
+
+### Changed
+
+- The app is now licensed under GPL-3.0-only with additional attribution terms, after a rebranded copy was published on Google Play with the license and credits removed. Releases up to and including 2.5.2 remain MIT, and `lib_vtop` stays Apache-2.0 ([#123](https://github.com/Udhay-Adithya/vitap_student_app/pull/123))
+- A general outing must last at least 24 hours, which VTOP requires, and the form says so before sending it ([#170](https://github.com/Udhay-Adithya/vitap_student_app/pull/170))
+- The app no longer contacts four third-party hosts to check for an internet connection before login, the semester fetch and outing refreshes. The request itself is the test, which saves a round trip each time ([#112](https://github.com/Udhay-Adithya/vitap_student_app/pull/112))
+- Updated `file_picker` from a beta to a stable release, `app_settings`, `flutter_dotenv` and `home_widget` to new major versions, and 80+ other packages within their ranges ([#161](https://github.com/Udhay-Adithya/vitap_student_app/pull/161))
+
+### Fixed
+
+- Timetable classes show their course name, faculty, slot and venue again. Since Fall Semester 2026-27 every class had no name and read "Faculty not available", because VTOP added a checkbox column to the course list and the app read each column's neighbour. Columns are now found by their header ([#182](https://github.com/Udhay-Adithya/vitap_student_app/pull/182))
+- General outings can be applied for again. VTOP folded General Outing into a new General/Vacation Outing page and the old page now answers "This menu is not available at present", so every general outing failed ([#170](https://github.com/Udhay-Adithya/vitap_student_app/pull/170))
+- An outing VTOP turns down now shows VTOP's reason instead of a green "applied" message. VTOP answers with the same page whether it accepts a request or not, and the refusal sat in a hidden field the app never read. This affected weekend, general and vacation outings ([#170](https://github.com/Udhay-Adithya/vitap_student_app/pull/170))
+- The login and assignment upload OTP fields accept VTOP's new codes, which mix letters, digits and symbols and vary in length. The six-digit boxes left nobody able to type the code VTOP mailed them ([#169](https://github.com/Udhay-Adithya/vitap_student_app/pull/169))
+- Pending payment totals show one rupee sign instead of two ([#173](https://github.com/Udhay-Adithya/vitap_student_app/pull/173))
+- Refreshing marks or the exam schedule, or syncing the account, without saved credentials reports the problem instead of leaving the page on a spinner ([#126](https://github.com/Udhay-Adithya/vitap_student_app/pull/126))
+- Opening the VTOP portal shows the usual OTP sheet when VTOP asks for a code, instead of raw error text ([#124](https://github.com/Udhay-Adithya/vitap_student_app/pull/124))
+- Outing history pages that come back empty or fail can be pulled to refresh ([73fcac3](https://github.com/Udhay-Adithya/vitap_student_app/commit/73fcac3))
+- Corrected a typo in the For You student email requirement ([#180](https://github.com/Udhay-Adithya/vitap_student_app/pull/180))
+
+### Security
+
+- The VTOP portal compares a page's parsed host before loading it. Checking only how the address started also let through look-alike addresses such as `vtop.vitap.ac.in.example.com`, which would have loaded another site inside the WebView holding your VTOP session ([GHSA-85gf-p59x-grqp](https://github.com/Udhay-Adithya/vitap_student_app/security/advisories/GHSA-85gf-p59x-grqp))
+- Your grade history is sent to the CGPA calculator in the link's fragment, which browsers never send to the server, instead of the query string, which reached the calculator host's request logs ([#140](https://github.com/Udhay-Adithya/vitap_student_app/pull/140))
+- Release builds no longer write to the device log. Refreshing attendance printed the whole attendance record there, where `adb logcat`, bug reports and apps with log access could read it ([#141](https://github.com/Udhay-Adithya/vitap_student_app/pull/141))
+- Logging out ends the VTOP session the app held in memory, clears the portal's VTOP cookies and deletes files opened with "View" ([#142](https://github.com/Udhay-Adithya/vitap_student_app/pull/142))
+- Your data is no longer included in Android cloud backups or device-to-device transfers. The setting meant to turn them off sat on the wrong element and did nothing ([#138](https://github.com/Udhay-Adithya/vitap_student_app/pull/138))
+- Links in For You items, announcements and the changelog open only if they are web links, so an `intent:`, `file:`, `tel:` or `sms:` link written into one can't reach the system ([#143](https://github.com/Udhay-Adithya/vitap_student_app/pull/143))
+- Updated `rustls`, `tokio`, `url`, `cookie` and other Rust crates past open security advisories ([#139](https://github.com/Udhay-Adithya/vitap_student_app/pull/139), [#146](https://github.com/Udhay-Adithya/vitap_student_app/pull/146))
+
+### Internal
+
+- Replaced `get_it` with Riverpod providers ([#113](https://github.com/Udhay-Adithya/vitap_student_app/pull/113)), put the VTOP repositories behind interfaces ([#119](https://github.com/Udhay-Adithya/vitap_student_app/pull/119)), served demo mode through repositories ([#120](https://github.com/Udhay-Adithya/vitap_student_app/pull/120)), reached the notification, demo and home widget services through providers ([#121](https://github.com/Udhay-Adithya/vitap_student_app/pull/121)) and split storage and reminders out of the current user notifier ([#122](https://github.com/Udhay-Adithya/vitap_student_app/pull/122))
+- The VTOP portal opens its session through a repository, so its failures are worded and tested like every other page's ([#124](https://github.com/Udhay-Adithya/vitap_student_app/pull/124))
+- `lib_vtop` ships 327 crates instead of 431: `image` builds only the decoders it needs, and the unmaintained `rustls-pemfile` and `dotenv` are gone ([#145](https://github.com/Udhay-Adithya/vitap_student_app/pull/145))
+- Dependencies are audited: `cargo audit` on every Rust lockfile change and weekly, Dependabot for every ecosystem, GitHub Actions pinned to commit SHAs and the ObjectBox download in CI checksummed ([#146](https://github.com/Udhay-Adithya/vitap_student_app/pull/146))
+- Removed the unused Firestore rules, which allowed every read and write, and a reference to a Firebase project that no longer exists ([#144](https://github.com/Udhay-Adithya/vitap_student_app/pull/144))
+- iOS pods build for iOS 15 and up, which Xcode 27 requires ([#183](https://github.com/Udhay-Adithya/vitap_student_app/pull/183))
+- Cleared the `dart format` backlog and check formatting in CI ([#109](https://github.com/Udhay-Adithya/vitap_student_app/pull/109))
+
 ## [2.5.2] - 2026-10-10
 
 ### Changed
