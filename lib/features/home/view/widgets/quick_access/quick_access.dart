@@ -15,6 +15,8 @@ import 'package:vit_ap_student_app/features/home/view/pages/mentor_page.dart';
 import 'package:vit_ap_student_app/features/home/view/pages/outing/outing_page.dart';
 import 'package:vit_ap_student_app/features/home/view/pages/payments_page.dart';
 import 'package:vit_ap_student_app/features/home/view/widgets/quick_access/quick_access_icon.dart';
+import 'package:vit_ap_student_app/features/mess_menu/view/pages/mess_menu_page.dart';
+import 'package:vit_ap_student_app/features/mess_menu/view/widgets/mess_utensils_icon.dart';
 import 'package:vit_ap_student_app/features/vtop_webview/view/pages/vtop_webview_page.dart';
 
 /// The Quick Access shortcut grid on the home page.
@@ -43,10 +45,10 @@ class _QuickAccessState extends ConsumerState<QuickAccess> {
 
   static const List<_QuickAccessItem> _items = <_QuickAccessItem>[
     _QuickAccessItem(
-      icon: Iconsax.finger_scan_copy,
-      label: 'Biometric',
-      feature: 'biometric',
-      builder: _biometricPage,
+      iconBuilder: _messMenuIcon,
+      label: 'Mess Menu',
+      feature: 'mess_menu',
+      builder: _messMenuPage,
     ),
     _QuickAccessItem(
       icon: Iconsax.global_copy,
@@ -72,7 +74,6 @@ class _QuickAccessState extends ConsumerState<QuickAccess> {
       feature: 'outing',
       builder: _outingPage,
     ),
-
     _QuickAccessItem(
       icon: Iconsax.document_upload_copy,
       label: 'Assignments',
@@ -97,7 +98,6 @@ class _QuickAccessState extends ConsumerState<QuickAccess> {
       feature: 'faculties',
       builder: _facultiesPage,
     ),
-
     _QuickAccessItem(
       icon: Iconsax.chart_square_copy,
       label: 'Marks',
@@ -116,8 +116,16 @@ class _QuickAccessState extends ConsumerState<QuickAccess> {
       feature: 'mentor',
       builder: _mentorPage,
     ),
+    _QuickAccessItem(
+      icon: Iconsax.finger_scan_copy,
+      label: 'Biometric',
+      feature: 'biometric',
+      builder: _biometricPage,
+    ),
   ];
 
+  static Widget _messMenuIcon(Color color) => MessUtensilsIcon(color: color);
+  static Widget _messMenuPage(BuildContext _) => const MessMenuPage();
   static Widget _biometricPage(BuildContext _) => const BiometricPage();
   static Widget _marksPage(BuildContext _) => const MarksPage();
   static Widget _gradeHistoryPage(BuildContext _) => const GradeHistoryPage();
@@ -194,6 +202,7 @@ class _QuickAccessState extends ConsumerState<QuickAccess> {
                 QuickAccessIcon(
                   width: cellWidth,
                   icon: item.icon,
+                  iconBuilder: item.iconBuilder,
                   text: item.label,
                   onPressed: () => _open(item),
                 ),
@@ -222,13 +231,15 @@ class _QuickAccessState extends ConsumerState<QuickAccess> {
 /// renaming this splits the metric.
 class _QuickAccessItem {
   const _QuickAccessItem({
-    required this.icon,
+    this.icon,
+    this.iconBuilder,
     required this.label,
     required this.feature,
     required this.builder,
-  });
+  }) : assert(icon != null || iconBuilder != null);
 
-  final IconData icon;
+  final IconData? icon;
+  final Widget Function(Color foreground)? iconBuilder;
   final String label;
   final String feature;
 

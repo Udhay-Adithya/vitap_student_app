@@ -9,6 +9,7 @@ environment:
 dependencies:
   animations: ^2.0.11
   app_settings: ^9.0.1
+  archive: ^4.7.1
   cached_network_image: ^3.4.1
   carousel_slider: ^5.0.0
   crypto: ^3.0.7
@@ -60,6 +61,7 @@ dependencies:
   wave: ^0.2.2
   webview_flutter: ^4.13.0
   wiredash: ^2.6.1
+  xml: ^7.0.1
 
 dev_dependencies:
   build_runner: ^2.11.1
