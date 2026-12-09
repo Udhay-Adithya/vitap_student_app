@@ -5,6 +5,55 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.0] - 2026-12-09
+
+### Added
+
+- Vacation outings, on their own tab beside weekend and general outings ([#170](https://github.com/Udhay-Adithya/vitap_student_app/pull/170))
+- Delete a pending weekend, general or vacation outing request from its detail sheet ([#170](https://github.com/Udhay-Adithya/vitap_student_app/pull/170))
+- VTOP's leave rules are listed under the outing form, and the time pickers only offer the hours VTOP accepts ([#170](https://github.com/Udhay-Adithya/vitap_student_app/pull/170))
+- A class's attendance in its detail sheet on the home page ([#178](https://github.com/Udhay-Adithya/vitap_student_app/pull/178))
+- Open Source Licenses screen under Account > About ([#123](https://github.com/Udhay-Adithya/vitap_student_app/pull/123))
+
+### Changed
+
+- Relicensed the app from MIT to GPL-3.0-only with additional attribution terms. Releases up to and including 2.5.2 remain MIT, and `lib_vtop` stays Apache-2.0 ([#123](https://github.com/Udhay-Adithya/vitap_student_app/pull/123))
+- A general outing must last at least 24 hours, as VTOP requires ([#170](https://github.com/Udhay-Adithya/vitap_student_app/pull/170))
+- Removed the internet check that contacted third-party hosts before login, the semester fetch and outing refreshes ([#112](https://github.com/Udhay-Adithya/vitap_student_app/pull/112))
+- Updated `file_picker` to a stable release, `app_settings`, `flutter_dotenv` and `home_widget` to new major versions, and other packages within their ranges ([#161](https://github.com/Udhay-Adithya/vitap_student_app/pull/161))
+
+### Fixed
+
+- Timetable classes show their course name, faculty, slot and venue again, after VTOP added a column to the course list ([#182](https://github.com/Udhay-Adithya/vitap_student_app/pull/182))
+- General outings work again, after VTOP moved them to a combined General/Vacation Outing page ([#170](https://github.com/Udhay-Adithya/vitap_student_app/pull/170))
+- An outing request VTOP turns down shows VTOP's reason instead of being reported as applied ([#170](https://github.com/Udhay-Adithya/vitap_student_app/pull/170))
+- The login and assignment upload OTP fields accept VTOP's new codes, which mix letters, digits and symbols and vary in length ([#169](https://github.com/Udhay-Adithya/vitap_student_app/pull/169))
+- Pending payment totals show one rupee sign instead of two ([#173](https://github.com/Udhay-Adithya/vitap_student_app/pull/173))
+- Refreshing marks or the exam schedule, or syncing the account, without saved credentials shows an error instead of a never-ending spinner ([#126](https://github.com/Udhay-Adithya/vitap_student_app/pull/126))
+- Opening the VTOP portal shows the OTP sheet when VTOP asks for a code, instead of raw error text ([#124](https://github.com/Udhay-Adithya/vitap_student_app/pull/124))
+- Empty or failed outing history pages can be pulled to refresh ([73fcac3](https://github.com/Udhay-Adithya/vitap_student_app/commit/73fcac3))
+- Corrected a typo in the For You student email requirement ([#180](https://github.com/Udhay-Adithya/vitap_student_app/pull/180))
+
+### Security
+
+- The VTOP portal only loads pages whose host is exactly VTOP's, rather than any address that starts with it ([GHSA-85gf-p59x-grqp](https://github.com/Udhay-Adithya/vitap_student_app/security/advisories/GHSA-85gf-p59x-grqp))
+- The grade history sent to the CGPA calculator travels in the URL fragment, so it no longer reaches the server's request logs ([#140](https://github.com/Udhay-Adithya/vitap_student_app/pull/140))
+- Release builds no longer write to the device log ([#141](https://github.com/Udhay-Adithya/vitap_student_app/pull/141))
+- Logging out ends the in-memory VTOP session, clears the portal's cookies and deletes files opened with "View" ([#142](https://github.com/Udhay-Adithya/vitap_student_app/pull/142))
+- App data is excluded from Android cloud backup and device-to-device transfer ([#138](https://github.com/Udhay-Adithya/vitap_student_app/pull/138))
+- Links in For You items, announcements and the changelog open only if they are `http` or `https` ([#143](https://github.com/Udhay-Adithya/vitap_student_app/pull/143))
+- Updated Rust crates past open security advisories ([#139](https://github.com/Udhay-Adithya/vitap_student_app/pull/139), [#146](https://github.com/Udhay-Adithya/vitap_student_app/pull/146))
+
+### Internal
+
+- Replaced `get_it` with Riverpod providers ([#113](https://github.com/Udhay-Adithya/vitap_student_app/pull/113)), put the VTOP repositories behind interfaces ([#119](https://github.com/Udhay-Adithya/vitap_student_app/pull/119)), served demo mode through repositories ([#120](https://github.com/Udhay-Adithya/vitap_student_app/pull/120)), reached services through providers ([#121](https://github.com/Udhay-Adithya/vitap_student_app/pull/121)) and split storage and reminders out of the current user notifier ([#122](https://github.com/Udhay-Adithya/vitap_student_app/pull/122))
+- The VTOP portal opens its session through a repository ([#124](https://github.com/Udhay-Adithya/vitap_student_app/pull/124))
+- Trimmed `lib_vtop`'s shipped dependencies from 431 to 327 crates ([#145](https://github.com/Udhay-Adithya/vitap_student_app/pull/145))
+- `cargo audit`, Dependabot, SHA-pinned GitHub Actions and a checksummed ObjectBox download in CI ([#146](https://github.com/Udhay-Adithya/vitap_student_app/pull/146))
+- Removed the unused Firestore config ([#144](https://github.com/Udhay-Adithya/vitap_student_app/pull/144))
+- Raised the iOS pod deployment floor to 15.0 for Xcode 27 ([#183](https://github.com/Udhay-Adithya/vitap_student_app/pull/183))
+- Cleared the `dart format` backlog and check formatting in CI ([#109](https://github.com/Udhay-Adithya/vitap_student_app/pull/109))
+
 ## [2.5.2] - 2026-10-10
 
 ### Changed
