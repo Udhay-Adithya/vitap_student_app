@@ -317,6 +317,47 @@ pub async fn fetch_general_outing_reports(client: &mut VtopClient) -> Result<Str
     })
 }
 
+/// Retrieves the student's vacation requests, as JSON in the general outing
+/// record shape.
+#[flutter_rust_bridge::frb()]
+pub async fn fetch_vacation_reports(client: &mut VtopClient) -> Result<String, VtopError> {
+    let records = client.get_vacation_reports().await?;
+    serde_json::to_string(&records)
+        .map_err(|e| VtopError::ParseError(format!("Failed to serialize vacation data: {}", e)))
+}
+
+/// Applies for a vacation. Dates are `DD-MMM-YYYY`, times `HH:MM`.
+#[flutter_rust_bridge::frb()]
+pub async fn submit_vacation_form(
+    client: &mut VtopClient,
+    out_place: String,
+    purpose_of_visit: String,
+    outing_date: String,
+    out_time: String,
+    in_date: String,
+    in_time: String,
+) -> Result<String, VtopError> {
+    client
+        .submit_vacation_form(
+            out_place,
+            purpose_of_visit,
+            outing_date,
+            out_time,
+            in_date,
+            in_time,
+        )
+        .await
+}
+
+/// Withdraws a vacation request by its leave id.
+#[flutter_rust_bridge::frb()]
+pub async fn delete_vacation(
+    client: &mut VtopClient,
+    leave_id: String,
+) -> Result<String, VtopError> {
+    client.delete_vacation(leave_id).await
+}
+
 /// Downloads the PDF report for a specific hostel leave request.
 ///
 /// Returns the PDF file as a byte vector if successful, or a `VtopError` on failure.

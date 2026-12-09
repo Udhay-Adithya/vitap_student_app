@@ -16,5 +16,10 @@ pub struct GeneralOutingRecord {
     pub to_time: String,
     pub status: String,
     pub can_download: bool,
+    /// The request's id: from the outpass link once approved, from the delete
+    /// button while it can still be withdrawn, empty otherwise.
     pub leave_id: String,
+    /// Whether VTOP offers to withdraw the request. It shows a delete button
+    /// only until the mentor acts on it.
+    pub can_delete: bool,
 }

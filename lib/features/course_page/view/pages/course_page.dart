@@ -5,6 +5,7 @@ import 'package:vit_ap_student_app/core/common/widget/empty_content_view.dart';
 import 'package:vit_ap_student_app/core/common/widget/error_content_view.dart';
 import 'package:vit_ap_student_app/core/common/widget/loader.dart';
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
+import 'package:vit_ap_student_app/core/utils/course_type.dart';
 import 'package:vit_ap_student_app/core/utils/show_snackbar.dart';
 import 'package:vit_ap_student_app/features/course_page/model/courses_response.dart';
 import 'package:vit_ap_student_app/features/course_page/model/slots_response.dart';
@@ -74,23 +75,6 @@ class _CoursePageMainState extends ConsumerState<CoursePage> {
         ),
       ),
     );
-  }
-
-  String _getCourseTypeLabel(String courseType) {
-    switch (courseType.toUpperCase()) {
-      case 'ETH':
-        return 'Theory';
-      case 'ELA':
-        return 'Lab';
-      case 'EPJ':
-        return 'Project';
-      case 'TH':
-        return 'Theory';
-      case 'LO':
-        return 'Lab';
-      default:
-        return courseType;
-    }
   }
 
   List<String> _extractUniqueSlots(List<CourseClassEntryModel> entries) {
@@ -242,7 +226,7 @@ class _CoursePageMainState extends ConsumerState<CoursePage> {
           return DropdownMenuItem<CourseOptionModel>(
             value: course,
             child: Text(
-              '${course.courseTitle} - ${_getCourseTypeLabel(course.courseType)}',
+              '${course.courseTitle} - ${CourseTypeHelper.getCourseCategory(course.courseType)}',
               overflow: TextOverflow.ellipsis,
               maxLines: 1,
             ),

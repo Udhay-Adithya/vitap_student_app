@@ -734,6 +734,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CapstoneAttendance dco_decode_box_autoadd_capstone_attendance(dynamic raw);
 
   @protected
+  int dco_decode_box_autoadd_u_32(dynamic raw);
+
+  @protected
   VtopConfig dco_decode_box_autoadd_vtop_config(dynamic raw);
 
   @protected
@@ -952,6 +955,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CapstoneAttendance? dco_decode_opt_box_autoadd_capstone_attendance(
     dynamic raw,
   );
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
   OutingInfo dco_decode_outing_info(dynamic raw);
@@ -1524,6 +1530,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
   VtopConfig sse_decode_box_autoadd_vtop_config(SseDeserializer deserializer);
 
   @protected
@@ -1792,6 +1801,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CapstoneAttendance? sse_decode_opt_box_autoadd_capstone_attendance(
     SseDeserializer deserializer,
   );
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
   OutingInfo sse_decode_outing_info(SseDeserializer deserializer);
@@ -2464,6 +2476,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_vtop_config(
     VtopConfig self,
     SseSerializer serializer,
@@ -2822,6 +2837,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     CapstoneAttendance? self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
 
   @protected
   void sse_encode_outing_info(OutingInfo self, SseSerializer serializer);

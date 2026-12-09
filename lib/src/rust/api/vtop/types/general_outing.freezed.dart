@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$GeneralOutingRecord {
 
- String get serial; String get registrationNumber; String get placeOfVisit; String get purposeOfVisit; String get fromDate; String get fromTime; String get toDate; String get toTime; String get status; bool get canDownload; String get leaveId;
+ String get serial; String get registrationNumber; String get placeOfVisit; String get purposeOfVisit; String get fromDate; String get fromTime; String get toDate; String get toTime; String get status; bool get canDownload; String get leaveId; bool get canDelete;
 /// Create a copy of GeneralOutingRecord
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $GeneralOutingRecordCopyWith<GeneralOutingRecord> get copyWith => _$GeneralOutin
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GeneralOutingRecord&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.registrationNumber, registrationNumber) || other.registrationNumber == registrationNumber)&&(identical(other.placeOfVisit, placeOfVisit) || other.placeOfVisit == placeOfVisit)&&(identical(other.purposeOfVisit, purposeOfVisit) || other.purposeOfVisit == purposeOfVisit)&&(identical(other.fromDate, fromDate) || other.fromDate == fromDate)&&(identical(other.fromTime, fromTime) || other.fromTime == fromTime)&&(identical(other.toDate, toDate) || other.toDate == toDate)&&(identical(other.toTime, toTime) || other.toTime == toTime)&&(identical(other.status, status) || other.status == status)&&(identical(other.canDownload, canDownload) || other.canDownload == canDownload)&&(identical(other.leaveId, leaveId) || other.leaveId == leaveId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GeneralOutingRecord&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.registrationNumber, registrationNumber) || other.registrationNumber == registrationNumber)&&(identical(other.placeOfVisit, placeOfVisit) || other.placeOfVisit == placeOfVisit)&&(identical(other.purposeOfVisit, purposeOfVisit) || other.purposeOfVisit == purposeOfVisit)&&(identical(other.fromDate, fromDate) || other.fromDate == fromDate)&&(identical(other.fromTime, fromTime) || other.fromTime == fromTime)&&(identical(other.toDate, toDate) || other.toDate == toDate)&&(identical(other.toTime, toTime) || other.toTime == toTime)&&(identical(other.status, status) || other.status == status)&&(identical(other.canDownload, canDownload) || other.canDownload == canDownload)&&(identical(other.leaveId, leaveId) || other.leaveId == leaveId)&&(identical(other.canDelete, canDelete) || other.canDelete == canDelete));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,serial,registrationNumber,placeOfVisit,purposeOfVisit,fromDate,fromTime,toDate,toTime,status,canDownload,leaveId);
+int get hashCode => Object.hash(runtimeType,serial,registrationNumber,placeOfVisit,purposeOfVisit,fromDate,fromTime,toDate,toTime,status,canDownload,leaveId,canDelete);
 
 @override
 String toString() {
-  return 'GeneralOutingRecord(serial: $serial, registrationNumber: $registrationNumber, placeOfVisit: $placeOfVisit, purposeOfVisit: $purposeOfVisit, fromDate: $fromDate, fromTime: $fromTime, toDate: $toDate, toTime: $toTime, status: $status, canDownload: $canDownload, leaveId: $leaveId)';
+  return 'GeneralOutingRecord(serial: $serial, registrationNumber: $registrationNumber, placeOfVisit: $placeOfVisit, purposeOfVisit: $purposeOfVisit, fromDate: $fromDate, fromTime: $fromTime, toDate: $toDate, toTime: $toTime, status: $status, canDownload: $canDownload, leaveId: $leaveId, canDelete: $canDelete)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $GeneralOutingRecordCopyWith<$Res>  {
   factory $GeneralOutingRecordCopyWith(GeneralOutingRecord value, $Res Function(GeneralOutingRecord) _then) = _$GeneralOutingRecordCopyWithImpl;
 @useResult
 $Res call({
- String serial, String registrationNumber, String placeOfVisit, String purposeOfVisit, String fromDate, String fromTime, String toDate, String toTime, String status, bool canDownload, String leaveId
+ String serial, String registrationNumber, String placeOfVisit, String purposeOfVisit, String fromDate, String fromTime, String toDate, String toTime, String status, bool canDownload, String leaveId, bool canDelete
 });
 
 
@@ -65,7 +65,7 @@ class _$GeneralOutingRecordCopyWithImpl<$Res>
 
 /// Create a copy of GeneralOutingRecord
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? serial = null,Object? registrationNumber = null,Object? placeOfVisit = null,Object? purposeOfVisit = null,Object? fromDate = null,Object? fromTime = null,Object? toDate = null,Object? toTime = null,Object? status = null,Object? canDownload = null,Object? leaveId = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? serial = null,Object? registrationNumber = null,Object? placeOfVisit = null,Object? purposeOfVisit = null,Object? fromDate = null,Object? fromTime = null,Object? toDate = null,Object? toTime = null,Object? status = null,Object? canDownload = null,Object? leaveId = null,Object? canDelete = null,}) {
   return _then(_self.copyWith(
 serial: null == serial ? _self.serial : serial // ignore: cast_nullable_to_non_nullable
 as String,registrationNumber: null == registrationNumber ? _self.registrationNumber : registrationNumber // ignore: cast_nullable_to_non_nullable
@@ -78,7 +78,8 @@ as String,toTime: null == toTime ? _self.toTime : toTime // ignore: cast_nullabl
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,canDownload: null == canDownload ? _self.canDownload : canDownload // ignore: cast_nullable_to_non_nullable
 as bool,leaveId: null == leaveId ? _self.leaveId : leaveId // ignore: cast_nullable_to_non_nullable
-as String,
+as String,canDelete: null == canDelete ? _self.canDelete : canDelete // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -160,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String serial,  String registrationNumber,  String placeOfVisit,  String purposeOfVisit,  String fromDate,  String fromTime,  String toDate,  String toTime,  String status,  bool canDownload,  String leaveId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String serial,  String registrationNumber,  String placeOfVisit,  String purposeOfVisit,  String fromDate,  String fromTime,  String toDate,  String toTime,  String status,  bool canDownload,  String leaveId,  bool canDelete)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GeneralOutingRecord() when $default != null:
-return $default(_that.serial,_that.registrationNumber,_that.placeOfVisit,_that.purposeOfVisit,_that.fromDate,_that.fromTime,_that.toDate,_that.toTime,_that.status,_that.canDownload,_that.leaveId);case _:
+return $default(_that.serial,_that.registrationNumber,_that.placeOfVisit,_that.purposeOfVisit,_that.fromDate,_that.fromTime,_that.toDate,_that.toTime,_that.status,_that.canDownload,_that.leaveId,_that.canDelete);case _:
   return orElse();
 
 }
@@ -181,10 +182,10 @@ return $default(_that.serial,_that.registrationNumber,_that.placeOfVisit,_that.p
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String serial,  String registrationNumber,  String placeOfVisit,  String purposeOfVisit,  String fromDate,  String fromTime,  String toDate,  String toTime,  String status,  bool canDownload,  String leaveId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String serial,  String registrationNumber,  String placeOfVisit,  String purposeOfVisit,  String fromDate,  String fromTime,  String toDate,  String toTime,  String status,  bool canDownload,  String leaveId,  bool canDelete)  $default,) {final _that = this;
 switch (_that) {
 case _GeneralOutingRecord():
-return $default(_that.serial,_that.registrationNumber,_that.placeOfVisit,_that.purposeOfVisit,_that.fromDate,_that.fromTime,_that.toDate,_that.toTime,_that.status,_that.canDownload,_that.leaveId);}
+return $default(_that.serial,_that.registrationNumber,_that.placeOfVisit,_that.purposeOfVisit,_that.fromDate,_that.fromTime,_that.toDate,_that.toTime,_that.status,_that.canDownload,_that.leaveId,_that.canDelete);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -198,10 +199,10 @@ return $default(_that.serial,_that.registrationNumber,_that.placeOfVisit,_that.p
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String serial,  String registrationNumber,  String placeOfVisit,  String purposeOfVisit,  String fromDate,  String fromTime,  String toDate,  String toTime,  String status,  bool canDownload,  String leaveId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String serial,  String registrationNumber,  String placeOfVisit,  String purposeOfVisit,  String fromDate,  String fromTime,  String toDate,  String toTime,  String status,  bool canDownload,  String leaveId,  bool canDelete)?  $default,) {final _that = this;
 switch (_that) {
 case _GeneralOutingRecord() when $default != null:
-return $default(_that.serial,_that.registrationNumber,_that.placeOfVisit,_that.purposeOfVisit,_that.fromDate,_that.fromTime,_that.toDate,_that.toTime,_that.status,_that.canDownload,_that.leaveId);case _:
+return $default(_that.serial,_that.registrationNumber,_that.placeOfVisit,_that.purposeOfVisit,_that.fromDate,_that.fromTime,_that.toDate,_that.toTime,_that.status,_that.canDownload,_that.leaveId,_that.canDelete);case _:
   return null;
 
 }
@@ -213,7 +214,7 @@ return $default(_that.serial,_that.registrationNumber,_that.placeOfVisit,_that.p
 @JsonSerializable()
 
 class _GeneralOutingRecord implements GeneralOutingRecord {
-  const _GeneralOutingRecord({required this.serial, required this.registrationNumber, required this.placeOfVisit, required this.purposeOfVisit, required this.fromDate, required this.fromTime, required this.toDate, required this.toTime, required this.status, required this.canDownload, required this.leaveId});
+  const _GeneralOutingRecord({required this.serial, required this.registrationNumber, required this.placeOfVisit, required this.purposeOfVisit, required this.fromDate, required this.fromTime, required this.toDate, required this.toTime, required this.status, required this.canDownload, required this.leaveId, required this.canDelete});
   factory _GeneralOutingRecord.fromJson(Map<String, dynamic> json) => _$GeneralOutingRecordFromJson(json);
 
 @override final  String serial;
@@ -227,6 +228,7 @@ class _GeneralOutingRecord implements GeneralOutingRecord {
 @override final  String status;
 @override final  bool canDownload;
 @override final  String leaveId;
+@override final  bool canDelete;
 
 /// Create a copy of GeneralOutingRecord
 /// with the given fields replaced by the non-null parameter values.
@@ -241,16 +243,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GeneralOutingRecord&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.registrationNumber, registrationNumber) || other.registrationNumber == registrationNumber)&&(identical(other.placeOfVisit, placeOfVisit) || other.placeOfVisit == placeOfVisit)&&(identical(other.purposeOfVisit, purposeOfVisit) || other.purposeOfVisit == purposeOfVisit)&&(identical(other.fromDate, fromDate) || other.fromDate == fromDate)&&(identical(other.fromTime, fromTime) || other.fromTime == fromTime)&&(identical(other.toDate, toDate) || other.toDate == toDate)&&(identical(other.toTime, toTime) || other.toTime == toTime)&&(identical(other.status, status) || other.status == status)&&(identical(other.canDownload, canDownload) || other.canDownload == canDownload)&&(identical(other.leaveId, leaveId) || other.leaveId == leaveId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GeneralOutingRecord&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.registrationNumber, registrationNumber) || other.registrationNumber == registrationNumber)&&(identical(other.placeOfVisit, placeOfVisit) || other.placeOfVisit == placeOfVisit)&&(identical(other.purposeOfVisit, purposeOfVisit) || other.purposeOfVisit == purposeOfVisit)&&(identical(other.fromDate, fromDate) || other.fromDate == fromDate)&&(identical(other.fromTime, fromTime) || other.fromTime == fromTime)&&(identical(other.toDate, toDate) || other.toDate == toDate)&&(identical(other.toTime, toTime) || other.toTime == toTime)&&(identical(other.status, status) || other.status == status)&&(identical(other.canDownload, canDownload) || other.canDownload == canDownload)&&(identical(other.leaveId, leaveId) || other.leaveId == leaveId)&&(identical(other.canDelete, canDelete) || other.canDelete == canDelete));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,serial,registrationNumber,placeOfVisit,purposeOfVisit,fromDate,fromTime,toDate,toTime,status,canDownload,leaveId);
+int get hashCode => Object.hash(runtimeType,serial,registrationNumber,placeOfVisit,purposeOfVisit,fromDate,fromTime,toDate,toTime,status,canDownload,leaveId,canDelete);
 
 @override
 String toString() {
-  return 'GeneralOutingRecord(serial: $serial, registrationNumber: $registrationNumber, placeOfVisit: $placeOfVisit, purposeOfVisit: $purposeOfVisit, fromDate: $fromDate, fromTime: $fromTime, toDate: $toDate, toTime: $toTime, status: $status, canDownload: $canDownload, leaveId: $leaveId)';
+  return 'GeneralOutingRecord(serial: $serial, registrationNumber: $registrationNumber, placeOfVisit: $placeOfVisit, purposeOfVisit: $purposeOfVisit, fromDate: $fromDate, fromTime: $fromTime, toDate: $toDate, toTime: $toTime, status: $status, canDownload: $canDownload, leaveId: $leaveId, canDelete: $canDelete)';
 }
 
 
@@ -261,7 +263,7 @@ abstract mixin class _$GeneralOutingRecordCopyWith<$Res> implements $GeneralOuti
   factory _$GeneralOutingRecordCopyWith(_GeneralOutingRecord value, $Res Function(_GeneralOutingRecord) _then) = __$GeneralOutingRecordCopyWithImpl;
 @override @useResult
 $Res call({
- String serial, String registrationNumber, String placeOfVisit, String purposeOfVisit, String fromDate, String fromTime, String toDate, String toTime, String status, bool canDownload, String leaveId
+ String serial, String registrationNumber, String placeOfVisit, String purposeOfVisit, String fromDate, String fromTime, String toDate, String toTime, String status, bool canDownload, String leaveId, bool canDelete
 });
 
 
@@ -278,7 +280,7 @@ class __$GeneralOutingRecordCopyWithImpl<$Res>
 
 /// Create a copy of GeneralOutingRecord
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? serial = null,Object? registrationNumber = null,Object? placeOfVisit = null,Object? purposeOfVisit = null,Object? fromDate = null,Object? fromTime = null,Object? toDate = null,Object? toTime = null,Object? status = null,Object? canDownload = null,Object? leaveId = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? serial = null,Object? registrationNumber = null,Object? placeOfVisit = null,Object? purposeOfVisit = null,Object? fromDate = null,Object? fromTime = null,Object? toDate = null,Object? toTime = null,Object? status = null,Object? canDownload = null,Object? leaveId = null,Object? canDelete = null,}) {
   return _then(_GeneralOutingRecord(
 serial: null == serial ? _self.serial : serial // ignore: cast_nullable_to_non_nullable
 as String,registrationNumber: null == registrationNumber ? _self.registrationNumber : registrationNumber // ignore: cast_nullable_to_non_nullable
@@ -291,7 +293,8 @@ as String,toTime: null == toTime ? _self.toTime : toTime // ignore: cast_nullabl
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,canDownload: null == canDownload ? _self.canDownload : canDownload // ignore: cast_nullable_to_non_nullable
 as bool,leaveId: null == leaveId ? _self.leaveId : leaveId // ignore: cast_nullable_to_non_nullable
-as String,
+as String,canDelete: null == canDelete ? _self.canDelete : canDelete // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

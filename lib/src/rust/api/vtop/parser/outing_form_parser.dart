@@ -15,3 +15,8 @@ Future<OutingInfo> parseOutingForm({required String html}) => RustLib
     .instance
     .api
     .crateApiVtopParserOutingFormParserParseOutingForm(html: html);
+
+/// The longest vacation VTOP allows, in days, from the vacation page's hidden
+/// `maxAllowed` input. `None` when the page does not state one.
+Future<int?> parseMaxLeaveDays({required String html}) => RustLib.instance.api
+    .crateApiVtopParserOutingFormParserParseMaxLeaveDays(html: html);

@@ -5,6 +5,7 @@ import 'package:vit_ap_student_app/core/common/widget/loader.dart';
 import 'package:vit_ap_student_app/core/constants/analytics_constants.dart';
 import 'package:vit_ap_student_app/core/models/attendance.dart';
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
+import 'package:vit_ap_student_app/core/utils/course_type.dart';
 import 'package:vit_ap_student_app/features/attendance/model/attendance_detail.dart';
 import 'package:vit_ap_student_app/features/attendance/viewmodel/detailed_attendance_viewmodel.dart';
 import 'package:wave/wave.dart';
@@ -347,7 +348,8 @@ Widget _buildDetailedTab(
                         .logEvent(AnalyticsEvents.refreshInitiated, {
                           AnalyticsParams.dataType: 'attendance_detail',
                           AnalyticsParams.courseType:
-                              subjectInfo.courseType.contains('Theory')
+                              courseTypeFamily(subjectInfo.courseType) ==
+                                  CourseTypeFamily.theory
                               ? 'ETH'
                               : 'ELA',
                         });

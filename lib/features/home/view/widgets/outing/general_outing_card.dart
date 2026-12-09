@@ -2,13 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:vit_ap_student_app/features/home/model/general_outing_report.dart';
+import 'package:vit_ap_student_app/features/home/model/leave_kind.dart';
 import 'package:vit_ap_student_app/features/home/view/widgets/outing/general_outing_detail_bottom_sheet.dart';
 import 'package:vit_ap_student_app/features/home/view/widgets/outing/utils.dart';
 
 class GeneralOutingCard extends StatelessWidget {
   final GeneralOutingReport outing;
+  final LeaveKind kind;
 
-  const GeneralOutingCard({super.key, required this.outing});
+  const GeneralOutingCard({
+    super.key,
+    required this.outing,
+    required this.kind,
+  });
 
   bool _isToday() {
     try {
@@ -105,7 +111,8 @@ class GeneralOutingCard extends StatelessWidget {
             : BorderSide.none,
       ),
       child: InkWell(
-        onTap: () => showGeneralOutingDetailBottomSheet(outing, context),
+        onTap: () =>
+            showGeneralOutingDetailBottomSheet(outing, context, kind: kind),
         borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.all(16),

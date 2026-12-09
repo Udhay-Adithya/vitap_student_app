@@ -9,6 +9,16 @@ import '../../../frb_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `is_positive_outcome`
 
+/// VTOP's refusal of a leave request or withdrawal, if the reply carries one.
+///
+/// The general outing and vacation endpoints answer with the reloaded page
+/// whether they took the request or not. A refusal is carried only by the
+/// hidden `jsonBom` input (its counterpart `success` carries the
+/// confirmation), so a reply that is otherwise a normal page has to be read
+/// for it before it can be taken as success.
+Future<String?> leaveRejection({required String html}) => RustLib.instance.api
+    .crateApiVtopParserOutingResponseParserLeaveRejection(html: html);
+
 /// Parses the HTML response from VTOP's outing submit and delete endpoints.
 ///
 /// VTOP no longer returns a distinct confirmation for these actions — the

@@ -7,5 +7,6 @@ pub mod course_page;
 pub mod faculty;
 pub mod grade_view;
 pub mod hostel;
+pub mod leave;
 pub mod payment;
 pub mod profile;

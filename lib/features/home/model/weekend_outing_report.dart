@@ -49,6 +49,15 @@ class WeekendOutingReport {
   @JsonKey(name: 'can_download')
   final bool canDownload;
 
+  /// Whether VTOP still offers to withdraw this request, which it does only
+  /// until the warden acts.
+  ///
+  /// Not stored: a cached row could long since have been approved, so it
+  /// never offers delete; the fetch that follows brings it back.
+  @Transient()
+  @JsonKey(name: 'can_delete', defaultValue: false)
+  final bool canDelete;
+
   WeekendOutingReport({
     this.id,
     required this.serial,
@@ -64,6 +73,7 @@ class WeekendOutingReport {
     this.bookingId = '',
     required this.status,
     required this.canDownload,
+    this.canDelete = false,
   });
 
   factory WeekendOutingReport.fromJson(Map<String, dynamic> json) =>

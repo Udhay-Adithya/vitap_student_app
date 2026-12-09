@@ -891,7 +891,10 @@ color: white;
     let payments = parse_pending_payments(html.to_string());
     assert_eq!(payments.len(), 3);
     assert_eq!(payments[0].fprefno, "AM250003XXXX");
-    assert_eq!(payments[1].total_amount, "₹70000.0");
+    // VTOP prints Total Amount as "₹70000.0"; the app adds its own sign, so
+    // a kept one showed up twice on screen.
+    assert_eq!(payments[1].total_amount, "70000.0");
+    assert_eq!(payments[1].amount, "70000.0");
     assert_eq!(payments[2].end_date, "NA");
     println!("{:#?}", payments);
 }

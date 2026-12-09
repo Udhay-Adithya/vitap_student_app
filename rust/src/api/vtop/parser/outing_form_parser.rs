@@ -45,16 +45,45 @@ pub fn parse_outing_form(html: String) -> Result<OutingInfo, VtopError> {
     Ok(outing_info)
 }
 
-/// VTOP's own explanation of when the form is open, if the page carries one.
+/// VTOP's own explanation of why the form is closed, if the page carries one.
 ///
-/// It sits in a hidden `jsonBom` input, e.g. "You are eligible to fill this
-/// form from Tuesday 12:00AM to Friday 11:59PM".
+/// The weekend form puts it in a hidden `jsonBom` input, e.g. "You are eligible
+/// to fill this form from Tuesday 12:00AM to Friday 11:59PM". The vacation form
+/// shows a `.locked-banner` instead when the student is not eligible.
 fn vtop_notice(document: &Html) -> String {
-    let selector = Selector::parse("input#jsonBom").unwrap();
-    document
-        .select(&selector)
+    let collapse = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ");
+
+    let json_bom = Selector::parse("input#jsonBom").unwrap();
+    let from_input = document
+        .select(&json_bom)
         .next()
         .and_then(|input| input.value().attr("value"))
-        .map(|value| value.split_whitespace().collect::<Vec<_>>().join(" "))
+        .map(collapse)
+        .filter(|notice| !notice.is_empty() && notice != "null");
+    if let Some(notice) = from_input {
+        return notice;
+    }
+
+    let banner = Selector::parse(".locked-banner").unwrap();
+    document
+        .select(&banner)
+        .next()
+        .map(|el| collapse(&el.text().collect::<String>()))
         .unwrap_or_default()
+}
+
+/// The longest vacation VTOP allows, in days, from the vacation page's hidden
+/// `maxAllowed` input. `None` when the page does not state one.
+pub fn parse_max_leave_days(html: &str) -> Option<u32> {
+    let document = Html::parse_document(html);
+    let selector = Selector::parse("input#maxAllowed").ok()?;
+    document
+        .select(&selector)
+        .next()?
+        .value()
+        .attr("value")?
+        .trim()
+        .parse()
+        .ok()
+        .filter(|days| *days > 0)
 }

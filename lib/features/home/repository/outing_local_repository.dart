@@ -3,6 +3,7 @@ import 'package:objectbox/objectbox.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vit_ap_student_app/core/providers/store.dart';
 import 'package:vit_ap_student_app/features/home/model/general_outing_report.dart';
+import 'package:vit_ap_student_app/features/home/model/vacation_report.dart';
 import 'package:vit_ap_student_app/features/home/model/weekend_outing_report.dart';
 
 part 'outing_local_repository.g.dart';
@@ -13,16 +14,19 @@ OutingLocalRepository outingLocalRepository(Ref ref) {
   return OutingLocalRepository(
     generalOutingBox: store.box<GeneralOutingReport>(),
     weekendOutingBox: store.box<WeekendOutingReport>(),
+    vacationBox: store.box<VacationReport>(),
   );
 }
 
 class OutingLocalRepository {
   final Box<GeneralOutingReport> generalOutingBox;
   final Box<WeekendOutingReport> weekendOutingBox;
+  final Box<VacationReport> vacationBox;
 
   OutingLocalRepository({
     required this.generalOutingBox,
     required this.weekendOutingBox,
+    required this.vacationBox,
   });
 
   // General Outing Methods
@@ -87,10 +91,38 @@ class OutingLocalRepository {
     }
   }
 
+  // Vacation Methods
+  List<GeneralOutingReport> getVacationReports() {
+    try {
+      return vacationBox.getAll().map((v) => v.toRecord()).toList();
+    } catch (e) {
+      debugPrint('Error getting vacation reports from cache: $e');
+      return [];
+    }
+  }
+
+  Future<void> saveVacationReports(List<GeneralOutingReport> reports) async {
+    try {
+      vacationBox.removeAll();
+      vacationBox.putMany(reports.map(VacationReport.fromRecord).toList());
+    } catch (e) {
+      debugPrint('Error saving vacation reports to cache: $e');
+    }
+  }
+
+  Future<void> clearVacationReports() async {
+    try {
+      vacationBox.removeAll();
+    } catch (e) {
+      debugPrint('Error clearing vacation reports cache: $e');
+    }
+  }
+
   // Clear all outing data
   Future<void> clearAllOutingData() async {
     await clearGeneralOutingReports();
     await clearWeekendOutingReports();
+    await clearVacationReports();
   }
 
   // Check if cache has data

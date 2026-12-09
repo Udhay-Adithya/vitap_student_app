@@ -20,6 +20,13 @@ class DemoOutingRepository implements OutingRemoteRepository {
     required String password,
   }) => serveDemo(_demo.generalOutingReports);
 
+  /// The demo account has never asked for a vacation.
+  @override
+  Future<Either<Failure, List<GeneralOutingReport>>> fetchVacationReports({
+    required String registrationNumber,
+    required String password,
+  }) => serveDemo(() async => <GeneralOutingReport>[]);
+
   @override
   Future<Either<Failure, List<WeekendOutingReport>>> fetchWeekendOutingReports({
     required String registrationNumber,
@@ -53,6 +60,18 @@ class DemoOutingRepository implements OutingRemoteRepository {
   }) => unavailableInDemo();
 
   @override
+  Future<Either<Failure, String>> submitVacationForm({
+    required String registrationNumber,
+    required String password,
+    required String outPlace,
+    required String purposeOfVisit,
+    required String outingDate,
+    required String outTime,
+    required String inDate,
+    required String inTime,
+  }) => unavailableInDemo();
+
+  @override
   Future<Either<Failure, String>> submitWeekendOutingForm({
     required String registrationNumber,
     required String password,
@@ -65,6 +84,13 @@ class DemoOutingRepository implements OutingRemoteRepository {
 
   @override
   Future<Either<Failure, String>> deleteGeneralOuting({
+    required String registrationNumber,
+    required String password,
+    required String leaveId,
+  }) => unavailableInDemo();
+
+  @override
+  Future<Either<Failure, String>> deleteVacation({
     required String registrationNumber,
     required String password,
     required String leaveId,

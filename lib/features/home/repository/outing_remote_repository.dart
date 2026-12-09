@@ -31,6 +31,12 @@ abstract interface class OutingRemoteRepository {
     required String password,
   });
 
+  /// Vacation requests share the general outing record shape.
+  Future<Either<Failure, List<GeneralOutingReport>>> fetchVacationReports({
+    required String registrationNumber,
+    required String password,
+  });
+
   Future<Either<Failure, List<WeekendOutingReport>>> fetchWeekendOutingReports({
     required String registrationNumber,
     required String password,
@@ -59,6 +65,17 @@ abstract interface class OutingRemoteRepository {
     required String inTime,
   });
 
+  Future<Either<Failure, String>> submitVacationForm({
+    required String registrationNumber,
+    required String password,
+    required String outPlace,
+    required String purposeOfVisit,
+    required String outingDate,
+    required String outTime,
+    required String inDate,
+    required String inTime,
+  });
+
   Future<Either<Failure, String>> submitWeekendOutingForm({
     required String registrationNumber,
     required String password,
@@ -70,6 +87,12 @@ abstract interface class OutingRemoteRepository {
   });
 
   Future<Either<Failure, String>> deleteGeneralOuting({
+    required String registrationNumber,
+    required String password,
+    required String leaveId,
+  });
+
+  Future<Either<Failure, String>> deleteVacation({
     required String registrationNumber,
     required String password,
     required String leaveId,
@@ -107,6 +130,29 @@ class VtopOutingRepository implements OutingRemoteRepository {
       );
 
       return Right(generalOutingReportFromJson(generalOutingRecords));
+    } catch (e) {
+      return Left(failureFrom(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<GeneralOutingReport>>> fetchVacationReports({
+    required String registrationNumber,
+    required String password,
+  }) async {
+    try {
+      final credentials = Credentials(
+        registrationNumber: registrationNumber,
+        password: password,
+        semSubId: '',
+      );
+
+      final records = await vtopService.executeWithRetry(
+        credentials: credentials,
+        operation: (client) => vtop.fetchVacationReports(client: client),
+      );
+
+      return Right(generalOutingReportFromJson(records));
     } catch (e) {
       return Left(failureFrom(e));
     }
@@ -226,6 +272,43 @@ class VtopOutingRepository implements OutingRemoteRepository {
   }
 
   @override
+  Future<Either<Failure, String>> submitVacationForm({
+    required String registrationNumber,
+    required String password,
+    required String outPlace,
+    required String purposeOfVisit,
+    required String outingDate,
+    required String outTime,
+    required String inDate,
+    required String inTime,
+  }) async {
+    try {
+      final credentials = Credentials(
+        registrationNumber: registrationNumber,
+        password: password,
+        semSubId: '',
+      );
+
+      final response = await vtopService.executeWithRetry(
+        credentials: credentials,
+        operation: (client) => vtop.submitVacationForm(
+          client: client,
+          outPlace: outPlace,
+          purposeOfVisit: purposeOfVisit,
+          outingDate: outingDate,
+          outTime: outTime,
+          inDate: inDate,
+          inTime: inTime,
+        ),
+      );
+
+      return Right(response);
+    } catch (e) {
+      return Left(failureFrom(e));
+    }
+  }
+
+  @override
   Future<Either<Failure, String>> submitWeekendOutingForm({
     required String registrationNumber,
     required String password,
@@ -277,6 +360,31 @@ class VtopOutingRepository implements OutingRemoteRepository {
         credentials: credentials,
         operation: (client) =>
             vtop.deleteGeneralOuting(client: client, leaveId: leaveId),
+      );
+
+      return Right(response);
+    } catch (e) {
+      return Left(failureFrom(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> deleteVacation({
+    required String registrationNumber,
+    required String password,
+    required String leaveId,
+  }) async {
+    try {
+      final credentials = Credentials(
+        registrationNumber: registrationNumber,
+        password: password,
+        semSubId: '',
+      );
+
+      final response = await vtopService.executeWithRetry(
+        credentials: credentials,
+        operation: (client) =>
+            vtop.deleteVacation(client: client, leaveId: leaveId),
       );
 
       return Right(response);

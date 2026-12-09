@@ -96,6 +96,9 @@ void main() {
         VtopError.loginOtpExpired(),
         VtopError.outingFormUnavailable(''),
         VtopError.outingFormUnavailable('Open from Tuesday'),
+        VtopError.leaveTooLong(21),
+        VtopError.leaveRequestRejected(''),
+        VtopError.leaveRequestRejected('Not accepted !!!'),
       ];
 
       for (final error in variants) {
@@ -121,6 +124,35 @@ void main() {
       expect(
         vtopErrorMessage(const VtopError.outingFormUnavailable(notice)),
         'VTOP is not accepting outing applications right now. $notice.',
+      );
+    });
+
+    test('names the limit when a vacation is longer than VTOP allows', () {
+      expect(
+        vtopErrorMessage(const VtopError.leaveTooLong(21)),
+        'VTOP allows a vacation of at most 21 days.',
+      );
+    });
+
+    // VTOP refused a general outing while a vacation waited for the mentor,
+    // and the app reported it as applied. The reason is VTOP's to give.
+    test('passes on why VTOP turned a leave request down', () {
+      expect(
+        vtopErrorMessage(
+          const VtopError.leaveRequestRejected(
+            'Your Last Leave Request is still not Accepted By Your Mentor !!! '
+            'Kindly contact your mentor/Warden for approval',
+          ),
+        ),
+        'Your Last Leave Request is still not Accepted By Your Mentor. '
+        'Kindly contact your mentor/Warden for approval.',
+      );
+    });
+
+    test('still says something when VTOP gives no reason for a refusal', () {
+      expect(
+        vtopErrorMessage(const VtopError.leaveRequestRejected('  ')),
+        'VTOP did not accept the request.',
       );
     });
 

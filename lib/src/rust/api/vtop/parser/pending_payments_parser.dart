@@ -9,6 +9,8 @@ import 'package:meta/meta.dart' as meta;
 import '../../../frb_generated.dart';
 import '../types/pending_payment_receipt.dart';
 
+// These functions are ignored because they are not marked as `pub`: `bare_amount`
+
 /// Parses pending payment details from an HTML string.
 ///
 /// Extracts rows from a specific table in the HTML and returns a vector of `PendingPayment` structs,

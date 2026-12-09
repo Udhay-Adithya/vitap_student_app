@@ -22,6 +22,8 @@ pub struct WeekendOutingRecord {
     pub booking_id: String,
     pub status: String,
     pub can_download: bool,
+    #[serde(default)]
+    pub can_delete: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

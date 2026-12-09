@@ -73,14 +73,40 @@ fn general_outing_page_wrapped_with(wrap: &str) -> String {
       </span>
     </td>
   </tr>
+  <tr>
+    <td>3</td>
+    <td>23BCE0001</td>
+    <td>Guntur</td>
+    <td>Medical</td>
+    <td>2027-01-16 00:00:00.0</td>
+    <td>10:00 AM</td>
+    <td>2027-01-18 00:00:00.0</td>
+    <td>06:00 PM</td>
+    <td>
+      <span>
+        <button id="eventsbtn" name="eventsbtn"
+          class="btn btn-danger btn-sm"
+          onclick="deleteStudentBookingInfo(this.getAttribute('data-bookingId'));" data-bookingId="L26100000001">
+          <span class="bi bi-trash-fill">Del</span>
+        </button>
+      </span>
+    </td>
+    <td>
+      <span>
+        <span style="color: red">Waiting for Mentor's Approval</span>
+      </span>
+    </td>
+    <td>
+    </td>
+  </tr>
 </table>
 "#
     )
 }
 
 /// A trimmed weekend outing page in the eleven-column layout VTOP serves
-/// today: an accepted request with a current-style id, a pending one, and an
-/// accepted one from 2023 with an older id format.
+/// today: an accepted request with a current-style id, a pending one with its
+/// delete button, and an accepted one from 2023 with an older id format.
 fn weekend_outing_page() -> String {
     weekend_outing_page_wrapped_with(WRAP)
 }
@@ -136,9 +162,15 @@ fn weekend_outing_page_wrapped_with(wrap: &str) -> String {
     <td>11:30 AM- 5:30PM</td>
     <td>2026-08-02</td>
     <td>
+      <span>
+        <button id="eventsbtn" name="eventsbtn" class="btn btn-danger btn-sm"
+          onclick="deleteStudentBookingInfo(this.getAttribute('data-bookingId'));" data-bookingId="W26000000002">
+          <span class="glyphicon glyphicon-trash">Delete</span>
+        </button>
+      </span>
     </td>
     <td>
-      <span>  <span style="color: red;">Waiting for{wrap}Warden's Approval</span>
+      <span>  <span style="color: red">Waiting for{wrap}Approval</span>
       </span>
     </td>
     <td>
@@ -177,7 +209,7 @@ fn weekend_outing_page_wrapped_with(wrap: &str) -> String {
 fn test_general_reads_every_column_of_a_request() {
     let records = parse_hostel_leave(general_outing_page());
 
-    assert_eq!(records.len(), 2);
+    assert_eq!(records.len(), 3);
     let pending = &records[0];
     assert_eq!(pending.serial, "1");
     assert_eq!(pending.registration_number, "23BCE0001");
@@ -205,6 +237,27 @@ fn test_general_leave_id_comes_from_the_outpass_link() {
     assert_eq!(records[0].leave_id, "");
     assert!(records[1].can_download);
     assert_eq!(records[1].leave_id, "L2000001");
+}
+
+/// VTOP offers a delete button only while the mentor has not acted on a
+/// request, and that button is the only place a pending request's id appears.
+#[test]
+fn test_general_pending_request_can_be_deleted_by_its_button_id() {
+    let records = parse_hostel_leave(general_outing_page());
+
+    let pending = &records[2];
+    assert!(pending.can_delete);
+    assert!(!pending.can_download);
+    assert_eq!(pending.leave_id, "L26100000001");
+    assert_eq!(pending.status, "Waiting for Mentor's Approval");
+}
+
+#[test]
+fn test_general_request_past_the_mentor_cannot_be_deleted() {
+    let records = parse_hostel_leave(general_outing_page());
+
+    assert!(!records[0].can_delete, "waiting for the warden");
+    assert!(!records[1].can_delete, "accepted");
 }
 
 #[test]
@@ -245,7 +298,27 @@ fn test_weekend_outpass_is_offered_only_for_accepted_requests() {
     assert!(records[0].can_download);
     assert_eq!(records[0].booking_id, "W26000000001");
     assert!(!records[1].can_download);
-    assert_eq!(records[1].booking_id, "");
+}
+
+/// Copied from a live pending request: the id sits only on the delete button,
+/// since a request the warden has not accepted has no outpass link.
+#[test]
+fn test_weekend_pending_request_can_be_deleted_by_its_button_id() {
+    let records = parse_weekend_outing(weekend_outing_page());
+
+    let pending = &records[1];
+    assert!(pending.can_delete);
+    assert!(!pending.can_download);
+    assert_eq!(pending.booking_id, "W26000000002");
+    assert_eq!(pending.status, "Waiting for Approval");
+}
+
+#[test]
+fn test_weekend_accepted_request_cannot_be_deleted() {
+    let records = parse_weekend_outing(weekend_outing_page());
+
+    assert!(!records[0].can_delete);
+    assert!(!records[2].can_delete);
 }
 
 #[test]

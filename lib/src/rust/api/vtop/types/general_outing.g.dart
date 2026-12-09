@@ -19,6 +19,7 @@ _GeneralOutingRecord _$GeneralOutingRecordFromJson(Map<String, dynamic> json) =>
       status: json['status'] as String,
       canDownload: json['canDownload'] as bool,
       leaveId: json['leaveId'] as String,
+      canDelete: json['canDelete'] as bool,
     );
 
 Map<String, dynamic> _$GeneralOutingRecordToJson(
@@ -35,4 +36,5 @@ Map<String, dynamic> _$GeneralOutingRecordToJson(
   'status': instance.status,
   'canDownload': instance.canDownload,
   'leaveId': instance.leaveId,
+  'canDelete': instance.canDelete,
 };

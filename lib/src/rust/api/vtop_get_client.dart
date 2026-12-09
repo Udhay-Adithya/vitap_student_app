@@ -244,6 +244,41 @@ Future<String> fetchGeneralOutingReports({required VtopClient client}) =>
       client: client,
     );
 
+/// Retrieves the student's vacation requests, as JSON in the general outing
+/// record shape.
+Future<String> fetchVacationReports({required VtopClient client}) => RustLib
+    .instance
+    .api
+    .crateApiVtopGetClientFetchVacationReports(client: client);
+
+/// Applies for a vacation. Dates are `DD-MMM-YYYY`, times `HH:MM`.
+Future<String> submitVacationForm({
+  required VtopClient client,
+  required String outPlace,
+  required String purposeOfVisit,
+  required String outingDate,
+  required String outTime,
+  required String inDate,
+  required String inTime,
+}) => RustLib.instance.api.crateApiVtopGetClientSubmitVacationForm(
+  client: client,
+  outPlace: outPlace,
+  purposeOfVisit: purposeOfVisit,
+  outingDate: outingDate,
+  outTime: outTime,
+  inDate: inDate,
+  inTime: inTime,
+);
+
+/// Withdraws a vacation request by its leave id.
+Future<String> deleteVacation({
+  required VtopClient client,
+  required String leaveId,
+}) => RustLib.instance.api.crateApiVtopGetClientDeleteVacation(
+  client: client,
+  leaveId: leaveId,
+);
+
 /// Downloads the PDF report for a specific hostel leave request.
 ///
 /// Returns the PDF file as a byte vector if successful, or a `VtopError` on failure.
