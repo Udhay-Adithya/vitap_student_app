@@ -198,7 +198,7 @@ final class LeaveDeletionProvider
   }
 }
 
-String _$leaveDeletionHash() => r'90bb688d75a381296cda08225e2ed20aa60d445d';
+String _$leaveDeletionHash() => r'f852098f459c0b92668f872c189cee10806deb26';
 
 /// Withdraws a general outing or vacation request VTOP still lets go of.
 ///
@@ -367,7 +367,7 @@ final class WeekendOutingDeletionProvider
 }
 
 String _$weekendOutingDeletionHash() =>
-    r'c187da71711a7765e7d9406bde0830851b48205a';
+    r'2b6c2775aa75eeedc47b9a6fb05f74785e97e346';
 
 /// Withdraws a weekend outing VTOP still lets go of.
 ///
