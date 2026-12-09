@@ -29,6 +29,7 @@ sealed class GeneralOutingRecord with _$GeneralOutingRecord {
     required String status,
     required bool canDownload,
     required String leaveId,
+    required bool canDelete,
   }) = _GeneralOutingRecord;
 
   factory GeneralOutingRecord.fromJson(Map<String, dynamic> json) =>

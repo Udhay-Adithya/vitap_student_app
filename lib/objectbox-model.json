@@ -1185,9 +1185,78 @@
         }
       ],
       "relations": []
+    },
+    {
+      "id": "23:663214902792305230",
+      "lastPropertyId": "12:5116942358853982348",
+      "name": "VacationReport",
+      "properties": [
+        {
+          "id": "1:6651287220536914961",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:3826780362021054891",
+          "name": "serial",
+          "type": 9
+        },
+        {
+          "id": "3:6149192330971644695",
+          "name": "registrationNumber",
+          "type": 9
+        },
+        {
+          "id": "4:1220931531372284912",
+          "name": "placeOfVisit",
+          "type": 9
+        },
+        {
+          "id": "5:3550188398851550701",
+          "name": "purposeOfVisit",
+          "type": 9
+        },
+        {
+          "id": "6:5437460761677627168",
+          "name": "fromDate",
+          "type": 9
+        },
+        {
+          "id": "7:2749563532380040304",
+          "name": "fromTime",
+          "type": 9
+        },
+        {
+          "id": "8:4966713429309471509",
+          "name": "toDate",
+          "type": 9
+        },
+        {
+          "id": "9:2074504042820743217",
+          "name": "toTime",
+          "type": 9
+        },
+        {
+          "id": "10:8069145817774391377",
+          "name": "status",
+          "type": 9
+        },
+        {
+          "id": "11:5663291825629595141",
+          "name": "canDownload",
+          "type": 1
+        },
+        {
+          "id": "12:5116942358853982348",
+          "name": "leaveId",
+          "type": 9
+        }
+      ],
+      "relations": []
     }
   ],
-  "lastEntityId": "22:6217347498499489312",
+  "lastEntityId": "23:663214902792305230",
   "lastIndexId": "7:8223960208999591810",
   "lastRelationId": "17:6611325557039625718",
   "lastSequenceId": "0:0",

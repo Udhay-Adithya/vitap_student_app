@@ -44,6 +44,15 @@ class GeneralOutingReport {
   @JsonKey(name: 'leave_id')
   final String leaveId;
 
+  /// Whether VTOP still lets the student withdraw this request: only until
+  /// the mentor acts on it.
+  ///
+  /// Not stored. It goes stale the moment the mentor acts, so a cached row
+  /// never offers it; the fetch that follows brings it back.
+  @Transient()
+  @JsonKey(name: 'can_delete', defaultValue: false)
+  final bool canDelete;
+
   GeneralOutingReport({
     this.id,
     required this.serial,
@@ -57,6 +66,7 @@ class GeneralOutingReport {
     required this.status,
     required this.canDownload,
     required this.leaveId,
+    this.canDelete = false,
   });
 
   factory GeneralOutingReport.fromJson(Map<String, dynamic> json) =>

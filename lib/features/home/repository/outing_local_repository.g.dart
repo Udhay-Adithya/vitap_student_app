@@ -55,4 +55,4 @@ final class OutingLocalRepositoryProvider
 }
 
 String _$outingLocalRepositoryHash() =>
-    r'19108af6649a4643f4abd12b14b818be07b04e98';
+    r'b87503e70bf36481677f084c12dea5e641122b23';

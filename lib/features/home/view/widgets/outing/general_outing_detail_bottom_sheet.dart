@@ -4,29 +4,39 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vit_ap_student_app/core/common/widget/loader.dart';
 import 'package:vit_ap_student_app/core/utils/show_snackbar.dart';
 import 'package:vit_ap_student_app/features/home/model/general_outing_report.dart';
+import 'package:vit_ap_student_app/features/home/model/leave_kind.dart';
+import 'package:vit_ap_student_app/features/home/view/widgets/outing/delete_request_button.dart';
+import 'package:vit_ap_student_app/features/home/viewmodel/outing_submission_viewmodel.dart';
 import 'package:vit_ap_student_app/features/home/viewmodel/pdf_download_viewmodel.dart';
 
 import 'utils.dart';
 
+/// Details of one general outing or vacation request, with its outpass once
+/// approved or a way to withdraw it while VTOP still allows that.
 void showGeneralOutingDetailBottomSheet(
   GeneralOutingReport outing,
-  BuildContext context,
-) {
+  BuildContext context, {
+  required LeaveKind kind,
+}) {
   showModalBottomSheet<void>(
     isScrollControlled: true,
     showDragHandle: true,
     useSafeArea: true,
     context: context,
     builder: (context) {
-      return _GeneralOutingDetailBottomSheetContent(outing: outing);
+      return _GeneralOutingDetailBottomSheetContent(outing: outing, kind: kind);
     },
   );
 }
 
 class _GeneralOutingDetailBottomSheetContent extends ConsumerWidget {
   final GeneralOutingReport outing;
+  final LeaveKind kind;
 
-  const _GeneralOutingDetailBottomSheetContent({required this.outing});
+  const _GeneralOutingDetailBottomSheetContent({
+    required this.outing,
+    required this.kind,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -92,7 +102,7 @@ class _GeneralOutingDetailBottomSheetContent extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'General Outing',
+                        kind.label,
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           color: Theme.of(
                             context,
@@ -213,8 +223,7 @@ class _GeneralOutingDetailBottomSheetContent extends ConsumerWidget {
                               .viewGeneralOutingPdf(
                                 leaveId: outing.leaveId,
                                 context: context,
-                                customFileName:
-                                    'general_outing_${outing.leaveId}',
+                                customFileName: '${kind.key}_${outing.leaveId}',
                               );
                         },
                   icon: isLoading
@@ -246,8 +255,7 @@ class _GeneralOutingDetailBottomSheetContent extends ConsumerWidget {
                               )
                               .downloadGeneralOutingPdf(
                                 leaveId: outing.leaveId,
-                                customFileName:
-                                    'general_outing_${outing.leaveId}',
+                                customFileName: '${kind.key}_${outing.leaveId}',
                               );
                         },
                   icon: Icon(
@@ -264,10 +272,39 @@ class _GeneralOutingDetailBottomSheetContent extends ConsumerWidget {
                 ),
               ),
             ],
+            if (outing.canDelete && outing.leaveId.isNotEmpty)
+              _DeleteRequestButton(outing: outing, kind: kind),
             const SizedBox(height: 16),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The general outing and vacation side of [DeleteRequestButton].
+class _DeleteRequestButton extends ConsumerWidget {
+  const _DeleteRequestButton({required this.outing, required this.kind});
+
+  final GeneralOutingReport outing;
+  final LeaveKind kind;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = leaveDeletionProvider(kind);
+    final String place = outing.placeOfVisit.isEmpty
+        ? ''
+        : ' to ${outing.placeOfVisit}';
+
+    return DeleteRequestButton(
+      description:
+          '${kind.label}$place, ${formatOutingDate(outing.fromDate)} to '
+          '${formatOutingDate(outing.toDate)}',
+      isDeleting: ref.watch(
+        provider.select((value) => value?.isLoading == true),
+      ),
+      onDelete: () =>
+          ref.read(provider.notifier).delete(leaveId: outing.leaveId),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:vit_ap_student_app/core/common/widget/app_input_decoration.dart';
@@ -10,20 +11,28 @@ import 'package:vit_ap_student_app/core/services/review_prompt_service.dart';
 import 'package:vit_ap_student_app/core/utils/format_to_12_hour.dart';
 import 'package:vit_ap_student_app/core/utils/parse_class_time.dart';
 import 'package:vit_ap_student_app/core/utils/show_snackbar.dart';
+import 'package:vit_ap_student_app/features/home/model/leave_kind.dart';
 import 'package:vit_ap_student_app/features/home/utils/outing_rules.dart';
-import 'package:vit_ap_student_app/features/home/view/pages/outing/general_outing_history_page.dart';
+import 'package:vit_ap_student_app/features/home/view/pages/outing/leave_history_page.dart';
 import 'package:vit_ap_student_app/features/home/view/widgets/outing/outing_confirm_sheet.dart';
 import 'package:vit_ap_student_app/features/home/view/widgets/outing/outing_form_widgets.dart';
 import 'package:vit_ap_student_app/features/home/viewmodel/outing_submission_viewmodel.dart';
 
-class GeneralOutingTab extends ConsumerStatefulWidget {
-  const GeneralOutingTab({super.key});
+/// The form for a general outing or a vacation, which VTOP serves as two
+/// pages with the same fields and different limits.
+class LeaveRequestTab extends ConsumerStatefulWidget {
+  const LeaveRequestTab({super.key, required this.kind});
+
+  final LeaveKind kind;
 
   @override
-  ConsumerState<GeneralOutingTab> createState() => _GeneralOutingTabState();
+  ConsumerState<LeaveRequestTab> createState() => _LeaveRequestTabState();
 }
 
-class _GeneralOutingTabState extends ConsumerState<GeneralOutingTab> {
+/// VTOP's place and purpose inputs carry `maxlength="20"`.
+const int _vtopFieldMaxLength = 20;
+
+class _LeaveRequestTabState extends ConsumerState<LeaveRequestTab> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _placeController = TextEditingController();
   final TextEditingController _purposeController = TextEditingController();
@@ -40,25 +49,22 @@ class _GeneralOutingTabState extends ConsumerState<GeneralOutingTab> {
     super.dispose();
   }
 
-  String? _timeValidator(String? value) {
-    if (value == null) return 'Select a time';
-    final DateTime? parsed = parseClassTime(value);
-    if (parsed == null) return 'Select a time';
-    if (!isOutingTimeAllowed(
-      TimeOfDay(hour: parsed.hour, minute: parsed.minute),
-    )) {
-      return 'Must be between ${_clock(outingWindowStart)} '
-          'and ${_clock(outingWindowEnd)}';
-    }
-    return null;
-  }
-
-  /// Builds the window bounds from the rule itself, so the message can't drift
-  /// out of step with what the rule actually allows.
-  String _clock(TimeOfDay time) => formatTo12Hour(
-    '${time.hour.toString().padLeft(2, '0')}:'
-    '${time.minute.toString().padLeft(2, '0')}',
-  );
+  /// A validator for a time that must fall between [outingWindowStart] and
+  /// [latest]: departures may run later than returns.
+  FormFieldValidator<String> _timeValidator(TimeOfDay latest) =>
+      (String? value) {
+        if (value == null) return 'Select a time';
+        final DateTime? parsed = parseClassTime(value);
+        if (parsed == null) return 'Select a time';
+        if (!isOutingTimeAllowed(
+          TimeOfDay(hour: parsed.hour, minute: parsed.minute),
+          latest: latest,
+        )) {
+          return 'Must be between ${formatOutingClock(outingWindowStart)} '
+              'and ${formatOutingClock(latest)}';
+        }
+        return null;
+      };
 
   Future<void> _submitForm() async {
     if (!_formKey.currentState!.validate()) return;
@@ -70,6 +76,7 @@ class _GeneralOutingTabState extends ConsumerState<GeneralOutingTab> {
       fromTime: _fromTime,
       toDate: _toDate,
       toTime: _toTime,
+      kind: widget.kind,
     );
     if (spanError != null) {
       showSnackBar(context, spanError, SnackBarType.warning);
@@ -78,7 +85,7 @@ class _GeneralOutingTabState extends ConsumerState<GeneralOutingTab> {
 
     final bool confirmed = await showOutingConfirmSheet(
       context,
-      title: 'Apply for general outing',
+      title: 'Apply for ${widget.kind.label.toLowerCase()}',
       details: <(String, String)>[
         ('Place', _placeController.text.trim()),
         ('Purpose', _purposeController.text.trim()),
@@ -89,8 +96,8 @@ class _GeneralOutingTabState extends ConsumerState<GeneralOutingTab> {
     if (!confirmed || !mounted) return;
 
     await ref
-        .read(generalOutingSubmissionProvider.notifier)
-        .submitGeneralOuting(
+        .read(leaveSubmissionProvider(widget.kind).notifier)
+        .submit(
           outPlace: _placeController.text.trim(),
           purposeOfVisit: _purposeController.text.trim(),
           outingDate: DateFormat('dd-MMM-yyyy').format(_fromDate!),
@@ -120,10 +127,12 @@ class _GeneralOutingTabState extends ConsumerState<GeneralOutingTab> {
   @override
   Widget build(BuildContext context) {
     final bool isLoading = ref.watch(
-      generalOutingSubmissionProvider.select((val) => val?.isLoading == true),
+      leaveSubmissionProvider(
+        widget.kind,
+      ).select((val) => val?.isLoading == true),
     );
 
-    ref.listen(generalOutingSubmissionProvider, (_, next) {
+    ref.listen(leaveSubmissionProvider(widget.kind), (_, next) {
       next?.when(
         data: (message) {
           showSnackBar(context, message, SnackBarType.success);
@@ -133,7 +142,7 @@ class _GeneralOutingTabState extends ConsumerState<GeneralOutingTab> {
           unawaited(
             ref
                 .read(reviewPromptServiceProvider)
-                .recordHappyMoment('general_outing_applied'),
+                .recordHappyMoment('${widget.kind.key}_applied'),
           );
         },
         loading: () {},
@@ -144,9 +153,10 @@ class _GeneralOutingTabState extends ConsumerState<GeneralOutingTab> {
     });
 
     final DateTime now = DateTime.now();
-    final DateTime lastDate = now.add(
-      const Duration(days: generalOutingMaxDaysAhead),
+    final DateTime lastDepartureDate = now.add(
+      Duration(days: maxDaysAhead(widget.kind)),
     );
+    final DateTime lastReturn = lastReturnDate(widget.kind, _fromDate ?? now);
 
     return SingleChildScrollView(
       // Top inset so the first field's floating label isn't clipped by the
@@ -157,6 +167,22 @@ class _GeneralOutingTabState extends ConsumerState<GeneralOutingTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
+            // Said up front, so the picker stopping at day 15 is not a surprise.
+            // The full list sits under the buttons.
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Text(
+                switch (widget.kind) {
+                  LeaveKind.general =>
+                    '24 hours to $generalOutingMaxSpanDays days long, applied '
+                        'for at least 24 hours ahead.',
+                  LeaveKind.vacation => 'Up to $vacationMaxDays days.',
+                },
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
             TextFormField(
               controller: _placeController,
               decoration: appInputDecoration(
@@ -167,6 +193,9 @@ class _GeneralOutingTabState extends ConsumerState<GeneralOutingTab> {
               style: Theme.of(context).textTheme.bodyLarge,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
+              onTapOutside: dismissKeyboard,
+              maxLength: _vtopFieldMaxLength,
+              maxLengthEnforcement: MaxLengthEnforcement.enforced,
               validator: (String? value) => (value ?? '').trim().isEmpty
                   ? 'Enter the place of visit'
                   : null,
@@ -182,6 +211,9 @@ class _GeneralOutingTabState extends ConsumerState<GeneralOutingTab> {
               style: Theme.of(context).textTheme.bodyLarge,
               textCapitalization: TextCapitalization.sentences,
               textInputAction: TextInputAction.done,
+              onTapOutside: dismissKeyboard,
+              maxLength: _vtopFieldMaxLength,
+              maxLengthEnforcement: MaxLengthEnforcement.enforced,
               validator: (String? value) => (value ?? '').trim().isEmpty
                   ? 'Enter the purpose of visit'
                   : null,
@@ -197,18 +229,25 @@ class _GeneralOutingTabState extends ConsumerState<GeneralOutingTab> {
                 label: 'Date',
                 selectedDate: _fromDate,
                 firstDate: now,
-                lastDate: lastDate,
-                onDateSelected: (DateTime date) =>
-                    setState(() => _fromDate = date),
+                lastDate: lastDepartureDate,
+                onDateSelected: (DateTime date) => setState(() {
+                  _fromDate = date;
+                  // A return picked for another departure may now fall
+                  // outside the allowed span, so it is picked again.
+                  _toDate = null;
+                }),
                 validator: (DateTime? value) =>
                     value == null ? 'Select a date' : null,
               ),
               time: CommonTimePicker(
                 label: 'Time',
+                sheetTitle: 'Leaving at',
                 selectedTime: _fromTime,
+                earliest: outingWindowStart,
+                latest: outingWindowEnd,
                 onTimeSelected: (String time) =>
                     setState(() => _fromTime = time),
-                validator: _timeValidator,
+                validator: _timeValidator(outingWindowEnd),
               ),
             ),
             const SizedBox(height: 16),
@@ -217,8 +256,8 @@ class _GeneralOutingTabState extends ConsumerState<GeneralOutingTab> {
               date: CommonDatePicker(
                 label: 'Date',
                 selectedDate: _toDate,
-                firstDate: _fromDate ?? now,
-                lastDate: lastDate,
+                firstDate: firstReturnDate(widget.kind, _fromDate ?? now),
+                lastDate: lastReturn,
                 onDateSelected: (DateTime date) =>
                     setState(() => _toDate = date),
                 validator: (DateTime? value) =>
@@ -226,9 +265,12 @@ class _GeneralOutingTabState extends ConsumerState<GeneralOutingTab> {
               ),
               time: CommonTimePicker(
                 label: 'Time',
+                sheetTitle: 'Returning at',
                 selectedTime: _toTime,
+                earliest: outingWindowStart,
+                latest: outingReturnWindowEnd,
                 onTimeSelected: (String time) => setState(() => _toTime = time),
-                validator: _timeValidator,
+                validator: _timeValidator(outingReturnWindowEnd),
               ),
             ),
             const SizedBox(height: 28),
@@ -238,10 +280,12 @@ class _GeneralOutingTabState extends ConsumerState<GeneralOutingTab> {
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute<void>(
-                  builder: (context) => const GeneralOutingHistoryPage(),
+                  builder: (context) => LeaveHistoryPage(kind: widget.kind),
                 ),
               ),
             ),
+            const SizedBox(height: 24),
+            OutingRulesNote(rules: leaveRules(widget.kind)),
           ],
         ),
       ),

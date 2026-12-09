@@ -102,3 +102,61 @@ fn test_unavailable_form_without_a_notice_carries_an_empty_one() {
 
     assert!(matches!(result, Err(VtopError::OutingFormUnavailable(n)) if n.is_empty()));
 }
+
+/// The vacation form ships its length limit in a hidden input, which VTOP's own
+/// script reads; the limit has to come from the page, not the app.
+#[test]
+fn test_vacation_limit_is_read_from_the_page() {
+    use lib_vtop::api::vtop::parser::outing_form_parser::parse_max_leave_days;
+
+    let page = GENERAL_FORM.replace(
+        r#"<input type="hidden" id="jsonBom" value="" />"#,
+        r#"<input type="hidden" id="jsonBom" value="" />
+  <input type="hidden" id="maxAllowed" value="21" />"#,
+    );
+
+    assert_eq!(parse_max_leave_days(&page), Some(21));
+    assert_eq!(parse_max_leave_days(GENERAL_FORM), None);
+    assert_eq!(
+        parse_max_leave_days(r#"<input type="hidden" id="maxAllowed" value="" />"#),
+        None
+    );
+}
+
+/// The vacation form, for a student who may not apply, drops the form and shows
+/// a locked banner instead of a `jsonBom` notice.
+#[test]
+fn test_locked_vacation_form_carries_the_banner_text() {
+    let locked = r#"
+<div class="locked-banner">
+  <h3>Vacation requests are closed</h3>
+  <p>Not open for your
+     hostel at present.</p>
+</div>
+<input type="hidden" id="success" value="" />
+<input type="hidden" id="jsonBom" value="" />
+"#;
+
+    let Err(VtopError::OutingFormUnavailable(notice)) = parse_outing_form(locked.to_string())
+    else {
+        panic!("expected OutingFormUnavailable");
+    };
+
+    assert_eq!(
+        notice,
+        "Vacation requests are closed Not open for your hostel at present."
+    );
+}
+
+/// Thymeleaf writes a missing message as the string "null"; that is not a notice.
+#[test]
+fn test_a_null_notice_is_not_passed_on() {
+    let null_notice = WEEKEND_FORM_OUTSIDE_WINDOW.replace(
+        "You are eligible to fill this form from Tuesday 12:00AM to Friday 11:59PM",
+        "null",
+    );
+
+    let result = parse_outing_form(null_notice);
+
+    assert!(matches!(result, Err(VtopError::OutingFormUnavailable(n)) if n.is_empty()));
+}

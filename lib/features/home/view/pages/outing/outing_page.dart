@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vit_ap_student_app/core/common/widget/app_tab_bar.dart';
 import 'package:vit_ap_student_app/core/constants/analytics_constants.dart';
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
-import 'package:vit_ap_student_app/features/home/view/pages/outing/general_outing_tab.dart';
+import 'package:vit_ap_student_app/features/home/model/leave_kind.dart';
+import 'package:vit_ap_student_app/features/home/view/pages/outing/leave_request_tab.dart';
 import 'package:vit_ap_student_app/features/home/view/pages/outing/weekend_outing_tab.dart';
 
 class OutingPage extends ConsumerStatefulWidget {
@@ -20,13 +21,13 @@ class _OutingPageState extends ConsumerState<OutingPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     ref.read(analyticsServiceProvider).logScreen('OutingPage');
 
     // Track tab changes
     _tabController.addListener(() {
       if (_tabController.indexIsChanging) {
-        final tabNames = ['Weekend Outing', 'General Outing'];
+        final tabNames = ['Weekend Outing', 'General Outing', 'Vacation'];
         ref.read(analyticsServiceProvider).logEvent(
           AnalyticsEvents.outingTabChanged,
           {AnalyticsParams.tab: tabNames[_tabController.index]},
@@ -57,14 +58,18 @@ class _OutingPageState extends ConsumerState<OutingPage>
         children: [
           AppTabBar(
             controller: _tabController,
-            tabs: const ['Weekend', 'General'],
+            tabs: const ['Weekend', 'General', 'Vacation'],
           ),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: TabBarView(
                 controller: _tabController,
-                children: const [WeekendOutingTab(), GeneralOutingTab()],
+                children: const [
+                  WeekendOutingTab(),
+                  LeaveRequestTab(kind: LeaveKind.general),
+                  LeaveRequestTab(kind: LeaveKind.vacation),
+                ],
               ),
             ),
           ),

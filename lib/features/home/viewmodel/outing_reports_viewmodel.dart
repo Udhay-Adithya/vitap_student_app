@@ -73,6 +73,61 @@ class GeneralOutingReportsViewModel extends _$GeneralOutingReportsViewModel {
   }
 }
 
+/// Vacation requests, cached on the device like the general outing list.
+@riverpod
+class VacationReportsViewModel extends _$VacationReportsViewModel {
+  late OutingRemoteRepository _outingRemoteRepository;
+  late OutingLocalRepository _outingLocalRepository;
+
+  @override
+  AsyncValue<List<GeneralOutingReport>>? build() {
+    _outingRemoteRepository = ref.watch(outingRemoteRepositoryProvider);
+    _outingLocalRepository = ref.watch(outingLocalRepositoryProvider);
+    return null;
+  }
+
+  /// Returns `true` only when a fresh copy was fetched, as for general outings.
+  Future<bool> fetchVacationReports({bool silentRefresh = false}) async {
+    if (!silentRefresh) {
+      final cachedReports = _outingLocalRepository.getVacationReports();
+      state = cachedReports.isNotEmpty
+          ? AsyncValue.data(cachedReports)
+          : const AsyncValue.loading();
+    }
+
+    final credentials = await ref
+        .read(currentUserProvider.notifier)
+        .getSavedCredentials();
+    if (credentials == null) {
+      state = AsyncValue.error(
+        'User credentials not found. Please login again.',
+        StackTrace.current,
+      );
+      return false;
+    }
+
+    final res = await _outingRemoteRepository.fetchVacationReports(
+      registrationNumber: credentials.registrationNumber,
+      password: credentials.password,
+    );
+
+    switch (res) {
+      case Left(value: final failure):
+        if (state?.value == null || state!.value!.isEmpty) {
+          final cachedReports = _outingLocalRepository.getVacationReports();
+          state = cachedReports.isNotEmpty
+              ? AsyncValue.data(cachedReports)
+              : AsyncValue.error(failure.message, StackTrace.current);
+        }
+        return false;
+      case Right(value: final reports):
+        await _outingLocalRepository.saveVacationReports(reports);
+        state = AsyncValue.data(reports);
+        return true;
+    }
+  }
+}
+
 @riverpod
 class WeekendOutingReportsViewModel extends _$WeekendOutingReportsViewModel {
   late OutingRemoteRepository _outingRemoteRepository;

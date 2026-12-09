@@ -195,6 +195,7 @@ class _WeekendOutingTabState extends ConsumerState<WeekendOutingTab> {
             ),
             const SizedBox(height: 12),
             TextFormField(
+              onTapOutside: dismissKeyboard,
               controller: _purposeController,
               decoration: appInputDecoration(
                 context,
@@ -209,6 +210,7 @@ class _WeekendOutingTabState extends ConsumerState<WeekendOutingTab> {
             ),
             const SizedBox(height: 12),
             TextFormField(
+              onTapOutside: dismissKeyboard,
               controller: _contactController,
               decoration: appInputDecoration(
                 context,

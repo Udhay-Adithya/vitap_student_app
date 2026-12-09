@@ -81,6 +81,9 @@ abstract class VtopClient implements RustOpaqueInterface {
   /// ```
   Future<VtopResultString> deleteGeneralOuting({required String leaveId});
 
+  /// Withdraws a vacation request by its leave id.
+  Future<VtopResultString> deleteVacation({required String leaveId});
+
   /// Deletes a weekend outing booking from VTOP.
   ///
   /// Cancels a previously submitted weekend outing booking. This can be used to remove
@@ -1538,6 +1541,11 @@ abstract class VtopClient implements RustOpaqueInterface {
   /// ```
   Future<VtopResultTimetable> getTimetable({required String semesterId});
 
+  /// Retrieves the student's vacation requests.
+  ///
+  /// Same record shape as a general outing; see [`Self::get_general_outing_reports`].
+  Future<VtopResultVecGeneralOutingRecord> getVacationReports();
+
   /// Retrieves the student's weekend outing records from VTOP.
   ///
   /// Fetches a list of all weekend outing bookings made by the student, including past and
@@ -1795,6 +1803,23 @@ abstract class VtopClient implements RustOpaqueInterface {
     required String outPlace,
     required String purposeOfVisit,
     required String outingDate,
+    required String outTime,
+    required String inDate,
+    required String inTime,
+  });
+
+  /// Applies for a vacation. Arguments as for [`Self::submit_general_outing_form`].
+  ///
+  /// # Errors
+  ///
+  /// Besides the general outing errors, [`VtopError::LeaveTooLong`] when the
+  /// request is longer than the limit the vacation page currently states.
+  /// [`VtopError::LeaveRequestRejected`] when VTOP turns it down, as it does
+  /// while an earlier request still waits for the mentor.
+  Future<VtopResultString> submitVacationForm({
+    required String outPlace,
+    required String purposeOfVisit,
+    required String outDate,
     required String outTime,
     required String inDate,
     required String inTime,

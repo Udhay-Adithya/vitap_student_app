@@ -2,6 +2,66 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vit_ap_student_app/core/services/demo_service.dart';
 
+/// Closes the keyboard when a tap lands outside the focused field.
+///
+/// Flutter leaves a touch-screen field focused, keyboard up and cursor
+/// blinking, after a tap elsewhere on the form, so the outing forms wire this
+/// into every text field's `onTapOutside`.
+void dismissKeyboard(PointerDownEvent _) =>
+    FocusManager.instance.primaryFocus?.unfocus();
+
+/// VTOP's rules for the form above, listed under its buttons.
+///
+/// Quiet on purpose: it is reference for whoever wants it, not something to
+/// read before every request.
+class OutingRulesNote extends StatelessWidget {
+  const OutingRulesNote({super.key, required this.rules});
+
+  final List<String> rules;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme cs = Theme.of(context).colorScheme;
+    final TextTheme tt = Theme.of(context).textTheme;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text('Rules', style: tt.labelLarge?.copyWith(color: cs.onSurface)),
+          const SizedBox(height: 8),
+          for (final String rule in rules)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    '•  ',
+                    style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                  Expanded(
+                    child: Text(
+                      rule,
+                      style: tt.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Heading for a group of choices.
 ///
 /// Quiet on purpose. Every label on these forms used to be
