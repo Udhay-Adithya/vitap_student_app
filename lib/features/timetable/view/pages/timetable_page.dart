@@ -9,8 +9,11 @@ import 'package:vit_ap_student_app/core/models/timetable.dart';
 import 'package:vit_ap_student_app/core/providers/current_user.dart';
 import 'package:vit_ap_student_app/core/services/analytics_service.dart';
 import 'package:vit_ap_student_app/core/utils/show_snackbar.dart';
+import 'package:vit_ap_student_app/features/timetable/utils/timetable_week.dart';
 import 'package:vit_ap_student_app/features/timetable/view/widgets/schedule_list.dart';
 import 'package:vit_ap_student_app/features/timetable/viewmodel/timetable_viewmodel.dart';
+
+const List<String> _dayLetters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 class TimetablePage extends ConsumerStatefulWidget {
   const TimetablePage({super.key});
@@ -22,6 +25,10 @@ class TimetablePage extends ConsumerStatefulWidget {
 class _TimetablePageState extends ConsumerState<TimetablePage>
     with TickerProviderStateMixin {
   late TabController _tabController;
+
+  /// Which week the tabs' dates belong to, relative to this one. Classes are
+  /// the same every week, so this only changes the dates shown.
+  int _weekOffset = 0;
 
   @override
   void initState() {
@@ -65,18 +72,71 @@ class _TimetablePageState extends ConsumerState<TimetablePage>
     await ref.read(timetableViewModelProvider.notifier).refreshTimetable();
   }
 
-  Widget _buildTab(String label) {
+  void _goToThisWeek() {
+    setState(() => _weekOffset = 0);
+    _tabController.animateTo(DateTime.now().weekday % 7);
+  }
+
+  /// Arrows to step between weeks. Off the current week, the header says how
+  /// far away the shown week is and offers "Go back", so a stray tap on an
+  /// arrow can't leave someone reading the wrong week's dates unawares.
+  Widget _buildWeekHeader() {
+    final colorScheme = Theme.of(context).colorScheme;
+    final String? offsetLabel = weekOffsetLabel(_weekOffset);
+    return Row(
+      children: [
+        Expanded(
+          child: offsetLabel == null
+              ? const SizedBox.shrink()
+              : Text(
+                  offsetLabel,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(color: colorScheme.primary),
+                ),
+        ),
+        if (_weekOffset != 0)
+          TextButton(onPressed: _goToThisWeek, child: const Text('Go back')),
+        IconButton(
+          icon: const Icon(Iconsax.arrow_left_2_copy),
+          tooltip: 'Previous week',
+          onPressed: () => setState(() => _weekOffset--),
+        ),
+        IconButton(
+          icon: const Icon(Iconsax.arrow_right_3_copy),
+          tooltip: 'Next week',
+          onPressed: () => setState(() => _weekOffset++),
+        ),
+      ],
+    );
+  }
+
+  /// One day tab: the date above the day letter. Today carries the same
+  /// secondary border the academic calendar gives today's tile, so it stays
+  /// marked after you select another day.
+  Widget _buildTab(String label, DateTime date, {required bool isToday}) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
-      height: 40,
+      height: 56,
       width: 35,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: Theme.of(
-          context,
-        ).colorScheme.secondaryContainer.withValues(alpha: 0.25),
+        color: colorScheme.secondaryContainer.withValues(alpha: 0.25),
         borderRadius: BorderRadius.circular(9),
+        border: isToday
+            ? Border.all(color: colorScheme.secondary, width: 1.5)
+            : null,
       ),
-      child: Tab(child: Text(label, style: const TextStyle())),
+      child: Tab(
+        height: 56,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('${date.day}', style: const TextStyle(fontSize: 12)),
+            Text(label),
+          ],
+        ),
+      ),
     );
   }
 
@@ -84,6 +144,8 @@ class _TimetablePageState extends ConsumerState<TimetablePage>
   Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
     final timetable = user?.timetable;
+    final now = DateTime.now();
+    final weekDates = timetableWeekDates(now, weekOffset: _weekOffset);
 
     final isLoading = ref.watch(
       timetableViewModelProvider.select((val) => val?.isLoading == true),
@@ -154,39 +216,45 @@ class _TimetablePageState extends ConsumerState<TimetablePage>
                           horizontal: 16.0,
                           vertical: 8.0,
                         ),
-                        child: TabBar(
-                          controller: _tabController,
-                          isScrollable: false,
-                          dividerColor: Theme.of(context).colorScheme.surface,
-                          labelPadding: const EdgeInsets.all(0),
-                          splashBorderRadius: BorderRadius.circular(14),
-                          labelStyle: const TextStyle(fontSize: 18),
-                          unselectedLabelColor: Theme.of(
-                            context,
-                          ).colorScheme.onSecondaryContainer,
-                          labelColor: Theme.of(
-                            context,
-                          ).colorScheme.onSecondaryContainer,
-                          indicator: BoxDecoration(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.secondaryContainer,
-                            borderRadius: BorderRadius.circular(9),
-                          ),
-                          splashFactory: InkRipple.splashFactory,
-                          overlayColor: WidgetStateColor.resolveWith(
-                            (states) => Theme.of(
-                              context,
-                            ).colorScheme.secondaryContainer,
-                          ),
-                          tabs: [
-                            _buildTab('S'),
-                            _buildTab('M'),
-                            _buildTab('T'),
-                            _buildTab('W'),
-                            _buildTab('T'),
-                            _buildTab('F'),
-                            _buildTab('S'),
+                        child: Column(
+                          children: [
+                            _buildWeekHeader(),
+                            TabBar(
+                              controller: _tabController,
+                              isScrollable: false,
+                              dividerColor: Theme.of(
+                                context,
+                              ).colorScheme.surface,
+                              labelPadding: const EdgeInsets.all(0),
+                              splashBorderRadius: BorderRadius.circular(14),
+                              labelStyle: const TextStyle(fontSize: 18),
+                              unselectedLabelColor: Theme.of(
+                                context,
+                              ).colorScheme.onSecondaryContainer,
+                              labelColor: Theme.of(
+                                context,
+                              ).colorScheme.onSecondaryContainer,
+                              indicator: BoxDecoration(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.secondaryContainer,
+                                borderRadius: BorderRadius.circular(9),
+                              ),
+                              splashFactory: InkRipple.splashFactory,
+                              overlayColor: WidgetStateColor.resolveWith(
+                                (states) => Theme.of(
+                                  context,
+                                ).colorScheme.secondaryContainer,
+                              ),
+                              tabs: [
+                                for (final (i, date) in weekDates.indexed)
+                                  _buildTab(
+                                    _dayLetters[i],
+                                    date,
+                                    isToday: isSameDate(date, now),
+                                  ),
+                              ],
+                            ),
                           ],
                         ),
                       ),
