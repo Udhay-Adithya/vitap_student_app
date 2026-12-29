@@ -5,6 +5,7 @@ import 'package:vit_ap_student_app/features/auth/view/widgets/login_otp_bottom_s
 import 'package:vit_ap_student_app/features/auth/viewmodel/login_otp_viewmodel.dart';
 
 import '../../helpers/fake_clipboard.dart';
+import '../../helpers/small_phone.dart';
 
 class _FakeLoginOtpViewModel extends LoginOtpViewModel {
   _FakeLoginOtpViewModel(this.submitted, {required this.reject});
@@ -85,8 +86,7 @@ void main() {
   testWidgets('does not resubmit a rejected code on the next return', (
     tester,
   ) async {
-    // Locks down a wrong code being sent again every time the student goes
-    // back to Gmail and returns.
+    // Locks down a wrong code being sent again on every return.
     await openSheet(tester, reject: true);
     clipboard.text = 'DCNp7H=t';
 
@@ -104,6 +104,43 @@ void main() {
   testWidgets('shows an Open Gmail button', (tester) async {
     await openSheet(tester);
     expect(find.widgetWithText(OutlinedButton, 'Open Gmail'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('opens without the keyboard', (tester) async {
+    // Locks down the keyboard opening before the student has the code.
+    await openSheet(tester);
+    expect(tester.testTextInput.isVisible, isFalse);
+
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('opens the keyboard on return when nothing was copied', (
+    tester,
+  ) async {
+    await openSheet(tester);
+
+    await returnToApp(tester);
+
+    expect(submitted, isEmpty);
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('scrolls when the keyboard leaves too little room', (
+    tester,
+  ) async {
+    // Locks down the buttons being cut off below the keyboard.
+    useSmallPhoneWithKeyboard(tester);
+    await openSheet(tester);
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cancel').hitTestable(), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

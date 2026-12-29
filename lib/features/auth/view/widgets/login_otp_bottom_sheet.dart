@@ -62,19 +62,13 @@ class _LoginOtpSheetState extends ConsumerState<_LoginOtpSheet>
   }
 
   Future<void> _onResumed() async {
-    if (await _submitCopiedCode()) return;
-    // When the user leaves to read the OTP (e.g. Gmail) and returns, the soft
-    // keyboard was dismissed and `autofocus` does not re-fire. Re-request focus
-    // and force the keyboard back so they can type without tapping the field.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (_focusNode.hasFocus) {
-        // Focus was retained but the keyboard is hidden — reshow it.
-        SystemChannels.textInput.invokeMethod<void>('TextInput.show');
-      } else {
-        _focusNode.requestFocus();
-      }
-    });
+    if (await _submitCopiedCode() || !mounted) return;
+    // Nothing was copied, so bring the keyboard back for typing.
+    if (_focusNode.hasFocus) {
+      await SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+    } else {
+      _focusNode.requestFocus();
+    }
   }
 
   Future<bool> _submitCopiedCode() async {
@@ -197,146 +191,150 @@ class _LoginOtpSheetState extends ConsumerState<_LoginOtpSheet>
       },
       child: Padding(
         padding: EdgeInsets.only(
-          left: 24,
-          right: 24,
-          top: 16,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+          bottom: MediaQuery.of(context).viewInsets.bottom,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'OTP Verification',
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w600,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'OTP Verification',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'An OTP has been sent to your registered email. '
-              'Please enter it below to continue.',
-              style: theme.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 12),
-            // The screen where this frustration is born. It used to say what to
-            // do and never why it was happening, which is how the app collected
-            // a one-star review for a rule the university enforces.
-            const FaqLink(
-              topic: FaqTopic.otpRequired,
-              text:
-                  'VTOP requires this verification when the app opens a new '
-                  'session. It is the university\'s security step — the app '
-                  'cannot skip it.',
-              linkText: 'Why is this needed?',
-            ),
-            const SizedBox(height: 16),
-            if (_resendSuccess) ...[
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryFixedDim,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.check_circle_outline,
-                      size: 18,
-                      color: theme.colorScheme.onPrimaryContainer,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'OTP resent to your email',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onPrimaryContainer,
-                          fontWeight: FontWeight.w500,
+              const SizedBox(height: 8),
+              Text(
+                'An OTP has been sent to your registered email. '
+                'Please enter it below to continue.',
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 12),
+              // The screen where this frustration is born. It used to say what to
+              // do and never why it was happening, which is how the app collected
+              // a one-star review for a rule the university enforces.
+              const FaqLink(
+                topic: FaqTopic.otpRequired,
+                text:
+                    'VTOP requires this verification when the app opens a new '
+                    'session. It is the university\'s security step — the app '
+                    'cannot skip it.',
+                linkText: 'Why is this needed?',
+              ),
+              const SizedBox(height: 16),
+              if (_resendSuccess) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primaryFixedDim,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.check_circle_outline,
+                        size: 18,
+                        color: theme.colorScheme.onPrimaryContainer,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'OTP resent to your email',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onPrimaryContainer,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              OtpTextField(
+                controller: _otpController,
+                focusNode: _focusNode,
+                enabled: !isLoading,
+                errorText: _errorMessage,
+                onChanged: (_) {
+                  if (_errorMessage != null) {
+                    setState(() => _errorMessage = null);
+                  }
+                },
+                onSubmitted: (_) {
+                  if (!isLoading) _submit();
+                },
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: isLoading ? null : openGmail,
+                icon: const Icon(Icons.mail_outline, size: 18),
+                label: const Text('Open Gmail'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(9),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: (isLoading || isOnCooldown) ? null : _resend,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                      ),
+                      child: Text(
+                        isOnCooldown
+                            ? 'Resend OTP (${_remainingSeconds}s)'
+                            : 'Resend OTP',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: isLoading ? null : _submit,
+                      style: ElevatedButton.styleFrom(
+                        elevation: 0,
+                        backgroundColor: theme.colorScheme.secondaryContainer,
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                      ),
+                      child: isLoading
+                          ? const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: Loader(),
+                            )
+                          : const Text('Verify'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Center(
+                child: TextButton(
+                  onPressed: isLoading ? null : _cancel,
+                  child: const Text('Cancel'),
+                ),
+              ),
+              const SizedBox(height: 8),
             ],
-            OtpTextField(
-              controller: _otpController,
-              focusNode: _focusNode,
-              enabled: !isLoading,
-              errorText: _errorMessage,
-              onChanged: (_) {
-                if (_errorMessage != null) {
-                  setState(() => _errorMessage = null);
-                }
-              },
-              onSubmitted: (_) {
-                if (!isLoading) _submit();
-              },
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: isLoading ? null : openGmail,
-              icon: const Icon(Icons.mail_outline, size: 18),
-              label: const Text('Open Gmail'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(9),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: (isLoading || isOnCooldown) ? null : _resend,
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                    ),
-                    child: Text(
-                      isOnCooldown
-                          ? 'Resend OTP (${_remainingSeconds}s)'
-                          : 'Resend OTP',
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: isLoading ? null : _submit,
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      backgroundColor: theme.colorScheme.secondaryContainer,
-                      minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                    ),
-                    child: isLoading
-                        ? const SizedBox(width: 24, height: 24, child: Loader())
-                        : const Text('Verify'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: TextButton(
-                onPressed: isLoading ? null : _cancel,
-                child: const Text('Cancel'),
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
+          ),
         ),
       ),
     );

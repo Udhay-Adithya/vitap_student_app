@@ -7,8 +7,7 @@ const MethodChannel _gmailChannel = MethodChannel(
   'com.udhay.vitapstudentapp/gmail',
 );
 
-/// Falls back to Gmail on the web when the app isn't installed. Gmail on
-/// Android has no URL scheme, so `MainActivity` launches it by package name.
+/// Opens the Gmail app, or Gmail on the web when it isn't installed.
 Future<void> openGmail() async {
   if (!await _openGmailApp()) {
     await launchUrl(

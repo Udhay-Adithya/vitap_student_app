@@ -1,9 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:vit_ap_student_app/core/utils/otp_input.dart';
 
-/// Whatever was copied is taken as the code, without checking its shape (see
-/// `otp_input.dart`). A code already submitted once is not sent again, so a
-/// rejected one isn't retried every time the app comes back.
+/// Any copied text counts as the code (see `otp_input.dart`), but the same one
+/// is never sent twice in a row.
 String? otpToAutoSubmit({
   required String fieldText,
   required String? clipboardText,

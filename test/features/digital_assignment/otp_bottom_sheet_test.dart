@@ -6,6 +6,7 @@ import 'package:vit_ap_student_app/features/digital_assignment/view/widgets/otp_
 import 'package:vit_ap_student_app/features/digital_assignment/viewmodel/upload_assignment_viewmodel.dart';
 
 import '../../helpers/fake_clipboard.dart';
+import '../../helpers/small_phone.dart';
 
 class _FakeUploadAssignmentViewModel extends UploadAssignmentViewModel {
   _FakeUploadAssignmentViewModel(this.submitted);
@@ -44,6 +45,8 @@ void main() {
         ],
         child: MaterialApp(
           home: Scaffold(
+            // As in the real modal sheet.
+            resizeToAvoidBottomInset: false,
             body: OtpBottomSheet(
               assignment: DigitalAssignment(
                 serialNumber: '1',
@@ -89,8 +92,7 @@ void main() {
   testWidgets('does not resubmit a rejected code on the next return', (
     tester,
   ) async {
-    // Locks down a wrong code being sent again every time the student goes
-    // back to Gmail and returns.
+    // Locks down a wrong code being sent again on every return.
     await pumpSheet(tester);
     clipboard.text = 'K4#h@Erhk';
 
@@ -106,5 +108,28 @@ void main() {
   testWidgets('shows an Open Gmail button', (tester) async {
     await pumpSheet(tester);
     expect(find.text('Open Gmail'), findsOneWidget);
+  });
+
+  testWidgets('opens without the keyboard', (tester) async {
+    // Locks down the keyboard opening before the student has the code.
+    await pumpSheet(tester);
+    expect(tester.testTextInput.isVisible, isFalse);
+
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+  });
+
+  testWidgets('scrolls when the keyboard leaves too little room', (
+    tester,
+  ) async {
+    // Locks down the buttons being cut off below the keyboard.
+    useSmallPhoneWithKeyboard(tester);
+    await pumpSheet(tester);
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.text('Submit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Submit').hitTestable(), findsOneWidget);
   });
 }

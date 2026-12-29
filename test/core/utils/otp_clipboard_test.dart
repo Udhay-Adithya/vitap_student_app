@@ -39,8 +39,7 @@ void main() {
     });
 
     test('does not submit the same code twice', () {
-      // Locks down a rejected code being resubmitted every time the student
-      // switches back to the app.
+      // Locks down a rejected code being resubmitted on every return.
       expect(
         decide(clipboardText: 'DCNp7H=t\n', lastAutoSubmitted: 'DCNp7H=t'),
         isNull,
