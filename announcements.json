@@ -1,7 +1,19 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-04-27T12:00:00Z",
+  "lastUpdated": "2027-01-01T12:27:00Z",
   "announcements": [
+    {
+      "id": "ann_maintenance_mode_2027_01_01",
+      "title": "A note from the developer",
+      "message": "Signing in and refreshing data are not working right now, and I am stepping back from regular updates. Tap to read more.\n\nVTOP recently added new verification checks that break how this app connects. Your saved data in the app still works, but live syncing will stay broken unless things change.\n\nI started this app because I wanted something better for myself and my friends here at VIT-AP. I never imagined over 30,000 students would end up using it. Every bug report, every suggestion, every kind message, and every late night fixing things after a VTOP change meant a lot to me. This app genuinely became a huge part of my college years.\n\nRight now I am in my final year and focused on my personal life and what comes next. I do not have the time or energy left to keep chasing every VTOP change, so I am moving the app into low-maintenance mode. It will not receive regular updates from me anymore.\n\nThe app is completely open source. If you are a developer or a junior student who loves this app and wants to help keep it alive, fix things, or build on top of it, please check out the GitHub repository.\n\nThank you for trusting this app and being part of it.\n\n— Udhay",
+      "type": "general",
+      "importance": "high",
+      "createdAt": "2027-01-01T12:27:00Z",
+      "isActive": true,
+      "dismissible": true,
+      "actionUrl": "https://github.com/Udhay-Adithya/vitap_student_app",
+      "actionText": "Open GitHub repository"
+    },
     {
       "id": "ann_academic_venue_update_2025_09_15",
       "title": "Updated Class Venues",
