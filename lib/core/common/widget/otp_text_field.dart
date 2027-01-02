@@ -9,13 +9,14 @@ import 'package:vit_ap_student_app/core/common/widget/app_input_decoration.dart'
 /// "fix" `tyYL`, auto-capitalisation would change the first letter, and iOS
 /// smart punctuation turns `-` into a dash VTOP then rejects. There is no
 /// length limit, see `otp_input.dart`.
+///
+/// No autofocus: the code has to be fetched from Gmail first.
 class OtpTextField extends StatelessWidget {
   const OtpTextField({
     super.key,
     required this.controller,
     this.focusNode,
     this.enabled = true,
-    this.autofocus = true,
     this.errorText,
     this.onChanged,
     this.onSubmitted,
@@ -24,7 +25,6 @@ class OtpTextField extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode? focusNode;
   final bool enabled;
-  final bool autofocus;
   final String? errorText;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -37,7 +37,6 @@ class OtpTextField extends StatelessWidget {
       controller: controller,
       focusNode: focusNode,
       enabled: enabled,
-      autofocus: autofocus,
       // visiblePassword gives letters, digits and symbols on one keyboard and
       // keeps Android's suggestion strip out of the way.
       keyboardType: TextInputType.visiblePassword,
